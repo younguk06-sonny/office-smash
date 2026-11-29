@@ -343,7 +343,7 @@ const CHARS=[
   {id:'bora',name:'보라돌이',desc:'💜 방울이 크고 멀리 가요! · 보라 방울',fur:'#a678e8',spd:7.0,jump:23.0,float:false,bub:'#b57cff',bora:true,face:'bora',treat:'grape',bigBub:1.2},
   {id:'trang',name:'트랑이',desc:'🐊 방울을 빨리빨리 쏴요! · 연두 방울',fur:'#8cc63f',spd:7.2,jump:22.8,float:false,bub:'#8ee04f',trang:true,face:'trang',treat:'fishy',fastFire:0.7},
   {id:'uni',name:'유니',desc:'🦄 하늘을 훨훨 날아요! · 핑크 방울',fur:'#f6b8c6',spd:7.0,jump:22.4,float:false,fly:true,bub:'#f59ae6',uni:true,face:'uni',treat:'strawberry'},
-  {id:'milk',name:'우유',desc:'🥛 투명 변신! 30초 동안 무적 · 하늘 방울',fur:'#fbf8f1',spd:7.3,jump:22.6,float:false,bub:'#8fd3ff',milk:true,face:'milk',treat:'milkItem',ghost:true},
+  {id:'milk',name:'우유',desc:'🐶 아기 진돗개! 30초 투명 무적 · 하늘 방울',fur:'#fbf8f1',spd:7.3,jump:22.6,float:false,bub:'#8fd3ff',milk:true,face:'milk',treat:'milkItem',ghost:true},
 ];
 function drawPlush(G,c,u,t,walk){
   const f=c.fur, dk=shade(f,-0.15), dirt='#a3a68f';
@@ -513,37 +513,48 @@ function drawUni(G,c,u,t,walk){
   G.strokeStyle=ln; G.lineWidth=u*0.15; G.beginPath(); G.arc(2.0*u,-9.15*u,0.5*u,0.25,Math.PI-0.25); G.stroke();
   for(let k=0;k<3;k++) box(G,'#f08aa5',(1.75+k*0.28)*u,-8.35*u,0.14*u,0.26*u,0.05*u);
 }
-/* 우유 — 우유처럼 하얀 복슬 강아지: 쫑긋 세모 귀, 동글 눈, 분홍 혀, 노란 반다나 */
+/* 우유 — 하얀 아기 진돗개: 큰 머리, 쫑긋 선 세모 귀, 말아 올린 꼬리, 짧고 매끈한 흰 털, 빨간 목줄과 방울 */
 function drawMilk(G,c,u,t,walk){
-  const f=c.fur, sh=shade('#e9e1d2',0), lw=walk*u*0.8;
-  // 꼬리 (살랑살랑)
-  G.save(); G.translate(-2.7*u,-4.4*u); G.rotate(-0.7+Math.sin(t*14)*0.35); curly(G,f,0,-0.8*u,0.55*u,0.95*u,7,0.4); G.restore();
-  // 뒷다리
-  box(G,sh,-2.0*u+lw*0.3,-2.7*u,0.95*u,2.7*u,0.45*u); box(G,sh,1.0*u-lw*0.3,-2.7*u,0.95*u,2.7*u,0.45*u);
-  // 몸
-  curly(G,f,-0.2*u,-3.8*u,2.55*u,1.55*u,14,0.9);
+  const w='#fbf8f1', cr='#efe6d6', cr2='#e3d6c0', pinkIn='#f4c4cc', ink='#2a211d';
+  const lw=walk*u*0.7, bob=Math.abs(walk)*u*0.25; G.translate(0,-bob);
+  const soft=(x,y,rx,ry,rot,col)=>{ const gr=G.createRadialGradient(x-rx*0.3,y-ry*0.4,Math.min(rx,ry)*0.1,x,y,Math.max(rx,ry)*1.05); gr.addColorStop(0,'#ffffff'); gr.addColorStop(1,col); G.fillStyle=gr; G.beginPath(); G.ellipse(x,y,rx,ry,rot||0,0,Math.PI*2); G.fill(); };
+  // 말린 꼬리 (등 위로 동그랗게)
+  G.save(); G.translate(-2.3*u,-4.6*u); G.rotate(Math.sin(t*12)*0.18);
+  G.strokeStyle=cr; G.lineWidth=u*0.95; G.lineCap='round'; G.beginPath(); G.arc(0.15*u,-0.75*u,0.75*u,Math.PI*0.55,Math.PI*2.05); G.stroke();
+  G.strokeStyle=w; G.lineWidth=u*0.55; G.stroke(); G.restore();
+  // 뒷다리 (통통한 아기 다리)
+  soft(-1.55*u+lw*0.3,-1.2*u,0.62*u,1.25*u,0,cr2); soft(1.05*u-lw*0.3,-1.2*u,0.58*u,1.25*u,0,cr2);
+  // 몸통
+  soft(-0.2*u,-3.3*u,2.35*u,1.6*u,0,cr);
+  soft(0.2*u,-3.0*u,1.4*u,1.0*u,0,w);
   // 앞다리
-  box(G,f,-1.5*u-lw*0.3,-2.6*u,1.0*u,2.6*u,0.5*u); box(G,f,1.5*u+lw*0.3,-2.6*u,1.0*u,2.6*u,0.5*u);
-  circ(G,'#f3c6cf',-1.0*u-lw*0.3,-0.25*u,0.22*u); circ(G,'#f3c6cf',2.0*u+lw*0.3,-0.25*u,0.22*u);
-  // 반다나
-  G.fillStyle='#ffd54a'; G.beginPath(); G.moveTo(0.2*u,-5.5*u); G.lineTo(2.9*u,-5.7*u); G.lineTo(1.5*u,-3.9*u); G.closePath(); G.fill();
-  G.strokeStyle='#e6b62a'; G.lineWidth=u*0.1; G.stroke();
-  for(const [dx,dy] of [[1.2,-5.2],[2.0,-5.3],[1.55,-4.6]]){ G.fillStyle='#fff'; G.beginPath(); G.moveTo(dx*u,(dy-0.22)*u); G.quadraticCurveTo((dx+0.16)*u,dy*u,dx*u,(dy+0.12)*u); G.quadraticCurveTo((dx-0.16)*u,dy*u,dx*u,(dy-0.22)*u); G.fill(); }
-  // 머리
-  const hx=1.9*u, hy=-7.3*u;
-  // 쫑긋 귀
-  for(const [ex,rot,col] of [[-0.7,-0.25,sh],[0.6,0.15,f]]){ G.save(); G.translate(hx+ex*u,hy-1.0*u); G.rotate(rot+Math.sin(t*3+ex)*0.05);
-    poly(G,col,[-0.55*u,0.3*u,0.55*u,0.3*u,0.05*u,-1.35*u]); poly(G,'#f6c7d2',[-0.28*u,0.15*u,0.3*u,0.15*u,0.04*u,-0.85*u]); G.restore(); }
-  curly(G,f,hx,hy,1.65*u,1.45*u,12,1.7);
-  curly(G,'#ffffff',hx+1.35*u,hy+0.45*u,0.9*u,0.65*u,7,0.6);
-  // 눈·코·혀
-  const bl=((t*1.05)%4)<0.08;
-  if(bl){ G.strokeStyle='#2a2320'; G.lineWidth=u*0.14; G.lineCap='round'; G.beginPath(); G.moveTo(hx+0.15*u,hy-0.3*u); G.lineTo(hx+0.65*u,hy-0.3*u); G.moveTo(hx+0.95*u,hy-0.35*u); G.lineTo(hx+1.4*u,hy-0.35*u); G.stroke(); }
-  else { circ(G,'#2a2320',hx+0.4*u,hy-0.3*u,0.32*u); circ(G,'#2a2320',hx+1.2*u,hy-0.35*u,0.28*u); circ(G,'#fff',hx+0.5*u,hy-0.42*u,0.11*u); circ(G,'#fff',hx+1.28*u,hy-0.46*u,0.1*u); circ(G,'#fff',hx+0.33*u,hy-0.18*u,0.05*u); }
-  ell(G,'#2a2320',hx+2.15*u,hy+0.2*u,0.3*u,0.24*u,0); circ(G,'rgba(255,255,255,.6)',hx+2.1*u,hy+0.12*u,0.07*u);
-  ell(G,'#ff8fa8',hx+1.6*u,hy+0.95*u,0.22*u,0.3*u,0); G.strokeStyle='#e86d88'; G.lineWidth=u*0.06; G.beginPath(); G.moveTo(hx+1.6*u,hy+0.75*u); G.lineTo(hx+1.6*u,hy+1.05*u); G.stroke();
-  G.strokeStyle='#6b5a52'; G.lineWidth=u*0.1; G.beginPath(); G.moveTo(hx+2.05*u,hy+0.45*u); G.quadraticCurveTo(hx+1.85*u,hy+0.8*u,hx+1.5*u,hy+0.72*u); G.stroke();
-  G.globalAlpha=0.35; circ(G,'#ff9ab8',hx+0.45*u,hy+0.45*u,0.3*u); G.globalAlpha=1;
+  soft(-1.0*u-lw*0.3,-1.15*u,0.62*u,1.25*u,0,cr); soft(1.65*u+lw*0.3,-1.15*u,0.62*u,1.25*u,0,cr);
+  ell(G,w,-1.0*u-lw*0.3,-0.15*u,0.62*u,0.3*u,0); ell(G,w,1.65*u+lw*0.3,-0.15*u,0.62*u,0.3*u,0);
+  // 빨간 목줄 + 금빛 방울
+  G.save(); G.translate(1.3*u,-4.6*u); G.rotate(-0.35);
+  box(G,'#e53950',-1.15*u,-0.22*u,2.3*u,0.44*u,0.22*u); G.restore();
+  circ(G,'#f4c542',1.55*u,-4.05*u,0.32*u); circ(G,'#fff3b0',1.45*u,-4.15*u,0.1*u); box(G,'#b8860b',1.42*u,-3.9*u,0.26*u,0.06*u,0.03*u);
+  // 머리 (아기라서 크고 동글)
+  const hx=1.75*u, hy=-6.6*u;
+  // 쫑긋 선 세모 귀 (진돗개처럼 앞으로 살짝 기울어짐)
+  for(const [ex,rot,col] of [[-0.85,-0.12,cr2],[0.55,0.22,cr]]){ G.save(); G.translate(hx+ex*u,hy-1.45*u); G.rotate(rot+Math.sin(t*2.5+ex)*0.04);
+    G.fillStyle=col; G.beginPath(); G.moveTo(-0.62*u,0.35*u); G.quadraticCurveTo(-0.3*u,-1.2*u,0.08*u,-1.5*u); G.quadraticCurveTo(0.5*u,-1.0*u,0.62*u,0.35*u); G.closePath(); G.fill();
+    G.fillStyle=pinkIn; G.beginPath(); G.moveTo(-0.32*u,0.2*u); G.quadraticCurveTo(-0.15*u,-0.75*u,0.06*u,-0.95*u); G.quadraticCurveTo(0.28*u,-0.6*u,0.32*u,0.2*u); G.closePath(); G.fill(); G.restore(); }
+  soft(hx,hy,1.95*u,1.7*u,0,cr);
+  // 주둥이 (짧고 동그란 아기 주둥이)
+  soft(hx+1.45*u,hy+0.55*u,1.0*u,0.72*u,0,w);
+  ell(G,'rgba(255,255,255,.7)',hx-0.5*u,hy-0.9*u,0.7*u,0.35*u,-0.3);
+  // 눈 (아몬드 모양 까만 눈 + 반짝)
+  const bl=((t*1.0)%4)<0.08;
+  if(bl){ G.strokeStyle=ink; G.lineWidth=u*0.14; G.lineCap='round'; G.beginPath(); G.moveTo(hx+0.05*u,hy-0.15*u); G.quadraticCurveTo(hx+0.35*u,hy+0.05*u,hx+0.65*u,hy-0.15*u); G.moveTo(hx+1.0*u,hy-0.2*u); G.quadraticCurveTo(hx+1.25*u,hy-0.02*u,hx+1.5*u,hy-0.2*u); G.stroke(); }
+  else { ell(G,ink,hx+0.35*u,hy-0.2*u,0.3*u,0.34*u,0); ell(G,ink,hx+1.25*u,hy-0.25*u,0.26*u,0.31*u,0);
+    circ(G,'#fff',hx+0.44*u,hy-0.33*u,0.11*u); circ(G,'#fff',hx+1.32*u,hy-0.37*u,0.09*u); circ(G,'#fff',hx+0.28*u,hy-0.08*u,0.05*u); }
+  // 눈썹 점 (진돗개 아기의 연한 노란 점)
+  ell(G,cr2,hx+0.25*u,hy-0.85*u,0.22*u,0.12*u,0); ell(G,cr2,hx+1.15*u,hy-0.9*u,0.2*u,0.11*u,0);
+  // 까만 코 + 입
+  ell(G,ink,hx+2.3*u,hy+0.32*u,0.3*u,0.24*u,0); circ(G,'rgba(255,255,255,.55)',hx+2.24*u,hy+0.24*u,0.07*u);
+  G.strokeStyle='#6b5a52'; G.lineWidth=u*0.1; G.lineCap='round'; G.beginPath(); G.moveTo(hx+2.25*u,hy+0.55*u); G.lineTo(hx+2.2*u,hy+0.8*u); G.quadraticCurveTo(hx+1.95*u,hy+1.0*u,hx+1.7*u,hy+0.82*u); G.stroke();
+  G.globalAlpha=0.3; circ(G,'#ffa0b4',hx+0.55*u,hy+0.55*u,0.32*u); G.globalAlpha=1;
 }
 /* 캐릭터: (x,y)=발 가운데, h=키(타일) */
 function drawChar(G,c,x,y,h,face,t,walk){
