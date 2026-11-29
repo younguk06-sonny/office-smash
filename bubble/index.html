@@ -204,6 +204,7 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit;white-space:
       🔤 <b>E·X·T·E·N·D</b> 글자 방울 6개를 모으면 하트 +1<br>
       ⚡ <b>번개 방울</b>: 터뜨리면 앞으로 번개가 날아가요<br>
       💧 <b>물 방울</b>: 터뜨리면 물이 쏟아져 친구들을 쓸어가요<br>
+      🐊 악꼬는 <b>🌀 구르기</b> 버튼: 데굴데굴 굴러서 적을 피해요<br>
       🥛 우유는 <b>👻 투명</b> 버튼: 30초 동안 무적!<br>
       🦄 유니는 <b>날기</b> 버튼을 누르고 있으면 하늘을 날아요<br>
       ⏰ 시계=친구들 멈춤 · ☂️ 우산=스테이지 건너뛰기<br>
@@ -242,7 +243,7 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit;white-space:
 <div id="ending" class="screen hide">
   <div class="panel">
     <div style="font-size:26px;font-weight:900;letter-spacing:-1px;white-space:nowrap">🎉 모두 구했어요!</div>
-    <canvas id="endCv" width="400" height="200" style="width:200px;height:100px;display:block;margin:6px auto 0"></canvas>
+    <canvas id="endCv" width="660" height="200" style="width:330px;max-width:100%;height:auto;aspect-ratio:3.3;display:block;margin:6px auto 0"></canvas>
     <div style="font-weight:800;color:#6b7896;font-size:14px;white-space:nowrap;letter-spacing:-.4px">친구들이 100개 스테이지를 다 깼어요</div>
     <div id="endScore" style="font-size:46px;font-weight:900;color:#1e88e5;letter-spacing:-2px;line-height:1.1">0</div>
     <div id="endSub" style="font-weight:800;color:#6b7896;font-size:13px;white-space:nowrap">보통</div>
@@ -344,6 +345,7 @@ const CHARS=[
   {id:'trang',name:'트랑이',desc:'🐊 방울을 빨리빨리 쏴요! · 연두 방울',fur:'#8cc63f',spd:7.2,jump:22.8,float:false,bub:'#8ee04f',trang:true,face:'trang',treat:'fishy',fastFire:0.7},
   {id:'uni',name:'유니',desc:'🦄 하늘을 훨훨 날아요! · 핑크 방울',fur:'#f6b8c6',spd:7.0,jump:22.4,float:false,fly:true,bub:'#f59ae6',uni:true,face:'uni',treat:'strawberry'},
   {id:'milk',name:'우유',desc:'🐶 아기 진돗개! 30초 투명 무적 · 하늘 방울',fur:'#fbf8f1',spd:7.3,jump:22.6,float:false,bub:'#8fd3ff',milk:true,face:'milk',treat:'milkItem',ghost:true},
+  {id:'akko',name:'악꼬',desc:'🐊 데굴데굴 구르기로 휙 피해요! · 초록 방울',fur:'#6fa53a',spd:7.0,jump:22.4,float:false,bub:'#5fd36b',akko:true,face:'akko',treat:'fishy',roll:true},
 ];
 function drawPlush(G,c,u,t,walk){
   const f=c.fur, dk=shade(f,-0.15), dirt='#a3a68f';
@@ -556,10 +558,52 @@ function drawMilk(G,c,u,t,walk){
   G.strokeStyle='#6b5a52'; G.lineWidth=u*0.1; G.lineCap='round'; G.beginPath(); G.moveTo(hx+2.25*u,hy+0.55*u); G.lineTo(hx+2.2*u,hy+0.8*u); G.quadraticCurveTo(hx+1.95*u,hy+1.0*u,hx+1.7*u,hy+0.82*u); G.stroke();
   G.globalAlpha=0.3; circ(G,'#ffa0b4',hx+0.55*u,hy+0.55*u,0.32*u); G.globalAlpha=1;
 }
+/* 악꼬 — 엎드린 초록 악어 인형: 긴 몸, 하얀 배, 등에 연두 울퉁불퉁 등뼈, 졸린 눈 혹, 긴 주둥이·하얀 콧구멍, 짧은 네 다리 */
+function drawAkko(G,c,u,t,walk){
+  const g1=c.fur, g2=shade(g1,-0.18), g3=shade(g1,0.18), ridge='#7fdc4a', belly='#f5f4ee', toe='#3fae3f';
+  const soft=(x,y,rx,ry,rot,col)=>{ const gr=G.createRadialGradient(x-rx*0.3,y-ry*0.45,Math.min(rx,ry)*0.1,x,y,Math.max(rx,ry)); gr.addColorStop(0,shade(col,0.16)); gr.addColorStop(1,col); G.fillStyle=gr; G.beginPath(); G.ellipse(x,y,rx,ry,rot||0,0,Math.PI*2); G.fill(); };
+  const sw=Math.sin(t*5)*0.08;
+  // 꼬리 (살랑)
+  G.save(); G.translate(-2.6*u,-1.6*u); G.rotate(sw);
+  G.fillStyle=belly; G.beginPath(); G.moveTo(0,0.55*u); G.quadraticCurveTo(-2.0*u,0.5*u,-3.7*u,0.25*u); G.quadraticCurveTo(-2.0*u,0.95*u,0,1.05*u); G.fill();
+  G.fillStyle=g1; G.beginPath(); G.moveTo(0,-1.0*u); G.quadraticCurveTo(-2.2*u,-0.4*u,-3.8*u,0.3*u); G.quadraticCurveTo(-2.0*u,0.6*u,0,0.7*u); G.closePath(); G.fill();
+  for(let k=0;k<4;k++){ const x=-0.6*u-k*0.8*u, y=-0.75*u+k*0.27*u; circ(G,ridge,x,y,(0.32-k*0.05)*u); }
+  G.restore();
+  // 다리 (뒤쪽 두 개는 진하게)
+  const lw=walk*0.5*u;
+  soft(-1.9*u-lw,-0.45*u,0.6*u,0.55*u,0,g2); soft(1.6*u+lw,-0.45*u,0.6*u,0.55*u,0,g2);
+  // 하얀 배 + 몸통
+  soft(-0.2*u,-1.0*u,3.3*u,0.95*u,0,belly);
+  soft(-0.3*u,-2.05*u,3.5*u,1.5*u,0,g1);
+  // 등뼈 (연두 울퉁불퉁)
+  for(let k=0;k<7;k++){ const x=-2.6*u+k*0.72*u, y=-3.35*u-Math.sin(k/6*Math.PI)*0.25*u+Math.abs(k-3)*0.06*u; soft(x,y,0.42*u,0.38*u,0,ridge); }
+  // 앞 다리
+  soft(-1.1*u+lw,-0.4*u,0.62*u,0.58*u,0,g1); soft(2.3*u-lw,-0.4*u,0.62*u,0.58*u,0,g1);
+  G.strokeStyle=toe; G.lineWidth=u*0.08; G.lineCap='round';
+  for(const fx of [-1.1*u+lw,2.3*u-lw]){ G.beginPath(); G.moveTo(fx-0.3*u,0); G.lineTo(fx-0.2*u,-0.15*u); G.lineTo(fx-0.05*u,0); G.lineTo(fx+0.1*u,-0.15*u); G.lineTo(fx+0.25*u,0); G.stroke(); }
+  // 머리 + 긴 주둥이 (아래턱은 하얀색)
+  soft(4.4*u,-0.95*u,2.2*u,0.5*u,0,belly);
+  soft(2.7*u,-2.0*u,1.75*u,1.35*u,0,g1);
+  G.fillStyle=g1; rr(G,3.0*u,-2.75*u,3.7*u,1.75*u,0.85*u); G.fill();
+  ell(G,'rgba(255,255,255,.25)',4.6*u,-2.45*u,1.4*u,0.25*u,0);
+  // 주둥이 위 바느질 줄
+  G.strokeStyle=g2; G.lineWidth=u*0.09;
+  for(const sx of [4.0,4.75,5.5]){ G.beginPath(); G.moveTo(sx*u,-2.62*u); G.quadraticCurveTo((sx+0.08)*u,-2.2*u,sx*u,-1.85*u); G.stroke(); }
+  // 하얀 콧구멍
+  ell(G,'#fff',6.15*u,-2.35*u,0.13*u,0.22*u,0.2); ell(G,'#fff',6.45*u,-2.05*u,0.12*u,0.2*u,0.2);
+  // 입 선
+  G.strokeStyle=g2; G.lineWidth=u*0.1; G.beginPath(); G.moveTo(3.2*u,-1.15*u); G.quadraticCurveTo(5.0*u,-0.95*u,6.6*u,-1.2*u); G.stroke();
+  // 볼록 눈 혹 (졸린 감은 눈)
+  const open=P&&P.rollT>0;
+  for(const [ex,ey,col] of [[2.15,-3.25,g2],[3.15,-3.3,g1]]){ soft(ex*u,ey*u,0.62*u,0.58*u,0,col);
+    G.strokeStyle='#1f2a14'; G.lineWidth=u*0.11;
+    if(open){ circ(G,'#fff',ex*u,ey*u,0.32*u); circ(G,'#1f2a14',(ex+0.08)*u,ey*u,0.17*u); }
+    else { G.beginPath(); G.arc(ex*u,(ey-0.05)*u,0.3*u,0.25,Math.PI-0.25); G.stroke(); } }
+}
 /* 캐릭터: (x,y)=발 가운데, h=키(타일) */
 function drawChar(G,c,x,y,h,face,t,walk){
   G.save(); G.translate(x,y); G.scale(face,1); curFace=face;
-  if(c.dog) drawDog(G,c,h/9.3,t,walk); else if(c.bora) drawBora(G,c,h/11.4,t,walk); else if(c.trang) drawTrang(G,c,h/10.6,t,walk); else if(c.uni) drawUni(G,c,h/11.2,t,walk); else if(c.milk) drawMilk(G,c,h/9.6,t,walk); else drawPlush(G,c,h/11.4,t,walk);
+  if(c.dog) drawDog(G,c,h/9.3,t,walk); else if(c.bora) drawBora(G,c,h/11.4,t,walk); else if(c.trang) drawTrang(G,c,h/10.6,t,walk); else if(c.uni) drawUni(G,c,h/11.2,t,walk); else if(c.milk) drawMilk(G,c,h/9.6,t,walk); else if(c.akko) drawAkko(G,c,h/6.2,t,walk); else drawPlush(G,c,h/11.4,t,walk);
   G.restore();
 }
 
@@ -1027,6 +1071,7 @@ function updPlayer(dt){
   const mv=(keys.right?1:0)-(keys.left?1:0);
   const spd=C.spd*(P.shoe?1.3:1);
   P.vx=mv*spd; if(mv) P.face=mv;
+  if(P.rollT>0){ P.vx=P.rollDir*15; P.face=P.rollDir; }
   P.x=clamp(P.x+P.vx*dt,2,30-P.w);
   if(P.y+P.h<1.05) P.x=clamp(P.x,GAP0,GAP1-P.w);
   if(C.fly){
@@ -1051,8 +1096,13 @@ function updPlayer(dt){
 }
 const GHOST_TIME=30;
 function skillCool(){ return gs.diff===0?30:gs.diff===1?45:60; }
+function rollCool(){ return gs.diff===0?1.0:gs.diff===1?1.6:2.2; }
 function useSkill(){
-  if(!CHARS[gs.char].ghost||state!=='play'||!P||P.dead) return;
+  const C=CHARS[gs.char];
+  if(C.roll){ if(state!=='play'||!P||P.dead||phase!=='run') return; if(P.rollT>0||gs.skillCD>0) return;
+    P.rollT=0.55; P.rollDir=((keys.right?1:0)-(keys.left?1:0))||P.face; P.face=P.rollDir; gs.skillCD=rollCool(); tone(300,0.18,'triangle',0.06,0.5); tone(180,0.25,'sine',0.05,0.6,0.05);
+    for(let i=0;i<8;i++) parts.push({x:P.x+P.w/2,y:P.y+P.h-0.1,vx:-P.rollDir*rand(1,4),vy:-rand(0.5,2),t:0,life:0.4,col:'#e8e2d0',r:0.18}); return; }
+  if(!C.ghost||state!=='play'||!P||P.dead) return;
   if(gs.ghostT>0){ toast(`투명 ${Math.ceil(gs.ghostT)}초 남았어요`); return; }
   if(gs.skillCD>0){ toast(`${Math.ceil(gs.skillCD)}초 뒤에 다시 투명해질 수 있어요`); return; }
   gs.ghostT=GHOST_TIME; SFX.power(); banner('👻 투명 변신!','30초 동안 아무것도 못 건드려요'); burst(P.x+P.w/2,P.y+P.h/2,'#bfeaff',20);
@@ -1060,7 +1110,11 @@ function useSkill(){
 }
 let skillTxtCache='';
 function updSkill(dt){
-  if(!CHARS[gs.char].ghost) return;
+  const C=CHARS[gs.char];
+  if(C.roll){ if(P&&P.rollT>0){ P.rollT-=dt; if(Math.random()<0.4) parts.push({x:P.x+P.w/2-P.rollDir*0.8,y:P.y+P.h-0.1,vx:-P.rollDir*2,vy:-1,t:0,life:0.3,col:'#e8e2d0',r:0.15}); }
+    if(gs.skillCD>0) gs.skillCD=Math.max(0,gs.skillCD-dt);
+    const k=gs.skillCD>0?'wait':'ok'; if(k!==skillTxtCache){ skillTxtCache=k; $('btnSkill').classList.toggle('wait',gs.skillCD>0); } return; }
+  if(!C.ghost) return;
   if(gs.ghostT>0){ gs.ghostT-=dt; if(gs.ghostT<=0){ gs.ghostT=0; gs.skillCD=skillCool(); toast('투명이 풀렸어요'); } else if(gs.ghostT<3&&((gs.ghostT*4)|0)!==(((gs.ghostT+dt)*4)|0)) tone(880,0.04,'sine',0.03); }
   else if(gs.skillCD>0){ gs.skillCD-=dt; if(gs.skillCD<=0){ gs.skillCD=0; SFX.item(); toast('👻 투명 변신 준비 완료!'); } }
   const txt=gs.ghostT>0?`${Math.ceil(gs.ghostT)}초`:gs.skillCD>0?`${Math.ceil(gs.skillCD)}초`:'투명';
@@ -1075,7 +1129,7 @@ function shoot(){
   bubbles.push(b); SFX.shoot(); P.shootA=0.18;
 }
 function hurt(){
-  if(P.inv>0||P.dead||phase!=='run'||gs.ghostT>0) return;
+  if(P.inv>0||P.dead||phase!=='run'||gs.ghostT>0||P.rollT>0) return;
   gs.hearts--; updHud(); SFX.hurt(); try{navigator.vibrate&&navigator.vibrate([60,40,80]);}catch(e){}
   burst(P.x+P.w/2,P.y+P.h/2,'#ffffff',14);
   if(gs.hearts<=0){ P.dead=true; P.deadT=1.6; P.vy=-14; return; }
@@ -1377,7 +1431,8 @@ function toast(m){ const el=$('toast'); el.textContent=m; el.classList.add('show
 function startGame(fromStage){
   ac(); D=DIFF[save.diff]; gs.diff=save.diff; gs.char=save.char; gs.score=0; gs.hearts=D.hearts; gs.continues=0; gs.nextLife=30000; gs.ext=[0,0,0,0,0,0]; hudCache='';
   P=newPlayer(); parts=[]; pops=[];
-  $('btnSkill').classList.toggle('hide',!CHARS[gs.char].ghost); gs.skillCD=0; gs.ghostT=0;
+  { const C=CHARS[gs.char]; $('btnSkill').classList.toggle('hide',!(C.ghost||C.roll)); $('btnSkill').querySelector('.ic').textContent=C.roll?'🌀':'👻'; $('skillTxt').textContent=C.roll?'구르기':'투명'; skillTxtCache=''; $('btnSkill').classList.remove('on','wait'); }
+  gs.skillCD=0; gs.ghostT=0;
   $('btnJump').innerHTML=CHARS[gs.char].fly?'<span class="ic">🪽</span>날기':'<span class="ic">⤒</span>점프';
   loadLevel(fromStage||1); show('play'); setPhase('intro'); regDone=false; $('btnReg').style.opacity=1;
 }
@@ -1430,8 +1485,8 @@ function showEnding(){
   $('endSub').textContent=`${DIFF[gs.diff].name} · ${gs.loop+1}바퀴 · 이어하기 ${gs.continues}번`;
   show('ending'); drawEnd();
 }
-function drawEnd(){ const c=$('endCv'), G=c.getContext('2d'), t=performance.now()/1000; G.setTransform(1,0,0,1,0,0); G.clearRect(0,0,c.width,c.height); const s=c.width/8; G.setTransform(s,0,0,s,0,0);
-  CHARS.forEach((C,i)=>{ const x=8/(CHARS.length+1)*(i+1); drawChar(G,C,x,3.7+Math.abs(Math.sin(t*4+i*1.5))*-0.25,CHARS.length>4?1.6:CHARS.length>3?1.85:2.2,i===CHARS.length-1?-1:1,t,Math.sin(t*8+i)); });
+function drawEnd(){ const c=$('endCv'), G=c.getContext('2d'), t=performance.now()/1000; G.setTransform(1,0,0,1,0,0); G.clearRect(0,0,c.width,c.height); const s=c.height/4; G.setTransform(s,0,0,s,0,0);
+  const WU=c.width/s; CHARS.forEach((C,i)=>{ const x=WU/(CHARS.length+1)*(i+1); drawChar(G,C,x,3.7+Math.abs(Math.sin(t*4+i*1.5))*-0.25,1.7*(C.akko?0.6:1),i===CHARS.length-1?-1:1,t,Math.sin(t*8+i)); });
   for(let i=0;i<6;i++) drawBubble(G,1+i*1.2,0.7+Math.sin(t*2+i)*0.2,0.3,EXTC[i]); heart(G,'#ff5f8f',4,2.0+Math.sin(t*3)*0.1,0.35); }
 function gameOver(){
   state='over'; persist();
@@ -1518,8 +1573,9 @@ function render(){
       g.save(); const cx=P.x+P.w/2, fy=P.y+P.h;
       if(P.dead){ g.translate(cx,P.y+P.h/2); g.rotate(P.rot); g.translate(-cx,-(P.y+P.h/2)); }
       const sq=P.shootA>0?1+P.shootA*0.5:1; g.translate(cx,fy); g.scale(sq,1/sq); g.translate(-cx,-fy);
+      if(P.rollT>0){ const cy=P.y+P.h*0.55, a=(0.55-P.rollT)/0.55*Math.PI*2*P.rollDir; g.translate(cx,cy); g.rotate(a); g.scale(0.85,0.85); g.translate(-cx,-cy); }
       if(gs.ghostT>0){ g.globalAlpha=(gs.ghostT<3&&((P.t*10)|0)%2)?0.7:0.35+0.08*Math.sin(P.t*5); if(Math.random()<0.25) parts.push({x:cx+rand(-0.9,0.9),y:fy-rand(0,2.4),vx:0,vy:-1.2,t:0,life:0.6,col:'#d6f3ff',r:0.12,star:true}); }
-      drawChar(g,C,cx,fy,P.h*(C.dog?1.4:C.bora?1.3:C.trang?1.3:C.uni?1.3:C.milk?1.35:1.25),P.face,P.t,walk);
+      drawChar(g,C,cx,fy,P.h*(C.dog?1.4:C.bora?1.3:C.trang?1.3:C.uni?1.3:C.milk?1.35:C.akko?1.0:1.25),P.face,P.t,walk);
       g.restore(); g.globalAlpha=1;
       if(P.shootA>0){ drawBubble(g,cx+P.face*1.0,P.y+P.h*0.5,0.18+(0.18-P.shootA)*1.5,C.bub); }
       if(P.shoe&&P.onGround&&Math.abs(P.vx)>0&&Math.random()<0.3) parts.push({x:cx-P.face*0.6,y:fy-0.1,vx:-P.face*2,vy:-1,t:0,life:0.3,col:'#fff',r:0.12});
@@ -1558,7 +1614,7 @@ function drawPreview(){
   const C=CHARS[save.char]; const s=300/6;
   G.setTransform(s,0,0,s,0,0);
   ell(G,'rgba(0,0,0,.12)',3,4.95,1.3,0.22,0);
-  drawChar(G,C,3,4.9+Math.sin(t*3)*0.05,3.4,1,t,0);
+  drawChar(G,C,C.akko?3.1:3,4.9+Math.sin(t*3)*0.05,3.4*(C.akko?0.62:1),1,t,0);
   drawBubble(G,4.9,2.0+Math.sin(t*2)*0.15,0.6,C.bub); drawBubble(G,5.4,1.0+Math.sin(t*2+1)*0.12,0.35,C.bub);
 }
 function refreshMenu(){
