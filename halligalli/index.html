@@ -39,8 +39,8 @@ h2{font-size:clamp(21px,6.2vw,26px);font-weight:900;letter-spacing:-1px;color:#3
 .hint{font-size:13px;font-weight:700;color:#8a7a58;white-space:nowrap;letter-spacing:-.4px;margin-top:2px}
 /* title */
 #title .faces{display:flex;justify-content:center;gap:4px;margin:14px 0 4px}
-#title .faces img{width:min(16vw,70px);height:min(16vw,70px);border-radius:50%;box-shadow:0 0 0 3px #fff,0 4px 8px rgba(0,0,0,.35);animation:bob 2.4s ease-in-out infinite}
-#title .faces img:nth-child(2){animation-delay:.25s}#title .faces img:nth-child(3){animation-delay:.5s}#title .faces img:nth-child(4){animation-delay:.75s}#title .faces img:nth-child(5){animation-delay:1s}
+#title .faces img{width:min(13.5vw,66px);height:min(13.5vw,66px);border-radius:50%;box-shadow:0 0 0 3px #fff,0 4px 8px rgba(0,0,0,.35);animation:bob 2.4s ease-in-out infinite}
+#title .faces img:nth-child(2){animation-delay:.25s}#title .faces img:nth-child(3){animation-delay:.5s}#title .faces img:nth-child(4){animation-delay:.75s}#title .faces img:nth-child(5){animation-delay:1s}#title .faces img:nth-child(6){animation-delay:1.25s}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
 #title .panel{margin-top:14px;width:min(86vw,360px)}
 /* setup */
@@ -56,7 +56,7 @@ h2{font-size:clamp(21px,6.2vw,26px);font-weight:900;letter-spacing:-1px;color:#3
 .ch .lv{position:absolute;left:-3px;top:-3px;font-style:normal;font-size:11px;font-weight:900;padding:2px 6px;border-radius:9px;background:#fff;color:#5a4526;box-shadow:0 0 0 1.5px #e0d3b2;white-space:nowrap;letter-spacing:-.3px}
 .ch .lv.top{background:linear-gradient(90deg,#ffe27a,#fff6c2,#e0a92a);color:#7a3d00;box-shadow:0 0 0 1.5px #a86b00}
 .abil{margin-top:8px;font-size:clamp(12px,3.6vw,14px);font-weight:800;color:#6b5733;white-space:nowrap;letter-spacing:-.6px;overflow:hidden;text-overflow:ellipsis}
-.seatmap{position:relative;height:clamp(150px,42vw,190px);border-radius:16px;background:radial-gradient(#2f8a50,#16502a);box-shadow:inset 0 0 0 4px #7a4a24,inset 0 0 0 6px #a8693a}
+.seatmap{position:relative;height:clamp(170px,50vw,220px);border-radius:16px;background:radial-gradient(#2f8a50,#16502a);box-shadow:inset 0 0 0 4px #7a4a24,inset 0 0 0 6px #a8693a}
 .seatmap .bel{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:26px}
 .seat{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;cursor:pointer}
 .seat img{width:clamp(40px,11vw,50px);height:clamp(40px,11vw,50px);border-radius:50%;box-shadow:0 0 0 2.5px var(--c),0 3px 6px rgba(0,0,0,.35);background:#fff}
@@ -67,6 +67,8 @@ h2{font-size:clamp(21px,6.2vw,26px);font-weight:900;letter-spacing:-1px;color:#3
 .ch .who.hum{background:var(--c);color:#fff}
 .ch .who.cpu{background:#ece6d6;color:#6b5d40}
 .ch .who.off{background:transparent;color:#b5a888}
+.ch .tm{display:block;width:100%;margin-top:4px;border-radius:10px;padding:5px 0;font-size:clamp(12px,3.5vw,13.5px);font-weight:900;letter-spacing:-.6px;white-space:nowrap;color:#fff}
+.ch .tm.off{background:transparent}
 .opt{margin-top:12px;text-align:left}
 .opt .lb{font-size:14px;font-weight:900;color:#5a4526;margin:0 0 5px 2px;white-space:nowrap;letter-spacing:-.5px}
 .seg{display:flex;background:#ece4cf;border-radius:13px;padding:3px;gap:3px}
@@ -146,7 +148,7 @@ h2{font-size:clamp(21px,6.2vw,26px);font-weight:900;letter-spacing:-1px;color:#3
     <div class="opt">
       <div class="lb">경기 방식</div>
       <div class="seg" data-k="mode">
-        <button data-v="solo">개인전</button><button data-v="team">팀전 (2:2)</button>
+        <button data-v="solo">개인전</button><button data-v="team">팀전 (청팀:홍팀)</button>
       </div>
     </div>
     <div class="opt">
@@ -257,16 +259,18 @@ function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');cle
 
 /* ---------------- 캐릭터 ---------------- */
 const CHARS=[
- {id:'rian',name:'손리안',col:'#e53950',lt:'#ffd9df',hair:'#2a1b14',skin:'#ffe1c9',style:'bob',shirt:'#e8282b',acc:'heart',accC:'#ff5c7a',lv:15,spd:.93,acc:.8,err:.9,tag:'손이 빨라요',blink:0,
+ {id:'rian',name:'손리안',col:'#e53950',lt:'#ffd9df',hair:'#2a1b14',skin:'#ffe1c9',style:'bob',shirt:'#e8282b',acc:'heart',accC:'#ff5c7a',lv:15,spd:.93,ac:.8,err:.9,tag:'손이 빨라요',blink:0,
   say:{ring:['할리갈리!','리안이가 찾았다!','땡! 내 거야!'],win:['야호! 다 내 거~','리안이 최고!'],wrong:['앗, 실수!','어? 아니네~'],out:['으앙… 탈락'],champ:['리안이 우승이다!']}},
- {id:'yeseo',name:'변예서',col:'#f2559b',lt:'#ffdcee',hair:'#5a3422',skin:'#ffe4cf',style:'long',shirt:'#ff8fc4',acc:'bow',accC:'#ff3d8b',lv:10,spd:1.05,acc:.75,err:.5,tag:'꼼꼼해서 헛손질이 적어요',blink:1.1,
+ {id:'yeseo',name:'변예서',col:'#f2559b',lt:'#ffdcee',hair:'#5a3422',skin:'#ffe4cf',style:'long',shirt:'#ff8fc4',acc:'bow',accC:'#ff3d8b',lv:10,spd:1.05,ac:.75,err:.5,tag:'꼼꼼해서 헛손질이 적어요',blink:1.1,
   say:{ring:['할리갈리!','예서가 먼저!','땡땡!'],win:['헤헤, 고마워~','내가 가져갈게!'],wrong:['어머, 아니네?','미안미안~'],out:['다음엔 이길 거야!'],champ:['예서가 1등!']}},
- {id:'sea',name:'이세아',col:'#f29a00',lt:'#fff0c4',hair:'#3b2416',skin:'#ffdfc4',style:'twin',shirt:'#ffc93c',acc:'scrunchie',accC:'#ff7a00',lv:12,spd:.9,acc:1.1,err:1.8,tag:'번개손! 가끔 헛손질',blink:2.2,
+ {id:'sea',name:'이세아',col:'#f29a00',lt:'#fff0c4',hair:'#3b2416',skin:'#ffdfc4',style:'twin',shirt:'#ffc93c',acc:'scrunchie',accC:'#ff7a00',lv:12,spd:.9,ac:1.1,err:1.8,tag:'번개손! 가끔 헛손질',blink:2.2,
   say:{ring:['할리갈리!','세아가 찾았어!','여기 다섯 개!'],win:['아싸~!','세아 짱!'],wrong:['앗, 손이 먼저 갔어!','에구구~'],out:['힝… 탈락이야'],champ:['세아 우승~!']}},
- {id:'ayun',name:'류아윤',col:'#13a58c',lt:'#cdf5ea',hair:'#1e1410',skin:'#ffe3cc',style:'pony',shirt:'#36cfae',acc:'star',accC:'#ffd23f',lv:11,spd:1.0,acc:.9,err:.7,tag:'침착하게 잘 봐요',blink:.6,
+ {id:'ayun',name:'류아윤',col:'#13a58c',lt:'#cdf5ea',hair:'#1e1410',skin:'#ffe3cc',style:'pony',shirt:'#36cfae',acc:'star',accC:'#ffd23f',lv:11,spd:1.0,ac:.9,err:.7,tag:'침착하게 잘 봐요',blink:.6,
   say:{ring:['할리갈리!','아윤이 땡!','찾았다!'],win:['반짝반짝 내 카드!','신난다~'],wrong:['어? 잘못 봤다!','헤헷 실수~'],out:['아쉽다~'],champ:['아윤이 우승!']}},
- {id:'eunkyung',name:'김은경',col:'#7d5cf0',lt:'#e5deff',hair:'#2b1d18',skin:'#ffe0c8',style:'straight',shirt:'#9f86ff',acc:'glasses',accC:'#5b3fd1',lv:99,spd:.68,acc:0,err:0,tag:'놓치는 법이 없는 우리 반 최강자',blink:1.7,
+ {id:'eunkyung',name:'김은경',col:'#7d5cf0',lt:'#e5deff',hair:'#2b1d18',skin:'#ffe0c8',style:'straight',shirt:'#9f86ff',acc:'glasses',accC:'#5b3fd1',lv:99,spd:.68,ac:0,err:0,tag:'놓치는 법이 없는 우리 반 최강자',blink:1.7,
   say:{ring:['할리갈리!','은경이가 봤지!','정확히 다섯!'],win:['계산 완료~','후훗, 내 거!'],wrong:['어라? 다시 셀게!','앗, 실수했다'],out:['잘했어 얘들아~'],champ:['은경이 우승!']}},
+ {id:'doyun',name:'장도윤',boy:true,col:'#2f6fd6',lt:'#d6e6ff',hair:'#17110d',skin:'#dba37a',style:'boy',shirt:'#3a7bd5',acc:'none',accC:'#fff',lv:13,spd:.88,ac:1.0,err:1.3,tag:'달리기처럼 손도 빨라요',blink:.9,
+  say:{ring:['할리갈리!','도윤이가 먼저!','내가 제일 빨라!'],win:['아싸! 다 내 거!','달리기도 1등, 종도 1등!'],wrong:['어? 너무 빨랐다!','앗, 헛손질!'],out:['으악, 다음엔 이긴다!'],champ:['도윤이 우승!']}},
 ];
 const CH=Object.fromEntries(CHARS.map(c=>[c.id,c]));
 
@@ -286,6 +290,12 @@ function drawGirl(c,ch,x,y,r,expr,t){
     } else c.lineTo(hx+hr*0.98,hy+hr*L);
     c.bezierCurveTo(hx+hr*1.22,hy+hr*1.5,hx+hr*1.25,hy+hr*0.9,hx+hr*1.07,hy);
     c.arc(hx,hy,hr*1.07,0,Math.PI,true); c.fill();
+  } else if(ch.style==='boy'){
+    c.beginPath(); c.moveTo(hx-hr*1.06,hy);
+    c.bezierCurveTo(hx-hr*1.07,hy+hr*0.5,hx-hr*0.78,hy+hr*0.98,hx-hr*0.4,hy+hr*1.2);
+    c.lineTo(hx+hr*0.4,hy+hr*1.2);
+    c.bezierCurveTo(hx+hr*0.78,hy+hr*0.98,hx+hr*1.07,hy+hr*0.5,hx+hr*1.06,hy);
+    c.arc(hx,hy,hr*1.06,0,Math.PI,true); c.fill();
   } else if(ch.style==='bob'){
     c.beginPath(); c.moveTo(hx-hr*1.1,hy);
     c.bezierCurveTo(hx-hr*1.18,hy+hr*0.72,hx-hr*1.05,hy+hr*1.08,hx-hr*0.72,hy+hr*1.08);
@@ -330,6 +340,11 @@ function drawGirl(c,ch,x,y,r,expr,t){
   } else if(ch.id==='ayun'){ // 별 티
     c.fillStyle=shade(ch.shirt,-0.15); ell(c,hx,by-r*0.13,r*0.2,r*0.06); c.fill();
     star(c,hx,by+r*0.2,r*0.13,r*0.06,'#fff59d');
+  } else if(ch.id==='doyun'){ // 파란 체육 티셔츠, 반 번호 6
+    c.fillStyle='#fff'; ell(c,hx,by-r*0.13,r*0.22,r*0.07); c.fill();
+    c.fillStyle=ch.shirt; ell(c,hx,by-r*0.13,r*0.17,r*0.045); c.fill();
+    c.fillStyle='rgba(255,255,255,.85)'; c.fillRect(hx-r*0.8,by+r*0.02,r*0.22,r*0.05); c.fillRect(hx+r*0.58,by+r*0.02,r*0.22,r*0.05);
+    c.fillStyle='#fff'; c.font=font(r*0.26); c.textAlign='center'; c.textBaseline='middle'; c.fillText('6',hx,by+r*0.22);
   } else if(ch.id==='eunkyung'){ // 가디건
     c.fillStyle='#fffaf0'; c.beginPath(); c.moveTo(hx-r*0.2,by-r*0.15); c.lineTo(hx,by+r*0.25); c.lineTo(hx+r*0.2,by-r*0.15); c.closePath(); c.fill();
     c.strokeStyle=shade(ch.shirt,-0.25); c.lineWidth=r*0.03; c.beginPath(); c.moveTo(hx-r*0.2,by-r*0.15); c.lineTo(hx,by+r*0.25); c.lineTo(hx+r*0.2,by-r*0.15); c.stroke();
@@ -344,7 +359,7 @@ function drawGirl(c,ch,x,y,r,expr,t){
   fg.addColorStop(0,shade(ch.skin,0.35)); fg.addColorStop(1,ch.skin);
   c.fillStyle=fg; circ(c,hx,hy,hr); c.fill();
   // 볼터치
-  c.fillStyle='rgba(255,110,130,.33)'; ell(c,hx-hr*0.58,hy+hr*0.42,hr*0.17,hr*0.1); c.fill(); ell(c,hx+hr*0.58,hy+hr*0.42,hr*0.17,hr*0.1); c.fill();
+  c.fillStyle=ch.boy?'rgba(220,100,90,.2)':'rgba(255,110,130,.33)'; ell(c,hx-hr*0.58,hy+hr*0.42,hr*0.17,hr*0.1); c.fill(); ell(c,hx+hr*0.58,hy+hr*0.42,hr*0.17,hr*0.1); c.fill();
   // 눈
   const ey=hy+hr*0.17, ex=hr*0.37;
   const blink=(expr==='idle'||expr==='shout')&&((t+ch.blink)%3.7)<0.12;
@@ -361,7 +376,7 @@ function drawGirl(c,ch,x,y,r,expr,t){
       const ig=c.createLinearGradient(0,ey-hr*0.1,0,ey+hr*0.18); ig.addColorStop(0,'rgba(120,70,40,0)'); ig.addColorStop(1,'rgba(150,90,50,.9)');
       c.fillStyle=ig; ell(c,cx,ey+hr*0.04,hr*0.1*sc,hr*0.12*sc); c.fill();
       c.fillStyle='#fff'; circ(c,cx+hr*0.04,ey-hr*0.07,hr*0.055*sc); c.fill(); circ(c,cx-hr*0.05,ey+hr*0.07,hr*0.028); c.fill();
-      c.strokeStyle='#2b1a12'; c.lineWidth=hr*0.045; c.beginPath(); c.moveTo(cx+s*hr*0.1,ey-hr*0.13); c.lineTo(cx+s*hr*0.19,ey-hr*0.2); c.stroke();
+      if(!ch.boy){ c.strokeStyle='#2b1a12'; c.lineWidth=hr*0.045; c.beginPath(); c.moveTo(cx+s*hr*0.1,ey-hr*0.13); c.lineTo(cx+s*hr*0.19,ey-hr*0.2); c.stroke(); }
     }
   }
   if(expr==='sad'){
@@ -384,6 +399,12 @@ function drawGirl(c,ch,x,y,r,expr,t){
   }
   // ---- 앞머리 ----
   c.fillStyle=HC;
+  if(ch.style==='boy'){
+    c.beginPath(); c.moveTo(hx-hr*1.05,hy+hr*0.2);
+    c.bezierCurveTo(hx-hr*1.24,hy-hr*1.52,hx+hr*1.24,hy-hr*1.52,hx+hr*1.05,hy+hr*0.2);
+    for(const [px,py] of [[.86,-.02],[.68,-.13],[.52,-.04],[.32,-.14],[.14,-.05],[-.06,-.15],[-.24,-.05],[-.44,-.14],[-.62,-.04],[-.82,-.12]]) c.lineTo(hx+px*hr,hy+py*hr);
+    c.closePath(); c.fill();
+  } else {
   c.beginPath(); c.moveTo(hx-hr*1.04,hy+hr*0.3);
   c.bezierCurveTo(hx-hr*1.22,hy-hr*1.5,hx+hr*1.22,hy-hr*1.5,hx+hr*1.04,hy+hr*0.3);
   c.quadraticCurveTo(hx+hr*0.9,hy-hr*0.2,hx+hr*0.6,hy-hr*0.3);
@@ -391,9 +412,10 @@ function drawGirl(c,ch,x,y,r,expr,t){
   c.quadraticCurveTo(hx+hr*0.02,hy-hr*0.1,hx-hr*0.16,hy-hr*0.38);
   c.quadraticCurveTo(hx-hr*0.38,hy-hr*0.08,hx-hr*0.58,hy-hr*0.32);
   c.quadraticCurveTo(hx-hr*0.9,hy-hr*0.2,hx-hr*1.04,hy+hr*0.3); c.fill();
+  }
   // 옆머리
   if(ch.style!=='twin'&&ch.style!=='pony'){
-    const ln=ch.style==='bob'?0.85:1.15;
+    const ln=ch.style==='bob'?0.85:ch.style==='boy'?0.12:1.15;
     for(const s of [-1,1]){ c.beginPath(); c.moveTo(hx+s*hr*1.04,hy-hr*0.2); c.quadraticCurveTo(hx+s*hr*1.1,hy+hr*0.5,hx+s*hr*0.92,hy+hr*ln); c.quadraticCurveTo(hx+s*hr*0.82,hy+hr*0.4,hx+s*hr*0.86,hy-hr*0.1); c.fill(); }
   }
   // 머리 윤기
@@ -584,14 +606,16 @@ const SFX={ac:null,on:true,nb:null,
 function buzz(ms){ try{ if(navigator.vibrate) navigator.vibrate(ms);}catch(e){} }
 
 /* ---------------- 설정 · 기록 ---------------- */
-const DEF={sel:['rian','yeseo'],human:{rian:true},diff:'easy',len:0,assist:true,auto:false,sound:true,face:false,mode:'solo'};
+const DEF={sel:['rian','yeseo'],human:{rian:true},diff:'easy',len:0,assist:true,auto:false,sound:true,face:false,mode:'solo',teams:{}};
 let cfg;
 try{ cfg=Object.assign({},DEF,JSON.parse(localStorage.getItem('hg_cfg')||'{}')); }catch(e){ cfg={...DEF}; }
-cfg.sel=(cfg.sel||[]).filter(id=>CH[id]).slice(0,4);
+cfg.sel=(cfg.sel||[]).filter(id=>CH[id]).slice(0,6);
 function saveCfg(){ try{localStorage.setItem('hg_cfg',JSON.stringify(cfg));}catch(e){} }
 function loadRec(){ try{ return JSON.parse(localStorage.getItem('hg_rec')||'{}'); }catch(e){ return {}; } }
 function saveRec(r){ try{localStorage.setItem('hg_rec',JSON.stringify(r));}catch(e){} }
-SFX.on=cfg.sound;
+SFX.on=cfg.sound; cfg.teams=cfg.teams||{};
+function teamOf(id,k){ const t=cfg.teams[id]; return t===0||t===1?t:k%2; }
+function teamsValid(){ const n=cfg.sel.length; if(n<3) return false; const a=cfg.sel.filter((id,k)=>teamOf(id,k)===0).length; return a>0&&a<n; }
 
 const DIFF={
   easy:  {name:'쉬움',rt:[0.95,1.5],miss:.1,fals:.03,flip:[0.5,0.75],fly:.24},
@@ -606,11 +630,15 @@ const SEATS={
   2:{b:[.5,.5],s:[{p:[.5,.9],k:[.5,.69],o:'h'},{p:[.5,.1],k:[.5,.31],o:'h'}]},
   3:{b:[.5,.53],s:[{p:[.5,.9],k:[.5,.71],o:'h'},{p:[.26,.1],k:[.27,.33],o:'h',wf:.47},{p:[.74,.1],k:[.73,.33],o:'h',wf:.47}]},
   4:{b:[.5,.5],s:[{p:[.5,.915],k:[.5,.715],o:'h'},{p:[.085,.5],k:[.3,.5],o:'v'},{p:[.5,.085],k:[.5,.285],o:'h'},{p:[.915,.5],k:[.7,.5],o:'v'}]},
+  5:{b:[.5,.46],s:[{p:[.5,.92],k:[.5,.735],o:'h'},{p:[.085,.6],k:[.29,.6],o:'v'},{p:[.26,.08],k:[.28,.27],o:'h',wf:.46},{p:[.74,.08],k:[.72,.27],o:'h',wf:.46},{p:[.915,.6],k:[.71,.6],o:'v'}]},
+  6:{b:[.5,.5],s:[{p:[.5,.925],k:[.5,.75],o:'h'},{p:[.085,.67],k:[.29,.64],o:'v'},{p:[.085,.33],k:[.29,.36],o:'v'},{p:[.5,.075],k:[.5,.25],o:'h'},{p:[.915,.33],k:[.71,.36],o:'v'},{p:[.915,.67],k:[.71,.64],o:'v'}]},
  },
  l:{
   2:{b:[.5,.5],s:[{p:[.25,.86],k:[.36,.5],o:'h',wf:.4},{p:[.75,.14],k:[.64,.5],o:'h',wf:.4}]},
   3:{b:[.5,.38],s:[{p:[.5,.87],k:[.5,.64],o:'h',wf:.4},{p:[.18,.15],k:[.28,.48],o:'h',wf:.32},{p:[.82,.15],k:[.72,.48],o:'h',wf:.32}]},
   4:{b:[.5,.5],s:[{p:[.62,.91],k:[.63,.68],o:'h',wf:.34},{p:[.06,.5],k:[.23,.63],o:'v'},{p:[.38,.09],k:[.37,.32],o:'h',wf:.34},{p:[.94,.5],k:[.77,.37],o:'v'}]},
+  5:{b:[.5,.36],s:[{p:[.5,.9],k:[.5,.67],o:'h',wf:.32},{p:[.06,.5],k:[.21,.52],o:'v'},{p:[.28,.09],k:[.32,.34],o:'h',wf:.3},{p:[.72,.09],k:[.68,.34],o:'h',wf:.3},{p:[.94,.5],k:[.79,.52],o:'v'}]},
+  6:{b:[.5,.5],s:[{p:[.29,.9],k:[.34,.67],o:'h',wf:.3},{p:[.06,.5],k:[.2,.5],o:'v'},{p:[.29,.1],k:[.34,.33],o:'h',wf:.3},{p:[.71,.1],k:[.66,.33],o:'h',wf:.3},{p:[.94,.5],k:[.8,.5],o:'v'},{p:[.71,.9],k:[.66,.67],o:'h',wf:.3}]},
  }
 };
 function readSA(){ const p=getComputedStyle($('probe')); SA={t:parseFloat(p.paddingTop)||0,b:parseFloat(p.paddingBottom)||0,l:parseFloat(p.paddingLeft)||0,r:parseFloat(p.paddingRight)||0}; }
@@ -633,12 +661,12 @@ function layout(){
 }
 function layoutSeats(){
   const N=P.length, t=L.inner, port=L.port, sp=SEATS[port?'p':'l'][N];
-  let ch=port? Math.min(t.h*(N>=3?0.195:0.22), t.w*(N===4?0.25:0.32)*1.4) : Math.min(t.h*(N===4?0.25:N===3?0.29:0.4), t.w*0.15*1.4);
+  let ch=port? Math.min(t.h*(N>=5?0.16:N>=3?0.195:0.22), t.w*(N>=5?0.21:N===4?0.25:0.32)*1.4) : Math.min(t.h*(N>=5?0.22:N===4?0.25:N===3?0.29:0.4), t.w*0.15*1.4);
   L.ch=ch; L.cw=ch/1.4;
   P.forEach((pl,i)=>{
     const s=sp.s[i]; let pw,ph; const z=clamp(Math.min(W,H)/420,1,1.6);
     if(s.o==='h'){ ph=clamp(ch*0.56,52,76*z); pw=Math.min(t.w*(s.wf||0.62),ph*4.8); ph=Math.min(ph,Math.max(52,pw*0.34)); }
-    else { pw=clamp(t.w*0.17,62,92*z); ph=Math.min(clamp(pw*2.15,130,195*z),t.h*0.62); }
+    else { pw=clamp(t.w*0.17,62,92*z); ph=Math.min(clamp(pw*2.15,130,195*z),t.h*(N>=5?(port?0.29:0.62):0.62)); }
     let cx=t.x+s.p[0]*t.w, cy=t.y+s.p[1]*t.h;
     let x=clamp(cx-pw/2,t.x+4,t.x+t.w-4-pw), y=clamp(cy-ph/2,t.y+4,t.y+t.h-4-ph);
     pl.panel={x,y,w:pw,h:ph,o:s.o};
@@ -751,8 +779,8 @@ function startGame(){
   let pn=0;
   P=order.map(id=>({ch:CH[id],human:!!cfg.human[id],pn:cfg.human[id]?++pn:0,deck:[],pile:[],out:false,elimAt:0,good:0,bad:0,best:null,expr:'idle',exprUntil:0,say:null,flash:0}));
   S.humans=pn;
-  S.team=cfg.mode==='team'&&P.length===4;
-  P.forEach((p,i)=>{ p.team=S.team?i%2:-1; p.gave=0; });
+  S.team=cfg.mode==='team'&&teamsValid();
+  P.forEach((p,i)=>{ p.team=S.team?teamOf(p.ch.id,i):-1; p.gave=0; });
   const deck=buildDeck(); deck.forEach((c,i)=>P[i%P.length].deck.push(c));
   Object.assign(S,{phase:'play',paused:false,lock:true,flight:null,turn:0,timers:[],anims:[],parts:[],floats:[],banner:null,bellT:-9,ringFx:[],shake:0,reveal:null,elim:0,ringer:-1,hintShown:false,hands:[]});
   GT=0; S.t0=0;
@@ -796,13 +824,13 @@ function deckPos(i){ const r=P[i].deckR; return {x:r.x+r.w/2,y:r.y+r.h/2,s:r.w/L
 function pilePos(i,c){ const k=P[i].pileC; return {x:k.x,y:k.y,s:1,r:c?c.rot:0,face:true}; }
 
 const TEAMS=[{name:'청팀',col:'#2f7cf6'},{name:'홍팀',col:'#e5484d'}];
-function partner(i){ return S.team?(i+2)%4:-1; }
+// 우리 팀 중 카드가 제일 적은 친구에게 줌
+function partner(i){ if(!S.team) return -1; let best=-1; P.forEach((q,j)=>{ if(j!==i&&q.team===P[i].team&&!q.out&&(best<0||q.deck.length<P[best].deck.length)) best=j; }); return best; }
 function teamTotal(t){ return P.filter(p=>p.team===t&&!p.out).reduce((a,p)=>a+total(p),0); }
 function give(i,n=1){
   if(S.phase!=='play'||S.paused||S.lock) return false;
-  const j=partner(i); if(j<0) return false; const p=P[i], q=P[j];
-  if(p.out) return false;
-  if(q.out){ if(p.human) toast('우리 팀 친구가 이미 탈락했어요'); return false; }
+  const p=P[i]; if(!S.team||p.out) return false;
+  const j=partner(i); if(j<0){ if(p.human) toast('우리 팀 친구가 모두 탈락했어요'); return false; } const q=P[j];
   if(!p.deck.length){ if(p.human) toast('줄 카드가 없어요'); return false; }
   n=Math.min(n,p.deck.length);
   for(let k=0;k<n;k++){ const c=p.deck.pop(); q.deck.push(c); flyCard(c,deckPos(i),deckPos(j),{dur:.42,delay:k*0.09,flip:false}); later(k*0.09,()=>SFX.pass(),'snd'); }
@@ -839,14 +867,14 @@ function flip(i){
 }
 function onBoardChange(){
   cancel('ai');
-  if(S.team) P.forEach((p,i)=>{ if(p.human||p.out) return; const q=P[partner(i)]; if(q.out) return;
+  if(S.team) P.forEach((p,i)=>{ if(p.human||p.out) return; const j=partner(i); if(j<0) return; const q=P[j];
     if(q.deck.length<=2&&p.deck.length>=6&&!S.timers.some(t=>t.tag==='give'+i)) later(rand(.5,1.1),()=>give(i,Math.min(3,Math.floor(p.deck.length/4))),'give'+i,i); });
   const fi=fiveInfo();
   if(fi.ok) S.fiveT=GT;
   const d=DIFF[cfg.diff];
   P.forEach((p,i)=>{
     if(p.human||p.out) return;
-    if(fi.ok){ if(Math.random()<d.miss*p.ch.acc) return; later(rand(...d.rt)*p.ch.spd,()=>ring(i),'ai',i); }
+    if(fi.ok){ if(Math.random()<d.miss*p.ch.ac) return; later(rand(...d.rt)*p.ch.spd,()=>ring(i),'ai',i); }
     else if(fi.near&&Math.random()<d.fals*p.ch.err){ later(rand(...d.rt)*p.ch.spd*1.15,()=>ring(i),'ai',i); }
   });
 }
@@ -1158,7 +1186,7 @@ function drawPanel(i){
     c.fillStyle='#fff'; c.textAlign='center'; c.fillText(T.name,tx0+tw/2,r.y+0.5);
     c.strokeStyle=T.col; c.lineWidth=2; rr(c,r.x+3,r.y+3,r.w-6,r.h-6,11); c.stroke();
     const q=P[partner(i)];
-    if(p.human&&!p.out&&q&&!q.out){
+    if(p.human&&!p.out&&q){
       const b=p.giveD, pr=p.giveT&&GT-p.giveT<0.15?1:0, can=p.deck.length>0;
       c.save(); c.globalAlpha=can?1:.45;
       c.fillStyle='rgba(0,0,0,.35)'; rr(c,b.x+1,b.y+3,b.w,b.h,b.h/2); c.fill();
@@ -1287,7 +1315,7 @@ cv.addEventListener('pointerdown',e=>{
   for(let i=0;i<P.length;i++){
     const p=P[i]; if(!p.human||p.out) continue;
     // 내 캐릭터(얼굴·이름) 누르기 = 종 치기
-    if(S.team&&p.giveR&&inRect(x,y,p.giveR,4)&&!P[partner(i)].out){ give(i,1); return; }
+    if(S.team&&p.giveR&&inRect(x,y,p.giveR,4)&&partner(i)>=0){ give(i,1); return; }
     if(inRect(x,y,p.ringR,5)){ ring(i); p.tapT=GT; return; }
   }
   for(let i=0;i<P.length;i++){
@@ -1340,15 +1368,15 @@ $('rSetup').onclick=()=>{ SFX.click(); goTitle(); renderSetup(); showScreen('set
 $('rHome').onclick=()=>{ SFX.click(); goTitle(); };
 
 let lastCh='eunkyung', seatPick=-1;
-const SEATPOS={2:[[.5,.8],[.5,.2]],3:[[.5,.8],[.2,.24],[.8,.24]],4:[[.5,.8],[.13,.5],[.5,.2],[.87,.5]]};
-const SEATNAME={2:['아래','위'],3:['아래','왼쪽 위','오른쪽 위'],4:['아래','왼쪽','위','오른쪽']};
+const SEATPOS={2:[[.5,.8],[.5,.2]],3:[[.5,.8],[.2,.24],[.8,.24]],4:[[.5,.8],[.13,.5],[.5,.2],[.87,.5]],5:[[.5,.82],[.13,.56],[.28,.18],[.72,.18],[.87,.56]],6:[[.5,.84],[.13,.66],[.13,.3],[.5,.16],[.87,.3],[.87,.66]]};
+const SEATNAME={2:['아래','위'],3:['아래','왼쪽 위','오른쪽 위'],4:['아래','왼쪽','위','오른쪽'],5:['아래','왼쪽','왼쪽 위','오른쪽 위','오른쪽'],6:['아래','왼쪽 아래','왼쪽 위','위','오른쪽 위','오른쪽 아래']};
 function renderSeats(){
   const m=$('seatmap'), n=cfg.sel.length; m.innerHTML='<div class="bel">🔔</div>';
   if(n<2){ m.innerHTML+='<div style="position:absolute;left:50%;bottom:12px;transform:translateX(-50%);color:#fff;font-weight:800;font-size:13px;white-space:nowrap">친구를 2명 이상 골라요</div>'; return; }
   cfg.sel.forEach((id,k)=>{ const ch=CH[id], pos=SEATPOS[n][k];
     const d=document.createElement('div'); d.className='seat'+(seatPick===k?' pick':''); d.style.left=pos[0]*100+'%'; d.style.top=pos[1]*100+'%'; d.style.setProperty('--c',ch.col);
-    const tm=cfg.mode==='team'&&n===4?TEAMS[k%2]:null; if(tm) d.style.setProperty('--c',tm.col);
-    d.innerHTML=`<img src="${PORTRAIT[ch.id]}" alt=""><span${tm?` style="background:${tm.col}"`:''}>${tm?tm.name+' · ':k+1+' '}${SEATNAME[n][k]} · ${ch.name}</span>`;
+    const tm=cfg.mode==='team'?TEAMS[teamOf(id,k)]:null; if(tm) d.style.setProperty('--c',tm.col);
+    d.innerHTML=`<img src="${PORTRAIT[ch.id]}" alt=""><span${tm?` style="background:${tm.col}"`:''}>${tm?tm.name.slice(0,1)+' ':''}${k+1} ${ch.name}</span>`;
     d.onclick=()=>{ SFX.click(); if(seatPick<0){ seatPick=k; } else { if(seatPick!==k){ const a=cfg.sel; [a[seatPick],a[k]]=[a[k],a[seatPick]]; saveCfg(); toast('자리를 바꿨어요'); } seatPick=-1; } renderSetup(); };
     m.appendChild(d); });
 }
@@ -1358,23 +1386,27 @@ function renderSetup(){
     const idx=cfg.sel.indexOf(ch.id), on=idx>=0, hum=!!cfg.human[ch.id];
     const d=document.createElement('div'); d.className='ch'+(on?' on':''); d.style.setProperty('--c',ch.col); d.style.setProperty('--l',ch.lt);
     d.innerHTML=`<div class="pic"><img src="${PORTRAIT[ch.id]}" alt=""><b class="ord">${on?idx+1:''}</b><i class="lv${ch.lv>=99?' top':''}">Lv.${ch.lv}</i></div><div class="nm">${ch.name}</div>`+
-      (on?`<button class="who ${hum?'hum':'cpu'}">${hum?'사람 ⇄':'컴퓨터 ⇄'}</button>`:`<div class="who off">고르기</div>`);
+      (on?`<button class="who ${hum?'hum':'cpu'}">${hum?'사람 ⇄':'컴퓨터 ⇄'}</button>`:`<div class="who off">고르기</div>`)+
+      (cfg.mode==='team'?(on?`<button class="tm" style="background:${TEAMS[teamOf(ch.id,idx)].col}">${TEAMS[teamOf(ch.id,idx)].name} ⇄</button>`:`<div class="tm off">&nbsp;</div>`):'');
     d.onclick=e=>{
       SFX.click();
       lastCh=ch.id; seatPick=-1;
-      if(e.target.classList.contains('who')&&on){ cfg.human[ch.id]=!hum; }
+      if(e.target.classList.contains('tm')&&on){ cfg.teams[ch.id]=1-teamOf(ch.id,idx); }
+      else if(e.target.classList.contains('who')&&on){ cfg.human[ch.id]=!hum; }
       else if(on){ cfg.sel.splice(idx,1); }
-      else { if(cfg.sel.length>=4){ toast('최대 4명까지 고를 수 있어요'); return; } cfg.sel.push(ch.id); }
+      else { if(cfg.sel.length>=6){ toast('최대 6명까지 고를 수 있어요'); return; } cfg.sel.push(ch.id); if(cfg.teams[ch.id]==null) cfg.teams[ch.id]=(cfg.sel.length-1)%2; }
       saveCfg(); renderSetup();
     };
     box.appendChild(d);
   });
   const n=cfg.sel.length, h=cfg.sel.filter(id=>cfg.human[id]).length;
   $('selInfo').textContent=n<2?`${n}명 · 2명 이상 골라요`:(h>=2?`${n}명 · 사람 ${h}명이 같이 해요`:`${n}명 · 사람 ${h} · 컴퓨터 ${n-h}${h===0?' (구경 모드)':''}`);
-  const teamBad=cfg.mode==='team'&&n!==4;
+  const teamBad=cfg.mode==='team'&&!teamsValid();
   $('btnStart').disabled=n<2||teamBad;
-  if(teamBad) $('selInfo').textContent=`팀전은 4명을 골라야 해요 (지금 ${n}명)`;
-  else if(cfg.mode==='team') $('selInfo').textContent=`팀전 · 아래·위 청팀, 왼쪽·오른쪽 홍팀`;
+  if(cfg.mode==='team'){
+    const a=cfg.sel.filter((id,k)=>teamOf(id,k)===0).length;
+    $('selInfo').textContent=n<3?`팀전은 3명 이상 골라요 (지금 ${n}명)`:teamBad?'청팀·홍팀에 1명 이상씩 넣어요':`팀전 · 청팀 ${a}명 : 홍팀 ${n-a}명`;
+  }
   const ac=CH[lastCh]||CH.eunkyung; $('abil').innerHTML=`<b style="color:${ac.col}">${ac.name}</b> Lv.${ac.lv} · ${ac.tag}`;
   renderSeats();
   document.querySelectorAll('.seg').forEach(sg=>{ const k=sg.dataset.k; sg.querySelectorAll('button').forEach(b=>b.classList.toggle('on',String(cfg[k])===b.dataset.v)); });
