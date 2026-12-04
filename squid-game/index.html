@@ -1543,11 +1543,11 @@ G5.prototype.addKey=function(){const k=CE.key(this.st);this.keys[k]=(this.keys[k
 G5.prototype.say=function(col,key){const p=this.P[col];const lines=(CSAY[SAYKEY[CHARS[p.ci].num]]||{})[key];if(!lines)return;this.bub[col]={t:pick(lines),until:performance.now()+2300}};
 G5.prototype.humanTurn=function(){return !this.done&&!this.anim&&this.P[this.st.turn].human};
 G5.prototype.ctrl=function(){const D=this.D,h=this.hints===Infinity?'∞':this.hints,u=this.undos===Infinity?'∞':this.undos;
-  ctrl.innerHTML=`<div class="tip" id="chTip" style="white-space:normal;line-height:1.3;min-height:40px;display:flex;align-items:center;justify-content:center"></div><div class="chbtns"><button class="act" id="cHint"><i>💡</i>찬스 ${h}</button><button class="act" id="cUndo" ${this.undos===0?'disabled':''}><i>↩</i>무르기 ${u}</button><button class="act" id="cLearn"><i>📖</i>배우기</button><button class="act" id="cGive"><i>🏳️</i>항복</button></div>`;
+  ctrl.innerHTML=`<div class="tip" id="chTip" style="white-space:normal;word-break:keep-all;line-height:1.3;min-height:40px;display:flex;align-items:center;justify-content:center"></div><div class="chbtns"><button class="act" id="cHint"><i>💡</i>찬스 ${h}</button><button class="act" id="cUndo" ${this.undos===0?'disabled':''}><i>↩</i>무르기 ${u}</button><button class="act" id="cLearn"><i>📖</i>배우기</button><button class="act" id="cGive"><i>🏳️</i>항복</button></div>`;
   $('#cHint').onclick=()=>this.useHint();$('#cUndo').onclick=()=>this.undo();$('#cLearn').onclick=()=>{SFX.tap();openLearn()};
   $('#cGive').onclick=()=>{if(this.done)return;if(this.giveArm){this.finish({type:'resign',winner:-this.myCol})}else{this.giveArm=true;$('#cGive').innerHTML='<i>🏳️</i>정말?';setTimeout(()=>{this.giveArm=false;const b=$('#cGive');if(b)b.innerHTML='<i>🏳️</i>항복'},2500)}};
   if(this.tipMsg)this.tipText(this.tipMsg)};
-G5.prototype.tipText=function(t){this.tipMsg=t;const e=$('#chTip');if(e)e.innerHTML=t};
+G5.prototype.tipText=function(t){this.tipMsg=t;const e=$("#chTip");if(e)e.innerHTML="<span>"+t+"</span>"};
 G5.prototype.next=function(){if(this.done||cur!==this)return;const st=this.st;
   const res=CE.status(st);const rep=this.keys[CE.key(st)]>=3;
   if(res||rep){this.finish(res||{type:'repeat'});return}
@@ -1561,12 +1561,22 @@ G5.prototype.L=function(){const top=Math.max(52,H*.07)+70,bot=70;const bs=Math.f
 G5.prototype.sqXY=function(sq){const L=this.L();let r=sq>>3,c=sq&7;if(this.flip){r=7-r;c=7-c}return{x:L.bx+c*L.cs,y:L.by+r*L.cs,cs:L.cs}};
 G5.prototype.xySq=function(x,y){const L=this.L();let c=Math.floor((x-L.bx)/L.cs),r=Math.floor((y-L.by)/L.cs);if(c<0||c>7||r<0||r>7)return -1;if(this.flip){r=7-r;c=7-c}return r*8+c};
 G5.prototype.tap=function(x,y){if(!this.humanTurn())return;ac();const sq=this.xySq(x,y);if(sq<0)return;const st=this.st,me=st.turn;
-  if(this.sel>=0){const ms=this.targets.filter(m=>m.t===sq);if(ms.length){if(ms.length>1||ms[0].p){this.askPromo(ms);return}this.play(ms[0]);return}}
-  if(st.b[sq]*me>0){this.sel=sq;this.targets=CE.legal(st).filter(m=>m.f===sq);SFX.tap();if(!this.targets.length)this.tipText(`그 ${PN[Math.abs(st.b[sq])]}${hasB(PN[Math.abs(st.b[sq])])?'은':'는'} 지금 갈 곳이 없어요`);else if(!this.hint)this.tipText(`${eul(PN[Math.abs(st.b[sq])])} 골랐어요. <b style="color:#7ef0c8">초록 점</b>을 눌러 옮겨요`)}
+  if(this.sel>=0&&!this.promoMs){const ms=this.targets.filter(m=>m.t===sq);if(ms.length){if(ms.length>1||ms[0].p){this.askPromo(ms);return}this.play(ms[0]);return}}
+  if(this.promoMs){this.promoMs=null;this.ctrl()}
+  if(st.b[sq]*me>0){this.sel=sq;this.targets=CE.legal(st).filter(m=>m.f===sq);SFX.tap();if(!this.targets.length)this.whyStuck(sq);else if(!this.hint)this.tipText(`${eul(PN[Math.abs(st.b[sq])])} 골랐어요. <b style="color:#7ef0c8">초록 점</b>을 눌러 옮겨요`)}
   else{this.sel=-1;this.targets=[]}};
-G5.prototype.askPromo=function(ms){const me=this.st.turn;this.promo=true;
+/* 말이 못 움직일 때 이유를 쉽게 알려 주기 */
+G5.prototype.whyStuck=function(sq){const st=this.st,me=st.turn,t=Math.abs(st.b[sq]),n=PN[t];let msg,mark=-1;
+  const pseudo=CE.gen(st,false).filter(m=>m.f===sq);
+  if(CE.inCheck(st,me))msg=`⚠️ 지금 <b>체크</b>예요! 왕을 지키는 수만 둘 수 있어서 ${hasB(n)?n+'은':n+'는'} 못 움직여요`;
+  else if(pseudo.length)msg=`🛡️ 이 ${hasB(n)?n+'이':n+'가'} 움직이면 우리 <b>왕이 공격받아서</b> 못 움직여요`;
+  else if(t===1){const f=sq+(me===1?-8:8);mark=f;const last=(f>>3)===(me===1?0:7);msg=`🚧 앞칸이 <b>막혀서</b> 못 가요! 폰은 바로 앞에 말이 있으면 못 가고, <b>대각선 앞</b>에 상대 말이 있을 때만 잡을 수 있어요${last?'. 끝줄 앞칸이 비면 변신할 수 있어요':''}`}
+  else msg=`🚧 ${hasB(n)?n+'은':n+'는'} 다른 말에 막혀서 지금 갈 곳이 없어요`;
+  this.tipText(msg);this.block={sq:mark,until:performance.now()+1800};SFX.bad()};
+G5.prototype.askPromo=function(ms){const me=this.st.turn;this.promoMs=ms;
   ctrl.innerHTML=`<div class="tip">폰이 끝까지 왔어요! 무엇으로 변신할까?</div><div class="chbtns">${[5,4,3,2].map(t=>`<button class="act" data-t="${t}"><img src="${pImg(t,me,96).toDataURL()}" style="width:40px;height:40px">${PN[t]}</button>`).join('')}</div>`;
-  ctrl.querySelectorAll('.act').forEach(b=>b.onclick=()=>{const m=ms.find(x=>x.p===+b.dataset.t)||ms[0];this.promo=false;this.ctrl();this.play(m)})};
+  ctrl.querySelectorAll('.act').forEach(b=>b.onclick=()=>{if(!this.promoMs||this.st.turn!==me)return;const m=ms.find(x=>x.p===+b.dataset.t)||ms[0];this.promoMs=null;this.ctrl();this.play(m)});
+  const p=this.sqXY(ms[0].t);floatText(this.floats,p.x+p.cs/2,p.y,'변신!','#ffd23f')};
 G5.prototype.play=function(m){const st=this.st,col=st.turn;const capPc=m.c?(m.k==='ep'?-col*1:st.b[m.t]):0;
   this.hist.push({s:CE.clone(st),last:this.last,cap:{1:this.cap[1].slice(),'-1':this.cap[-1].slice()},keys:Object.assign({},this.keys)});
   const pc=st.b[m.f];this.anim={m,pc,t:0,d:.22};this.sel=-1;this.targets=[];this.hint=null;
@@ -1636,6 +1646,7 @@ G5.prototype.draw=function(){const g=ctx;const L=this.L(),st=this.st,cs=L.cs;
   if(an){const a=this.sqXY(an.m.f),b=this.sqXY(an.m.t);const t=Math.min(1,an.t/an.d),e=1-Math.pow(1-t,3);const v=st.b[an.m.t]||an.pc;g.drawImage(pImg(Math.abs(v),Math.sign(v),cs*DPR),lerp(a.x,b.x,e),lerp(a.y,b.y,e)-Math.sin(t*Math.PI)*cs*.25,cs,cs)}
   // 위험 표시(내 말이 잡힐 수 있음) — 쉬움·보통
   if(S.diff!=='hard'&&this.humanTurn()){const me=this.myCol;for(let sq=0;sq<64;sq++){const v=st.b[sq];if(v*me<=0||Math.abs(v)===6)continue;const a=CE.minAttacker(st,sq,-me);if(a&&(!CE.attacked(st,sq,me)||CE.VAL[a]<CE.VAL[Math.abs(v)])){const p=this.sqXY(sq);g.fillStyle='#e53935';circ(g,p.x+cs*.82,p.y+cs*.18,cs*.15);g.fill();g.fillStyle='#fff';g.font=`900 ${cs*.22}px sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText('!',p.x+cs*.82,p.y+cs*.19);g.textBaseline='alphabetic'}}}
+  if(this.block&&this.block.sq>=0&&performance.now()<this.block.until){const p=this.sqXY(this.block.sq),k=cs*.22;g.strokeStyle='rgba(229,40,40,.95)';g.lineWidth=cs*.1;g.lineCap='round';g.beginPath();g.moveTo(p.x+k,p.y+k);g.lineTo(p.x+cs-k,p.y+cs-k);g.moveTo(p.x+cs-k,p.y+k);g.lineTo(p.x+k,p.y+cs-k);g.stroke()}
   // 갈 수 있는 곳
   this.targets.forEach(m=>{const p=this.sqXY(m.t);if(st.b[m.t]||m.k==='ep'){g.strokeStyle='rgba(30,160,60,.9)';g.lineWidth=cs*.08;circ(g,p.x+cs/2,p.y+cs/2,cs*.43);g.stroke()}else{g.fillStyle='rgba(30,150,50,.75)';circ(g,p.x+cs/2,p.y+cs/2,cs*.16);g.fill()}});
   // 찬스 화살표
@@ -1644,6 +1655,7 @@ G5.prototype.draw=function(){const g=ctx;const L=this.L(),st=this.st,cs=L.cs;
   this.parts.forEach(q=>{g.globalAlpha=Math.min(1,q.life*2);g.fillStyle=q.c;circ(g,q.x,q.y,3);g.fill()});g.globalAlpha=1;
   // 위·아래 친구
   this.strip(g,-this.myCol,L.by-6-62);this.strip(g,this.myCol,L.by+L.bs+8);
+  drawFloats(g,this.floats,1/60);
 };
 
 /* 시작 */
