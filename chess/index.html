@@ -48,13 +48,13 @@ h2{font-size:clamp(21px,6.2vw,26px);font-weight:900;letter-spacing:-1px;color:#3
 h3{font-size:clamp(16px,4.6vw,19px);font-weight:900;letter-spacing:-.8px;color:#3a2a12;white-space:nowrap;text-align:left;margin:14px 2px 6px}
 .hint{font-size:13px;font-weight:700;color:#8a7a58;white-space:nowrap;letter-spacing:-.4px;margin-top:2px}
 #title .hero{display:flex;justify-content:center;align-items:flex-end;gap:3px;margin:12px 0 2px;max-width:100%}
-#title .hero img{width:min(12.2vw,64px);height:min(12.2vw,64px);border-radius:50%;box-shadow:0 0 0 3px #fff,0 4px 8px rgba(0,0,0,.35);animation:bob 2.4s ease-in-out infinite}
-#title .hero img.pc{width:min(11vw,58px);height:min(11vw,58px);border-radius:0;box-shadow:none;filter:drop-shadow(0 4px 4px rgba(0,0,0,.4))}
+#title .hero img{width:min(10.6vw,60px);height:min(10.6vw,60px);border-radius:50%;box-shadow:0 0 0 3px #fff,0 4px 8px rgba(0,0,0,.35);animation:bob 2.4s ease-in-out infinite}
+#title .hero img.pc{width:min(9.6vw,54px);height:min(9.6vw,54px);border-radius:0;box-shadow:none;filter:drop-shadow(0 4px 4px rgba(0,0,0,.4))}
 #title .hero img:nth-child(2){animation-delay:.2s}#title .hero img:nth-child(3){animation-delay:.4s}#title .hero img:nth-child(4){animation-delay:.6s}#title .hero img:nth-child(5){animation-delay:.8s}#title .hero img:nth-child(6){animation-delay:1s}#title .hero img:nth-child(7){animation-delay:1.2s}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
 #title .panel{margin-top:14px;width:min(86vw,360px)}
-.chars{display:flex;justify-content:center;gap:6px;margin-top:8px}
-.ch{flex:1;min-width:0;max-width:84px;border-radius:14px;background:#fff;padding:5px 3px 6px;box-shadow:0 0 0 2px #e4d8bc,0 3px 0 #d8c9a6;position:relative;cursor:pointer;transition:transform .08s}
+.chars{display:flex;justify-content:center;gap:5px;margin-top:8px}
+.ch{flex:1;min-width:0;max-width:78px;border-radius:14px;background:#fff;padding:5px 3px 6px;box-shadow:0 0 0 2px #e4d8bc,0 3px 0 #d8c9a6;position:relative;cursor:pointer;transition:transform .08s}
 .ch:active{transform:scale(.96)}
 .ch.on{box-shadow:0 0 0 3px var(--c),0 4px 0 var(--c);background:linear-gradient(#fff,var(--l))}
 .ch.dis{opacity:.35;pointer-events:none}
@@ -507,16 +507,18 @@ const E=ENGINE();
 /* ---------------- 캐릭터 (할리갈리와 같은 친구들) ---------------- */
 /* ---------------- 캐릭터 ---------------- */
 const CHARS=[
- {id:'rian',name:'손리안',col:'#e53950',lt:'#ffd9df',hair:'#2a1b14',skin:'#ffe1c9',style:'bob',shirt:'#e8282b',acc:'heart',accC:'#ff5c7a',lv:15,spd:.93,acc:.8,err:.9,tag:'손이 빨라요',blink:0,
+ {id:'rian',name:'손리안',col:'#e53950',lt:'#ffd9df',hair:'#2a1b14',skin:'#ffe1c9',style:'bob',shirt:'#e8282b',acc:'heart',accC:'#ff5c7a',lv:15,spd:.93,ac:.8,err:.9,tag:'손이 빨라요',blink:0,
   say:{ring:['할리갈리!','리안이가 찾았다!','땡! 내 거야!'],win:['야호! 다 내 거~','리안이 최고!'],wrong:['앗, 실수!','어? 아니네~'],out:['으앙… 탈락'],champ:['리안이 우승이다!']}},
- {id:'yeseo',name:'변예서',col:'#f2559b',lt:'#ffdcee',hair:'#5a3422',skin:'#ffe4cf',style:'long',shirt:'#ff8fc4',acc:'bow',accC:'#ff3d8b',lv:10,spd:1.05,acc:.75,err:.5,tag:'꼼꼼해서 헛손질이 적어요',blink:1.1,
+ {id:'yeseo',name:'변예서',col:'#f2559b',lt:'#ffdcee',hair:'#5a3422',skin:'#ffe4cf',style:'long',shirt:'#ff8fc4',acc:'bow',accC:'#ff3d8b',lv:10,spd:1.05,ac:.75,err:.5,tag:'꼼꼼해서 헛손질이 적어요',blink:1.1,
   say:{ring:['할리갈리!','예서가 먼저!','땡땡!'],win:['헤헤, 고마워~','내가 가져갈게!'],wrong:['어머, 아니네?','미안미안~'],out:['다음엔 이길 거야!'],champ:['예서가 1등!']}},
- {id:'sea',name:'이세아',col:'#f29a00',lt:'#fff0c4',hair:'#3b2416',skin:'#ffdfc4',style:'twin',shirt:'#ffc93c',acc:'scrunchie',accC:'#ff7a00',lv:12,spd:.9,acc:1.1,err:1.8,tag:'번개손! 가끔 헛손질',blink:2.2,
+ {id:'sea',name:'이세아',col:'#f29a00',lt:'#fff0c4',hair:'#3b2416',skin:'#ffdfc4',style:'twin',shirt:'#ffc93c',acc:'scrunchie',accC:'#ff7a00',lv:12,spd:.9,ac:1.1,err:1.8,tag:'번개손! 가끔 헛손질',blink:2.2,
   say:{ring:['할리갈리!','세아가 찾았어!','여기 다섯 개!'],win:['아싸~!','세아 짱!'],wrong:['앗, 손이 먼저 갔어!','에구구~'],out:['힝… 탈락이야'],champ:['세아 우승~!']}},
- {id:'ayun',name:'류아윤',col:'#13a58c',lt:'#cdf5ea',hair:'#1e1410',skin:'#ffe3cc',style:'pony',shirt:'#36cfae',acc:'star',accC:'#ffd23f',lv:11,spd:1.0,acc:.9,err:.7,tag:'침착하게 잘 봐요',blink:.6,
+ {id:'ayun',name:'류아윤',col:'#13a58c',lt:'#cdf5ea',hair:'#1e1410',skin:'#ffe3cc',style:'pony',shirt:'#36cfae',acc:'star',accC:'#ffd23f',lv:11,spd:1.0,ac:.9,err:.7,tag:'침착하게 잘 봐요',blink:.6,
   say:{ring:['할리갈리!','아윤이 땡!','찾았다!'],win:['반짝반짝 내 카드!','신난다~'],wrong:['어? 잘못 봤다!','헤헷 실수~'],out:['아쉽다~'],champ:['아윤이 우승!']}},
- {id:'eunkyung',name:'김은경',col:'#7d5cf0',lt:'#e5deff',hair:'#2b1d18',skin:'#ffe0c8',style:'straight',shirt:'#9f86ff',acc:'glasses',accC:'#5b3fd1',lv:99,spd:.68,acc:0,err:0,tag:'놓치는 법이 없는 우리 반 최강자',blink:1.7,
+ {id:'eunkyung',name:'김은경',col:'#7d5cf0',lt:'#e5deff',hair:'#2b1d18',skin:'#ffe0c8',style:'straight',shirt:'#9f86ff',acc:'glasses',accC:'#5b3fd1',lv:99,spd:.68,ac:0,err:0,tag:'놓치는 법이 없는 우리 반 최강자',blink:1.7,
   say:{ring:['할리갈리!','은경이가 봤지!','정확히 다섯!'],win:['계산 완료~','후훗, 내 거!'],wrong:['어라? 다시 셀게!','앗, 실수했다'],out:['잘했어 얘들아~'],champ:['은경이 우승!']}},
+ {id:'doyun',name:'장도윤',boy:true,col:'#2f6fd6',lt:'#d6e6ff',hair:'#17110d',skin:'#dba37a',style:'boy',shirt:'#3a7bd5',acc:'none',accC:'#fff',lv:13,spd:.88,ac:1.0,err:1.3,tag:'달리기처럼 손도 빨라요',blink:.9,
+  say:{ring:['할리갈리!','도윤이가 먼저!','내가 제일 빨라!'],win:['아싸! 다 내 거!','달리기도 1등, 종도 1등!'],wrong:['어? 너무 빨랐다!','앗, 헛손질!'],out:['으악, 다음엔 이긴다!'],champ:['도윤이 우승!']}},
 ];
 const CH=Object.fromEntries(CHARS.map(c=>[c.id,c]));
 
@@ -536,6 +538,12 @@ function drawGirl(c,ch,x,y,r,expr,t){
     } else c.lineTo(hx+hr*0.98,hy+hr*L);
     c.bezierCurveTo(hx+hr*1.22,hy+hr*1.5,hx+hr*1.25,hy+hr*0.9,hx+hr*1.07,hy);
     c.arc(hx,hy,hr*1.07,0,Math.PI,true); c.fill();
+  } else if(ch.style==='boy'){
+    c.beginPath(); c.moveTo(hx-hr*1.06,hy);
+    c.bezierCurveTo(hx-hr*1.07,hy+hr*0.5,hx-hr*0.78,hy+hr*0.98,hx-hr*0.4,hy+hr*1.2);
+    c.lineTo(hx+hr*0.4,hy+hr*1.2);
+    c.bezierCurveTo(hx+hr*0.78,hy+hr*0.98,hx+hr*1.07,hy+hr*0.5,hx+hr*1.06,hy);
+    c.arc(hx,hy,hr*1.06,0,Math.PI,true); c.fill();
   } else if(ch.style==='bob'){
     c.beginPath(); c.moveTo(hx-hr*1.1,hy);
     c.bezierCurveTo(hx-hr*1.18,hy+hr*0.72,hx-hr*1.05,hy+hr*1.08,hx-hr*0.72,hy+hr*1.08);
@@ -580,6 +588,11 @@ function drawGirl(c,ch,x,y,r,expr,t){
   } else if(ch.id==='ayun'){ // 별 티
     c.fillStyle=shade(ch.shirt,-0.15); ell(c,hx,by-r*0.13,r*0.2,r*0.06); c.fill();
     star(c,hx,by+r*0.2,r*0.13,r*0.06,'#fff59d');
+  } else if(ch.id==='doyun'){ // 파란 체육 티셔츠, 반 번호 6
+    c.fillStyle='#fff'; ell(c,hx,by-r*0.13,r*0.22,r*0.07); c.fill();
+    c.fillStyle=ch.shirt; ell(c,hx,by-r*0.13,r*0.17,r*0.045); c.fill();
+    c.fillStyle='rgba(255,255,255,.85)'; c.fillRect(hx-r*0.8,by+r*0.02,r*0.22,r*0.05); c.fillRect(hx+r*0.58,by+r*0.02,r*0.22,r*0.05);
+    c.fillStyle='#fff'; c.font=font(r*0.26); c.textAlign='center'; c.textBaseline='middle'; c.fillText('6',hx,by+r*0.22);
   } else if(ch.id==='eunkyung'){ // 가디건
     c.fillStyle='#fffaf0'; c.beginPath(); c.moveTo(hx-r*0.2,by-r*0.15); c.lineTo(hx,by+r*0.25); c.lineTo(hx+r*0.2,by-r*0.15); c.closePath(); c.fill();
     c.strokeStyle=shade(ch.shirt,-0.25); c.lineWidth=r*0.03; c.beginPath(); c.moveTo(hx-r*0.2,by-r*0.15); c.lineTo(hx,by+r*0.25); c.lineTo(hx+r*0.2,by-r*0.15); c.stroke();
@@ -594,7 +607,7 @@ function drawGirl(c,ch,x,y,r,expr,t){
   fg.addColorStop(0,shade(ch.skin,0.35)); fg.addColorStop(1,ch.skin);
   c.fillStyle=fg; circ(c,hx,hy,hr); c.fill();
   // 볼터치
-  c.fillStyle='rgba(255,110,130,.33)'; ell(c,hx-hr*0.58,hy+hr*0.42,hr*0.17,hr*0.1); c.fill(); ell(c,hx+hr*0.58,hy+hr*0.42,hr*0.17,hr*0.1); c.fill();
+  c.fillStyle=ch.boy?'rgba(220,100,90,.2)':'rgba(255,110,130,.33)'; ell(c,hx-hr*0.58,hy+hr*0.42,hr*0.17,hr*0.1); c.fill(); ell(c,hx+hr*0.58,hy+hr*0.42,hr*0.17,hr*0.1); c.fill();
   // 눈
   const ey=hy+hr*0.17, ex=hr*0.37;
   const blink=(expr==='idle'||expr==='shout')&&((t+ch.blink)%3.7)<0.12;
@@ -611,7 +624,7 @@ function drawGirl(c,ch,x,y,r,expr,t){
       const ig=c.createLinearGradient(0,ey-hr*0.1,0,ey+hr*0.18); ig.addColorStop(0,'rgba(120,70,40,0)'); ig.addColorStop(1,'rgba(150,90,50,.9)');
       c.fillStyle=ig; ell(c,cx,ey+hr*0.04,hr*0.1*sc,hr*0.12*sc); c.fill();
       c.fillStyle='#fff'; circ(c,cx+hr*0.04,ey-hr*0.07,hr*0.055*sc); c.fill(); circ(c,cx-hr*0.05,ey+hr*0.07,hr*0.028); c.fill();
-      c.strokeStyle='#2b1a12'; c.lineWidth=hr*0.045; c.beginPath(); c.moveTo(cx+s*hr*0.1,ey-hr*0.13); c.lineTo(cx+s*hr*0.19,ey-hr*0.2); c.stroke();
+      if(!ch.boy){ c.strokeStyle='#2b1a12'; c.lineWidth=hr*0.045; c.beginPath(); c.moveTo(cx+s*hr*0.1,ey-hr*0.13); c.lineTo(cx+s*hr*0.19,ey-hr*0.2); c.stroke(); }
     }
   }
   if(expr==='sad'){
@@ -634,6 +647,12 @@ function drawGirl(c,ch,x,y,r,expr,t){
   }
   // ---- 앞머리 ----
   c.fillStyle=HC;
+  if(ch.style==='boy'){
+    c.beginPath(); c.moveTo(hx-hr*1.05,hy+hr*0.2);
+    c.bezierCurveTo(hx-hr*1.24,hy-hr*1.52,hx+hr*1.24,hy-hr*1.52,hx+hr*1.05,hy+hr*0.2);
+    for(const [px,py] of [[.86,-.02],[.68,-.13],[.52,-.04],[.32,-.14],[.14,-.05],[-.06,-.15],[-.24,-.05],[-.44,-.14],[-.62,-.04],[-.82,-.12]]) c.lineTo(hx+px*hr,hy+py*hr);
+    c.closePath(); c.fill();
+  } else {
   c.beginPath(); c.moveTo(hx-hr*1.04,hy+hr*0.3);
   c.bezierCurveTo(hx-hr*1.22,hy-hr*1.5,hx+hr*1.22,hy-hr*1.5,hx+hr*1.04,hy+hr*0.3);
   c.quadraticCurveTo(hx+hr*0.9,hy-hr*0.2,hx+hr*0.6,hy-hr*0.3);
@@ -641,9 +660,10 @@ function drawGirl(c,ch,x,y,r,expr,t){
   c.quadraticCurveTo(hx+hr*0.02,hy-hr*0.1,hx-hr*0.16,hy-hr*0.38);
   c.quadraticCurveTo(hx-hr*0.38,hy-hr*0.08,hx-hr*0.58,hy-hr*0.32);
   c.quadraticCurveTo(hx-hr*0.9,hy-hr*0.2,hx-hr*1.04,hy+hr*0.3); c.fill();
+  }
   // 옆머리
   if(ch.style!=='twin'&&ch.style!=='pony'){
-    const ln=ch.style==='bob'?0.85:1.15;
+    const ln=ch.style==='bob'?0.85:ch.style==='boy'?0.12:1.15;
     for(const s of [-1,1]){ c.beginPath(); c.moveTo(hx+s*hr*1.04,hy-hr*0.2); c.quadraticCurveTo(hx+s*hr*1.1,hy+hr*0.5,hx+s*hr*0.92,hy+hr*ln); c.quadraticCurveTo(hx+s*hr*0.82,hy+hr*0.4,hx+s*hr*0.86,hy-hr*0.1); c.fill(); }
   }
   // 머리 윤기
@@ -684,9 +704,10 @@ const SAY={
   yeseo:{hello:['예서랑 차근차근 해 보자~'],cap:['헤헤, 잡았다~','이건 내가 가져갈게!'],lost:['어머, 내 말이…','괜찮아, 아직 많아!'],check:['체크! 꼼꼼하게~'],checked:['어머, 체크네?'],think:['꼼꼼히 생각 중…'],win:['예서가 이겼다~!'],lose:['잘했어! 다음엔 내가!'],draw:['비겼네? 사이좋게~'],hint:['힌트 볼게~']},
   sea:{hello:['세아 번개 체스 간다!'],cap:['번개처럼 잡았다!','아싸 잡았어!'],lost:['힝, 뺏겼어!','에구구~'],check:['체크! 번쩍!'],checked:['으악 체크!'],think:['빨리빨리~ 어디 두지?'],win:['세아 짱! 이겼다!'],lose:['힝… 한 판 더 해!'],draw:['비겼다~!'],hint:['찬스 찬스!']},
   ayun:{hello:['아윤이랑 침착하게~'],cap:['반짝! 잡았다','침착하게 잡았어'],lost:['어? 잡혔네','괜찮아, 침착하게~'],check:['체크! 반짝반짝'],checked:['체크? 침착하게 피하자'],think:['차분히 보는 중…'],win:['아윤이 승리! 반짝!'],lose:['잘 배웠어~ 고마워!'],draw:['비겼다~ 재밌었어!'],hint:['힌트 한번 볼까?']},
+  doyun:{hello:['도윤이가 빨리 이길게!','체스도 달리기처럼 빠르게!'],cap:['잡았다! 내가 제일 빨라!','슝~ 잡았지!'],lost:['으악, 내 말!','괜찮아, 다시 달려!'],check:['체크! 도망가 봐~','체크다, 체크!'],checked:['헉, 체크라고?','왕아 빨리 피해!'],think:['어디로 달려 볼까…'],win:['아싸! 도윤이 1등!'],lose:['으악, 다음엔 이긴다!'],draw:['비겼다! 한 판 더 하자!'],hint:['찬스 쓴다!']},
   eunkyung:{hello:['은경이 계산 시작~','정확하게 둘게!'],cap:['계산대로야!','후훗, 잡았지'],lost:['어라? 계산 실수!','이건 작전이야~'],check:['체크! 정확하게~'],checked:['체크라고? 다시 계산!'],think:['몇 수 앞을 계산 중…'],win:['계산 완료! 은경이 승리!'],lose:['와, 너 정말 잘한다!'],draw:['무승부! 정확히 반반~'],hint:['힌트 확인!']}
 };
-const CHESS_TAG={rian:'빨간 후드티 · 씩씩한 공격수',yeseo:'리본 원피스 · 꼼꼼한 수비수',sea:'번개손 · 빠르게 두기 좋아해요',ayun:'별 머리핀 · 침착하게 봐요',eunkyung:'안경 · 몇 수 앞을 계산해요'};
+const CHESS_TAG={rian:'빨간 후드티 · 씩씩한 공격수',yeseo:'리본 원피스 · 꼼꼼한 수비수',sea:'번개손 · 빠르게 두기 좋아해요',ayun:'별 머리핀 · 침착하게 봐요',eunkyung:'안경 · 몇 수 앞을 계산해요',doyun:'달리기 선수 · 빠르게 공격해요'};
 
 /* ---------------- 체스 말 그림 ---------------- */
 const PN=['','폰','나이트','비숍','룩','퀸','킹'];
@@ -1396,7 +1417,7 @@ addEventListener('resize',resize);
 addEventListener('orientationchange',()=>setTimeout(resize,250));
 
 CHARS.forEach(ch=>{ PORTRAIT[ch.id]=portraitURL(ch,'idle'); PORTRAIT[ch.id+'_h']=portraitURL(ch,'happy'); });
-$('hero').innerHTML=CHARS.slice(0,2).map(ch=>`<img src="${PORTRAIT[ch.id+'_h']}" alt="">`).join('')+`<img class="pc" src="${pieceURL(6,1,140)}" alt=""><img class="pc" src="${pieceURL(2,-1,140)}" alt="">`+CHARS.slice(2,5).map(ch=>`<img src="${PORTRAIT[ch.id+'_h']}" alt="">`).join('');
+$('hero').innerHTML=CHARS.slice(0,2).map(ch=>`<img src="${PORTRAIT[ch.id+'_h']}" alt="">`).join('')+`<img class="pc" src="${pieceURL(6,1,140)}" alt=""><img class="pc" src="${pieceURL(2,-1,140)}" alt="">`+CHARS.slice(2).map(ch=>`<img src="${PORTRAIT[ch.id+'_h']}" alt="">`).join('');
 resize();
 
 let last=performance.now()/1000;
