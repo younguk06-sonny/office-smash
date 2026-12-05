@@ -346,6 +346,7 @@ const CHARS=[
  {id:'dad_game',photoKey:'dad',name:'게임하는 아빠',skin:'#e9bf9a',shirt:'#212121',pants:'#37474f',hat:'hair',hat2:'headphones',hairC:'#141414',hatC:'#00e676',face:'happy',det:'star',detC:'#00e676',ex:['controller'],trail:'spark',price:0},
  {id:'dad_ramen',photoKey:'dad',name:'라면 끓이는 아빠',skin:'#e9bf9a',shirt:'#ffb74d',pants:'#5d4037',hat:'hair',hat2:'headband',hairC:'#141414',hatC:'#ffffff',face:'happy',det:'apron',ex:['pot'],trail:'steam',price:0},
  {id:'dad_vacation',photoKey:'dad',name:'휴가 간 아빠',skin:'#e9bf9a',shirt:'#00bcd4',pants:'#ffcc80',shoes:'#8d6e63',shorts:true,hat:'hair',hat2:'sunhat',hairC:'#141414',hatC:'#ffe082',face:'cool',det:'hawaii',ex:['coconut'],trail:'bubble',price:0},
+ {id:'dad_scared',photoKey:'dad',name:'둥이에게 겁먹은 아빠',skin:'#e9bf9a',shirt:'#ffe082',pants:'#546e7a',shoes:'#6d4c41',hat:'hair',hairC:'#141414',face:'scared',det:'buttons',detC:'#fff8e1',shake:true,sweat:true,chaser:true,trail:'say',says:['으악! 둥이다!','둥이야 물지 마~','살려줘~','깜짝이야!','저리 가~ 둥이야!'],price:0},
  // ── 엄마 여러 버전 ──
  {id:'mom_walk',photoKey:'mom',name:'워킹스쿨 엄마',skin:'#f3cfb3',shirt:'#ffeb3b',pants:'#37474f',shoes:'#ff6f61',hat:'momhair',hairC:'#1f1712',face:'smile',det:'vest',ex:['flag'],trail:'steps',sfx:'whistle',price:0},
  {id:'mom_love',photoKey:'mom',name:'리안이 사랑하는 엄마',skin:'#f3cfb3',shirt:'#f8bbd0',pants:'#f48fb1',shoes:'#ec407a',hat:'momhair',hairC:'#1f1712',face:'love',det:'heart',detC:'#e91e63',ex:['bigheart'],trail:'bigheart',price:0},
@@ -358,10 +359,12 @@ const CHARS=[
  {id:'dungi_hero',photoKey:'dungi',name:'슈퍼 둥이',dog:true,fur:'#d9a273',dogAcc:'cape',trail:'speed',price:0},
  {id:'dungi_bow',photoKey:'dungi',name:'리본 둥이',dog:true,fur:'#d9a273',dogAcc:'bow',trail:'heart',price:0},
  {id:'dungi_cool',photoKey:'dungi',name:'선글라스 둥이',dog:true,fur:'#d9a273',dogAcc:'shades',trail:'star',price:0},
+ {id:'dungi_mom',photoKey:'dungi',name:'엄마만 좋아하는 둥이',dog:true,fur:'#d9a273',dogAcc:'love',trail:'say',says:['엄마~♥','엄마 최고 멍!','엄마만 좋아!','아빠는 왈왈!','엄마 안아줘~'],price:0},
  // ── 새 친구들 ──
  {id:'rian_whine',photoKey:'rian',name:'징징거리는 리안',skin:'#ffe1c9',shirt:'#ce93d8',pants:'#7e57c2',hat:'rianhair',hairC:'#2a1b14',face:'whine',det:'heart',detC:'#f3e5f5',trail:'say',says:['엄마~앙','싫어잉~','놀고 싶어~','배고파앙~','안아줘~','한 판만 더~'],sfx:'whine',price:0},
  {id:'rian_tattle',photoKey:'rian',name:'고자질쟁이 리안',skin:'#ffe1c9',shirt:'#ffb300',pants:'#1565c0',hat:'rianpony',hairC:'#2a1b14',face:'sly',det:'star',detC:'#fff8e1',ex:['megaphone'],trail:'say',says:['엄마! 아빠가요~','아빠 방구 꼈어요!','둥이가 짖어요!','선생님~ 얘가요~','엄마 몰래 과자 먹었대요!','아빠 게임해요!'],price:0},
  {id:'dungi_grr',photoKey:'dungi',name:'으르렁 둥이',dog:true,fur:'#d9a273',dogAcc:'grr',trail:'say',says:['으르렁!','크르릉~','왈!'],sfx:'growl',price:0},
+ {id:'trang',name:'트랑이',trang:true,fur:'#8cc63f',trail:'star',sfx:'boing',price:0},
  {id:'tongtong_king',photo:true,name:'왕 통통이',plush:true,fur:'#cbbfaa',crown:true,trail:'gold',sfx:'boing',price:0},
  {id:'friend_sea',name:'삐진 세아',skin:'#ffe3c8',shirt:'#80cbc4',pants:'#5d4037',hat:'pigtail',hat2:'bow',hairC:'#4e342e',hatC:'#ff80ab',face:'sulk',dress:'#4db6ac',trail:'say',says:['흥!','몰라!','안 놀아!','칫!','말 걸지 마!'],price:0},
  {id:'friend_yeseo',name:'울보 예서',skin:'#ffe3c8',shirt:'#90caf9',pants:'#90caf9',hat:'longhair',hat2:'flower',hairC:'#3e2723',hatC:'#ffeb3b',face:'cry',dress:'#64b5f6',trail:'tears',sfx:'cry',price:0},
@@ -464,7 +467,10 @@ function drawChar(G,c,x,y,s,face,walk,t){
   if(c.dog){ G.save(); G.translate(x,y); G.scale(face,1); if(c.dogAcc==='grr') G.translate(Math.sin(t*40)*u*0.12,0); drawDog(G,c,u*1.05,t,walk); G.restore(); return; }
   if(c.mascot){ G.save(); G.translate(x,y); G.scale(face,1); drawIceMascot(G,c,u,t,walk); G.restore(); return; }
   if(c.plush){ G.save(); G.translate(x,y); G.scale(face,1); drawPlush(G,c,u,t,walk); G.restore(); return; }
+  if(c.trang){ G.save(); G.translate(x,y); G.scale(face,1); drawTrang(G,c,u*0.98,t,walk); G.restore(); return; }
   G.save(); G.translate(x,y); G.scale(face,1);
+  if(c.shake) G.translate(Math.sin(t*38)*u*0.12,0);
+  if(c.chaser) chaserDog(G,u,t);
   if(c.dance){ G.rotate(Math.sin(t*7)*0.14); G.translate(0,-Math.abs(Math.sin(t*7))*u*0.4); }
   const legA=walk*u*0.9, armA=c.dance?Math.sin(t*7)*1.4+(walk*0.3):walk*0.7;
   drawBack(G,c,u,t);
@@ -498,17 +504,207 @@ function drawChar(G,c,x,y,s,face,walk,t){
   arm(G,c,2.85*u*M,-6.8*u,armA,u,false);
   // 머리
   const fk=c.photoKey||c.id;
-  if(faceImgs[fk]){ if(c.hat==='swimcap'||c.hat==='rianbun') drawHat(G,c,u,t,'back'); photoHead(G,fk,0.1*u,-8.75*u,4.0*u,1.0*u); drawAcc(G,c,u,t); G.restore(); return; }
+  if(faceImgs[fk]){ if(c.hat==='swimcap'||c.hat==='rianbun') drawHat(G,c,u,t,'back'); photoHead(G,fk,0.1*u,-8.75*u,4.0*u,1.0*u); drawAcc(G,c,u,t); if(c.sweat) sweatDrops(G,u,t); G.restore(); return; }
   drawHat(G,c,u,t,'back');
   box(G,c.skin,-1.65*u,-10.3*u,3.3*u,3.3*u,0.75*u);
   box(G,shade(c.skin,-0.14),-1.65*u,-10.3*u,0.75*u,3.3*u,0.7*u);
   G.save(); if(!c.hat||!['helmet','knight','pumpkin'].includes(c.hat)) G.translate(0.28*u,0); drawFace(G,c,u,t); G.restore();
   if(c.beard){G.fillStyle=c.beard;G.beginPath();G.moveTo(-1.65*u,-8.1*u);G.lineTo(1.75*u,-8.1*u);G.quadraticCurveTo(1.9*u,-6.0*u,0.2*u,-5.6*u);G.quadraticCurveTo(-1.6*u,-6.0*u,-1.65*u,-8.1*u);G.fill(); box(G,shade(c.skin,-0.5),0.0*u,-7.95*u,0.9*u,0.22*u,0.1*u);}
   drawHat(G,c,u,t,'front');
+  if(c.sweat) sweatDrops(G,u,t);
   if(c.bubble) talkBubble(G,c.bubble+'.'.repeat(1+Math.floor(t*2.5)%3),u,t);
   G.restore();
 }
+function sweatDrops(G,u,t){
+  for(const [x,y,ph] of [[2.3,-10.2,0],[-2.0,-9.6,0.5],[2.6,-8.4,0.25]]){ const k=(t*1.6+ph)%1; G.globalAlpha=1-k; const yy=(y+k*1.2)*u, xx=x*u;
+    G.fillStyle='#4fc3f7'; G.beginPath(); G.moveTo(xx,yy-0.45*u); G.quadraticCurveTo(xx+0.3*u,yy,xx,yy+0.2*u); G.quadraticCurveTo(xx-0.3*u,yy,xx,yy-0.45*u); G.fill(); }
+  G.globalAlpha=1;
+}
+/* 아빠 뒤를 쫓아오는 꼬마 둥이 (멍멍!) */
+function chaserDog(G,u,t){
+  G.save(); const hop=Math.abs(Math.sin(t*10))*u*0.6; G.translate(-5.8*u,-hop);
+  drawDog(G,{id:'_chaser',fur:'#d9a273'},u*0.42,t,Math.sin(t*10));
+  if(((t*2)|0)%2){ G.fillStyle='#fff'; G.strokeStyle='#5d4037'; G.lineWidth=u*0.12; rr(G,0.6*u,-6.6*u,2.6*u,1.2*u,0.5*u); G.fill(); G.stroke();
+    G.fillStyle='#5d4037'; G.font=`900 ${0.8*u}px sans-serif`; G.textAlign='center'; G.textBaseline='middle'; G.fillText('멍멍!',1.9*u,-6.0*u); }
+  G.restore();
+}
 
+function fuzzy(G,col,x,y,rx,ry,seed,n){
+  n=n||Math.round(18+(rx+ry)*0); const dk=shade(col,-0.12), lt=shade(col,0.18);
+  const gr=G.createRadialGradient(x-rx*0.3,y-ry*0.35,Math.min(rx,ry)*0.1,x,y,Math.max(rx,ry)); gr.addColorStop(0,lt); gr.addColorStop(1,col);
+  G.fillStyle=gr; G.beginPath(); G.ellipse(x,y,rx,ry,0,0,Math.PI*2); G.fill();
+  n=Math.max(n,Math.round((rx+ry)/Math.min(rx,ry)*9)); for(let k=0;k<n;k++){ const a=k/n*Math.PI*2+seed, q=0.97+0.04*Math.sin(k*3.1+seed); circ(G,k%4===0?shade(col,-0.05):col,x+Math.cos(a)*rx*q,y+Math.sin(a)*ry*q,Math.min(rx,ry)*0.1); }
+  G.strokeStyle=lt; G.lineWidth=Math.min(rx,ry)*0.04; G.lineCap='round';
+  for(let k=0;k<n*1.4;k++){ const a=k*2.399+seed, r=Math.sqrt((k*0.618+seed)%1)*0.85, px=x+Math.cos(a)*rx*r, py=y+Math.sin(a)*ry*r; G.beginPath(); G.moveTo(px,py); G.lineTo(px+Math.cos(a+1)*rx*0.06,py+Math.sin(a+1)*ry*0.06); G.stroke(); }
+}
+function drawTrang(G,c,u,t,walk){
+  const m=c.fur, dk=shade(m,-0.28), pink='#e8a39a';
+  const bob=Math.abs(walk)*u*0.35; G.translate(0,-bob);
+  // 꼬리
+  G.save(); G.translate(-2.4*u,-2.2*u); G.rotate(-0.5+Math.sin(t*5)*0.12); fuzzy(G,shade(m,-0.05),-0.7*u,0,1.2*u,0.6*u,0.3,12); G.restore();
+  // 다리
+  fuzzy(G,shade(m,-0.06),-1.1*u+walk*0.35*u,-0.95*u,0.95*u,1.0*u,1.1,12);
+  fuzzy(G,m,1.0*u-walk*0.35*u,-0.95*u,0.95*u,1.0*u,2.1,12);
+  // 몸
+  fuzzy(G,m,0,-3.2*u,2.35*u,2.0*u,0.7,22);
+  // 팔
+  G.save(); G.translate(-2.1*u,-3.9*u); G.rotate(0.55-walk*0.25); fuzzy(G,shade(m,-0.04),0,0.6*u,0.75*u,1.15*u,0.9,10); G.restore();
+  G.save(); G.translate(2.15*u,-3.9*u); G.rotate(-0.6+walk*0.25+Math.sin(t*3)*0.08); fuzzy(G,m,0,0.6*u,0.75*u,1.15*u,1.9,10); G.restore();
+  // 노란 턱받이 (하얀 테두리 + 연두 점선)
+  G.save(); G.translate(0.2*u,-4.75*u);
+  G.fillStyle='#fffaf0'; G.beginPath(); G.moveTo(-2.05*u,0); G.quadraticCurveTo(-1.9*u,2.25*u,0,2.35*u); G.quadraticCurveTo(1.9*u,2.25*u,2.05*u,0); G.closePath(); G.fill();
+  G.fillStyle='#ffd52e'; G.beginPath(); G.moveTo(-1.7*u,0.05*u); G.quadraticCurveTo(-1.55*u,1.8*u,0,1.9*u); G.quadraticCurveTo(1.55*u,1.8*u,1.7*u,0.05*u); G.closePath(); G.fill();
+  G.setLineDash([u*0.22,u*0.18]); G.strokeStyle='#7cc243'; G.lineWidth=u*0.09; G.beginPath(); G.moveTo(-1.9*u,0.1*u); G.quadraticCurveTo(-1.75*u,2.08*u,0,2.15*u); G.quadraticCurveTo(1.75*u,2.08*u,1.9*u,0.1*u); G.stroke(); G.setLineDash([]);
+  heart(G,'#3fae5a',0,0.9*u,0.45*u);
+  G.restore();
+  G.save(); G.translate(0,0.75*u);
+  // 머리 + 긴 주둥이
+  fuzzy(G,m,1.7*u,-7.0*u,2.6*u,1.55*u,1.4,18);
+  fuzzy(G,m,-0.2*u,-7.6*u,2.55*u,2.15*u,0.2,22);
+  fuzzy(G,m,1.5*u,-7.05*u,2.3*u,1.35*u,2.6,0);
+  // 입 (분홍 바느질 + 하얀 이빨)
+  G.strokeStyle=pink; G.lineWidth=u*0.16; G.lineCap='round'; G.lineJoin='round';
+  G.beginPath(); G.moveTo(-1.7*u,-6.35*u); G.quadraticCurveTo(1.0*u,-6.2*u,3.2*u,-6.85*u); G.stroke();
+  G.beginPath(); G.moveTo(3.2*u,-6.85*u); G.quadraticCurveTo(3.55*u,-7.2*u,3.35*u,-7.55*u); G.stroke();
+  for(const tx of [-0.9,0.1,1.1]){ G.fillStyle='#fffdf8'; G.beginPath(); G.moveTo((tx-0.32)*u,-6.28*u+tx*0.02*u); G.quadraticCurveTo(tx*u,-5.35*u,(tx+0.32)*u,-6.28*u-tx*0.02*u); G.closePath(); G.fill(); G.lineWidth=u*0.09; G.strokeStyle=pink; G.stroke(); }
+  // 콧구멍·볼 자국
+  G.lineWidth=u*0.14; G.strokeStyle=pink;
+  G.beginPath(); G.moveTo(3.55*u,-7.75*u); G.lineTo(3.75*u,-7.35*u); G.moveTo(3.9*u,-7.55*u); G.lineTo(4.0*u,-7.15*u); G.stroke();
+  G.beginPath(); G.moveTo(-2.15*u,-7.2*u); G.lineTo(-2.0*u,-6.85*u); G.stroke();
+  // 툭 튀어나온 큰 눈
+  const bl=((t*0.8)%4)<0.08;
+  for(const [ex,ey,r] of [[-0.6,-9.35,1.05],[1.55,-9.3,1.0]]){
+    fuzzy(G,m,ex*u,(ey+0.35)*u,r*1.15*u,r*0.85*u,ex,12);
+    if(bl){ G.strokeStyle='#222'; G.lineWidth=u*0.16; G.beginPath(); G.moveTo((ex-0.55)*u,ey*u); G.quadraticCurveTo(ex*u,(ey+0.3)*u,(ex+0.55)*u,ey*u); G.stroke(); continue; }
+    ell(G,'#fff',ex*u,ey*u,r*0.95*u,r*0.75*u,0); G.lineWidth=u*0.06; G.strokeStyle='rgba(0,0,0,.12)'; G.stroke();
+    circ(G,'#151515',(ex+0.2)*u,(ey+0.05)*u,r*0.52*u); circ(G,'#fff',(ex+0.02)*u,(ey-0.18)*u,r*0.17*u);
+    star(G,'#ffd23f',(ex+0.33)*u,(ey+0.2)*u,r*0.24*u);
+  }
+  G.restore();
+}
+/* 유니 — 분홍 유니콘 인형: 긴 목, 노란 뿔, 보라 갈기·꼬리, 감은 눈 웃음, 볼 터치, 하얀 꽃 자수, 작은 날개 */
+function drawUni(G,c,u,t,walk){
+  const pk=c.fur, pk2=shade(pk,-0.12), pur='#b7a7e3', pur2='#9886cf', ln='#4a2a2a';
+  const flying=P&&!P.onGround&&state==='play';
+  const bob=Math.abs(walk)*u*0.3+(flying?Math.sin(t*6)*u*0.2:0); G.translate(0,-bob);
+  const soft=(x,y,rx,ry,rot,col)=>{ const gr=G.createRadialGradient(x-rx*0.3,y-ry*0.35,Math.min(rx,ry)*0.1,x,y,Math.max(rx,ry)); gr.addColorStop(0,shade(col,0.22)); gr.addColorStop(1,col); G.fillStyle=gr; G.beginPath(); G.ellipse(x,y,rx,ry,rot||0,0,Math.PI*2); G.fill(); };
+  // 꼬리
+  G.save(); G.translate(-2.2*u,-3.2*u); G.rotate(0.5+Math.sin(t*4)*0.15); soft(-0.5*u,0.9*u,0.75*u,1.6*u,0.3,pur); soft(-0.2*u,0.6*u,0.4*u,1.1*u,0.2,shade(pur,0.15)); G.restore();
+  // 다리 (뭉툭한 두 다리)
+  soft(-1.0*u-walk*0.3*u,-1.0*u,0.85*u,1.15*u,0,pk2); soft(1.0*u+walk*0.3*u,-1.0*u,0.85*u,1.15*u,0,pk);
+  // 몸통
+  soft(0,-3.6*u,2.25*u,2.5*u,0,pk);
+  // 날개 (날 때 파닥파닥)
+  const fl=flying?Math.sin(t*(keys.jump?26:12))*0.55:Math.sin(t*3)*0.12;
+  G.save(); G.translate(-1.1*u,-4.9*u); G.rotate(-0.35+fl);
+  for(const [wx,wy,wr,wa] of [[-1.5,-0.55,1.15,-0.5],[-1.25,0.05,1.0,-0.2],[-0.95,0.55,0.8,0.1]]){ G.fillStyle='#fff3f7'; G.beginPath(); G.ellipse(wx*u,wy*u,wr*u,wr*0.42*u,wa,0,Math.PI*2); G.fill(); G.strokeStyle='#eaa8bf'; G.lineWidth=u*0.1; G.stroke(); }
+  G.restore();
+  // 꽃 자수
+  const flower=(x,y,r)=>{ for(let k=0;k<5;k++){ const a=k*1.2566-0.3; circ(G,'#fff',x+Math.cos(a)*r*0.6,y+Math.sin(a)*r*0.6,r*0.45); } circ(G,'#f7a6bd',x,y,r*0.3); };
+  flower(-0.9*u,-2.4*u,0.55*u); flower(0.3*u,-1.9*u,0.42*u);
+  // 몸의 바느질 곡선
+  G.strokeStyle=ln; G.lineWidth=u*0.13; G.lineCap='round'; G.beginPath(); G.arc(0.9*u,-3.4*u,0.7*u,-2.2,0.2); G.stroke();
+  // 긴 목 + 머리
+  soft(0.75*u,-6.6*u,1.35*u,2.2*u,0.15,pk);
+  soft(1.3*u,-8.7*u,2.0*u,1.55*u,0,pk);
+  soft(2.75*u,-8.2*u,1.35*u,1.2*u,0,pk);
+  circ(G,'#ef8fa6',3.35*u,-8.75*u,0.14*u);
+  // 갈기 (보라 몽글몽글)
+  for(const [mx,my,r] of [[0.3,-10.15,0.62],[-0.35,-9.55,0.68],[-0.6,-8.6,0.66],[-0.6,-7.6,0.6],[-0.4,-6.6,0.55],[-0.15,-5.7,0.5]]){ circ(G,pur,mx*u,my*u,r*u); circ(G,shade(pur,0.18),(mx-0.12)*u,(my-0.15)*u,r*0.45*u); }
+  // 귀
+  G.save(); G.translate(0.9*u,-10.05*u); G.rotate(0.15); soft(0,0,0.42*u,0.62*u,0,pk2); soft(0,0.05*u,0.2*u,0.38*u,0,'#fbd3de'); G.restore();
+  // 노란 뿔
+  G.save(); G.translate(1.95*u,-10.0*u); G.rotate(0.35);
+  poly(G,'#ffe08a',[-0.38*u,0.15*u,0.38*u,0.15*u,0,-1.35*u]); G.strokeStyle='#e7b84f'; G.lineWidth=u*0.07; G.beginPath(); G.moveTo(-0.25*u,-0.15*u); G.lineTo(0.28*u,-0.35*u); G.moveTo(-0.15*u,-0.55*u); G.lineTo(0.18*u,-0.7*u); G.stroke(); G.restore();
+  // 감은 눈 웃음 + 볼 터치
+  G.strokeStyle=ln; G.lineWidth=u*0.15; G.beginPath(); G.arc(2.0*u,-9.15*u,0.5*u,0.25,Math.PI-0.25); G.stroke();
+  for(let k=0;k<3;k++) box(G,'#f08aa5',(1.75+k*0.28)*u,-8.35*u,0.14*u,0.26*u,0.05*u);
+}
+/* 우유 — 하얀 아기 진돗개: 큰 머리, 쫑긋 선 세모 귀, 말아 올린 꼬리, 짧고 매끈한 흰 털, 빨간 목줄과 방울 */
+function drawMilk(G,c,u,t,walk){
+  const w='#fbf8f1', cr='#efe6d6', cr2='#e3d6c0', pinkIn='#f4c4cc', ink='#2a211d';
+  const lw=walk*u*0.7, bob=Math.abs(walk)*u*0.25; G.translate(0,-bob);
+  const soft=(x,y,rx,ry,rot,col)=>{ const gr=G.createRadialGradient(x-rx*0.3,y-ry*0.4,Math.min(rx,ry)*0.1,x,y,Math.max(rx,ry)*1.05); gr.addColorStop(0,'#ffffff'); gr.addColorStop(1,col); G.fillStyle=gr; G.beginPath(); G.ellipse(x,y,rx,ry,rot||0,0,Math.PI*2); G.fill(); };
+  // 말린 꼬리 (등 위로 동그랗게)
+  G.save(); G.translate(-2.3*u,-4.6*u); G.rotate(Math.sin(t*12)*0.18);
+  G.strokeStyle=cr; G.lineWidth=u*0.95; G.lineCap='round'; G.beginPath(); G.arc(0.15*u,-0.75*u,0.75*u,Math.PI*0.55,Math.PI*2.05); G.stroke();
+  G.strokeStyle=w; G.lineWidth=u*0.55; G.stroke(); G.restore();
+  // 뒷다리 (통통한 아기 다리)
+  soft(-1.55*u+lw*0.3,-1.2*u,0.62*u,1.25*u,0,cr2); soft(1.05*u-lw*0.3,-1.2*u,0.58*u,1.25*u,0,cr2);
+  // 몸통
+  soft(-0.2*u,-3.3*u,2.35*u,1.6*u,0,cr);
+  soft(0.2*u,-3.0*u,1.4*u,1.0*u,0,w);
+  // 앞다리
+  soft(-1.0*u-lw*0.3,-1.15*u,0.62*u,1.25*u,0,cr); soft(1.65*u+lw*0.3,-1.15*u,0.62*u,1.25*u,0,cr);
+  ell(G,w,-1.0*u-lw*0.3,-0.15*u,0.62*u,0.3*u,0); ell(G,w,1.65*u+lw*0.3,-0.15*u,0.62*u,0.3*u,0);
+  // 빨간 목줄 + 금빛 방울
+  G.save(); G.translate(1.3*u,-4.6*u); G.rotate(-0.35);
+  box(G,'#e53950',-1.15*u,-0.22*u,2.3*u,0.44*u,0.22*u); G.restore();
+  circ(G,'#f4c542',1.55*u,-4.05*u,0.32*u); circ(G,'#fff3b0',1.45*u,-4.15*u,0.1*u); box(G,'#b8860b',1.42*u,-3.9*u,0.26*u,0.06*u,0.03*u);
+  // 머리 (아기라서 크고 동글)
+  const hx=1.75*u, hy=-6.6*u;
+  // 쫑긋 선 세모 귀 (진돗개처럼 앞으로 살짝 기울어짐)
+  for(const [ex,rot,col] of [[-0.85,-0.12,cr2],[0.55,0.22,cr]]){ G.save(); G.translate(hx+ex*u,hy-1.45*u); G.rotate(rot+Math.sin(t*2.5+ex)*0.04);
+    G.fillStyle=col; G.beginPath(); G.moveTo(-0.62*u,0.35*u); G.quadraticCurveTo(-0.3*u,-1.2*u,0.08*u,-1.5*u); G.quadraticCurveTo(0.5*u,-1.0*u,0.62*u,0.35*u); G.closePath(); G.fill();
+    G.fillStyle=pinkIn; G.beginPath(); G.moveTo(-0.32*u,0.2*u); G.quadraticCurveTo(-0.15*u,-0.75*u,0.06*u,-0.95*u); G.quadraticCurveTo(0.28*u,-0.6*u,0.32*u,0.2*u); G.closePath(); G.fill(); G.restore(); }
+  soft(hx,hy,1.95*u,1.7*u,0,cr);
+  // 주둥이 (짧고 동그란 아기 주둥이)
+  soft(hx+1.45*u,hy+0.55*u,1.0*u,0.72*u,0,w);
+  ell(G,'rgba(255,255,255,.7)',hx-0.5*u,hy-0.9*u,0.7*u,0.35*u,-0.3);
+  // 눈 (아몬드 모양 까만 눈 + 반짝)
+  const bl=((t*1.0)%4)<0.08;
+  if(bl){ G.strokeStyle=ink; G.lineWidth=u*0.14; G.lineCap='round'; G.beginPath(); G.moveTo(hx+0.05*u,hy-0.15*u); G.quadraticCurveTo(hx+0.35*u,hy+0.05*u,hx+0.65*u,hy-0.15*u); G.moveTo(hx+1.0*u,hy-0.2*u); G.quadraticCurveTo(hx+1.25*u,hy-0.02*u,hx+1.5*u,hy-0.2*u); G.stroke(); }
+  else { ell(G,ink,hx+0.35*u,hy-0.2*u,0.3*u,0.34*u,0); ell(G,ink,hx+1.25*u,hy-0.25*u,0.26*u,0.31*u,0);
+    circ(G,'#fff',hx+0.44*u,hy-0.33*u,0.11*u); circ(G,'#fff',hx+1.32*u,hy-0.37*u,0.09*u); circ(G,'#fff',hx+0.28*u,hy-0.08*u,0.05*u); }
+  // 눈썹 점 (진돗개 아기의 연한 노란 점)
+  ell(G,cr2,hx+0.25*u,hy-0.85*u,0.22*u,0.12*u,0); ell(G,cr2,hx+1.15*u,hy-0.9*u,0.2*u,0.11*u,0);
+  // 까만 코 + 입
+  ell(G,ink,hx+2.3*u,hy+0.32*u,0.3*u,0.24*u,0); circ(G,'rgba(255,255,255,.55)',hx+2.24*u,hy+0.24*u,0.07*u);
+  G.strokeStyle='#6b5a52'; G.lineWidth=u*0.1; G.lineCap='round'; G.beginPath(); G.moveTo(hx+2.25*u,hy+0.55*u); G.lineTo(hx+2.2*u,hy+0.8*u); G.quadraticCurveTo(hx+1.95*u,hy+1.0*u,hx+1.7*u,hy+0.82*u); G.stroke();
+  G.globalAlpha=0.3; circ(G,'#ffa0b4',hx+0.55*u,hy+0.55*u,0.32*u); G.globalAlpha=1;
+}
+/* 악꼬 — 엎드린 초록 악어 인형: 긴 몸, 하얀 배, 등에 연두 울퉁불퉁 등뼈, 졸린 눈 혹, 긴 주둥이·하얀 콧구멍, 짧은 네 다리 */
+function drawAkko(G,c,u,t,walk){
+  const g1=c.fur, g2=shade(g1,-0.18), g3=shade(g1,0.18), ridge='#7fdc4a', belly='#f5f4ee', toe='#3fae3f';
+  const soft=(x,y,rx,ry,rot,col)=>{ const gr=G.createRadialGradient(x-rx*0.3,y-ry*0.45,Math.min(rx,ry)*0.1,x,y,Math.max(rx,ry)); gr.addColorStop(0,shade(col,0.16)); gr.addColorStop(1,col); G.fillStyle=gr; G.beginPath(); G.ellipse(x,y,rx,ry,rot||0,0,Math.PI*2); G.fill(); };
+  const sw=Math.sin(t*5)*0.08;
+  // 꼬리 (살랑)
+  G.save(); G.translate(-2.6*u,-1.6*u); G.rotate(sw);
+  G.fillStyle=belly; G.beginPath(); G.moveTo(0,0.55*u); G.quadraticCurveTo(-2.0*u,0.5*u,-3.7*u,0.25*u); G.quadraticCurveTo(-2.0*u,0.95*u,0,1.05*u); G.fill();
+  G.fillStyle=g1; G.beginPath(); G.moveTo(0,-1.0*u); G.quadraticCurveTo(-2.2*u,-0.4*u,-3.8*u,0.3*u); G.quadraticCurveTo(-2.0*u,0.6*u,0,0.7*u); G.closePath(); G.fill();
+  for(let k=0;k<4;k++){ const x=-0.6*u-k*0.8*u, y=-0.75*u+k*0.27*u; circ(G,ridge,x,y,(0.32-k*0.05)*u); }
+  G.restore();
+  // 다리 (뒤쪽 두 개는 진하게)
+  const lw=walk*0.5*u;
+  soft(-1.9*u-lw,-0.45*u,0.6*u,0.55*u,0,g2); soft(1.6*u+lw,-0.45*u,0.6*u,0.55*u,0,g2);
+  // 하얀 배 + 몸통
+  soft(-0.2*u,-1.0*u,3.3*u,0.95*u,0,belly);
+  soft(-0.3*u,-2.05*u,3.5*u,1.5*u,0,g1);
+  // 등뼈 (연두 울퉁불퉁)
+  for(let k=0;k<7;k++){ const x=-2.6*u+k*0.72*u, y=-3.35*u-Math.sin(k/6*Math.PI)*0.25*u+Math.abs(k-3)*0.06*u; soft(x,y,0.42*u,0.38*u,0,ridge); }
+  // 앞 다리
+  soft(-1.1*u+lw,-0.4*u,0.62*u,0.58*u,0,g1); soft(2.3*u-lw,-0.4*u,0.62*u,0.58*u,0,g1);
+  G.strokeStyle=toe; G.lineWidth=u*0.08; G.lineCap='round';
+  for(const fx of [-1.1*u+lw,2.3*u-lw]){ G.beginPath(); G.moveTo(fx-0.3*u,0); G.lineTo(fx-0.2*u,-0.15*u); G.lineTo(fx-0.05*u,0); G.lineTo(fx+0.1*u,-0.15*u); G.lineTo(fx+0.25*u,0); G.stroke(); }
+  // 머리 + 긴 주둥이 (아래턱은 하얀색)
+  soft(4.4*u,-0.95*u,2.2*u,0.5*u,0,belly);
+  soft(2.7*u,-2.0*u,1.75*u,1.35*u,0,g1);
+  G.fillStyle=g1; rr(G,3.0*u,-2.75*u,3.7*u,1.75*u,0.85*u); G.fill();
+  ell(G,'rgba(255,255,255,.25)',4.6*u,-2.45*u,1.4*u,0.25*u,0);
+  // 주둥이 위 바느질 줄
+  G.strokeStyle=g2; G.lineWidth=u*0.09;
+  for(const sx of [4.0,4.75,5.5]){ G.beginPath(); G.moveTo(sx*u,-2.62*u); G.quadraticCurveTo((sx+0.08)*u,-2.2*u,sx*u,-1.85*u); G.stroke(); }
+  // 하얀 콧구멍
+  ell(G,'#fff',6.15*u,-2.35*u,0.13*u,0.22*u,0.2); ell(G,'#fff',6.45*u,-2.05*u,0.12*u,0.2*u,0.2);
+  // 입 선
+  G.strokeStyle=g2; G.lineWidth=u*0.1; G.beginPath(); G.moveTo(3.2*u,-1.15*u); G.quadraticCurveTo(5.0*u,-0.95*u,6.6*u,-1.2*u); G.stroke();
+  // 볼록 눈 혹 (졸린 감은 눈)
+  const open=P&&P.rollT>0;
+  for(const [ex,ey,col] of [[2.15,-3.25,g2],[3.15,-3.3,g1]]){ soft(ex*u,ey*u,0.62*u,0.58*u,0,col);
+    G.strokeStyle='#1f2a14'; G.lineWidth=u*0.11;
+    if(open){ circ(G,'#fff',ex*u,ey*u,0.32*u); circ(G,'#1f2a14',(ex+0.08)*u,ey*u,0.17*u); }
+    else { G.beginPath(); G.arc(ex*u,(ey-0.05)*u,0.3*u,0.25,Math.PI-0.25); G.stroke(); } }
+}
 /* 둥이: 곱슬곱슬 토이푸들 */
 function curly(G,col,x,y,rx,ry,n,seed){
   ell(G,col,x,y,rx,ry,0);
@@ -605,6 +801,11 @@ function dogAcc(G,c,u,t,hx,hy){
     case 'bow': poly(G,'#ff4081',[hx-0.3*u,hy-1.4*u,hx-1.3*u,hy-2.1*u,hx-1.3*u,hy-0.8*u]); poly(G,'#ff4081',[hx-0.3*u,hy-1.4*u,hx+0.7*u,hy-2.1*u,hx+0.7*u,hy-0.8*u]); circ(G,'#c51162',hx-0.3*u,hy-1.4*u,0.28*u); break;
     case 'shades': box(G,'#111',hx-0.15*u,hy-0.75*u,1.9*u,0.7*u,0.3*u); box(G,'rgba(255,255,255,.45)',hx+0.95*u,hy-0.65*u,0.35*u,0.18*u,0.08*u); break;
     case 'cape': circ(G,'#ffd600',hx-0.2*u,hy+1.5*u,0.35*u); break;
+    case 'love': { const pu=1+Math.sin(t*8)*0.12;
+      heart(G,'#ff3d7f',hx+0.4*u,hy-0.25*u,0.48*u*pu); heart(G,'#ff3d7f',hx+1.2*u,hy-0.3*u,0.42*u*pu);
+      circ(G,'rgba(255,255,255,.8)',hx+0.25*u,hy-0.45*u,0.1*u); circ(G,'rgba(255,255,255,.8)',hx+1.05*u,hy-0.5*u,0.09*u);
+      for(let k=0;k<3;k++){ const ph=(t*0.7+k/3)%1; G.globalAlpha=1-ph; heart(G,['#ff5c8a','#ff8fc8','#ff3d7f'][k],hx+(0.2+k*0.7)*u+Math.sin(t*3+k)*0.3*u,hy-(1.6+ph*2.4)*u,(0.35+k*0.08)*u); }
+      G.globalAlpha=1; break; }
     case 'grr': G.strokeStyle='#3e2723'; G.lineWidth=u*0.2; G.lineCap='round'; G.beginPath(); G.moveTo(hx+0.0*u,hy-0.95*u); G.lineTo(hx+0.65*u,hy-0.6*u); G.moveTo(hx+1.5*u,hy-0.95*u); G.lineTo(hx+0.95*u,hy-0.65*u); G.stroke();
       box(G,'#5d1f1f',hx+1.0*u,hy+0.6*u,1.0*u,0.45*u,0.15*u); G.fillStyle='#fff'; for(let k=0;k<4;k++){ G.beginPath(); G.moveTo(hx+(1.05+k*0.24)*u,hy+0.6*u); G.lineTo(hx+(1.17+k*0.24)*u,hy+0.85*u); G.lineTo(hx+(1.29+k*0.24)*u,hy+0.6*u); G.fill(); }
       break;
@@ -789,6 +990,12 @@ function drawFace(G,c,u,t){
   const eyes=(w,h)=>{ if(blink){box(G,'#222',e1-w/2,ey,w,u*0.14);box(G,'#222',e2-w/2,ey,w,u*0.14);} else {box(G,'#222',e1-w/2,ey-h/2,w,h,w/2);box(G,'#222',e2-w/2,ey-h/2,w,h,w/2);} };
   const smile=(r)=>{G.beginPath();G.arc(mx,my-0.5*u,r||0.62*u,0.18*Math.PI,0.82*Math.PI);G.stroke();};
   switch(c.face){
+    case 'scared': {
+      G.beginPath();G.moveTo(e1-0.45*u,ey-0.7*u);G.lineTo(e1+0.3*u,ey-0.95*u);G.moveTo(e2-0.3*u,ey-0.95*u);G.lineTo(e2+0.45*u,ey-0.7*u);G.stroke();
+      for(const ex of [e1,e2]){ circ(G,'#fff',ex,ey,0.48*u); G.lineWidth=u*0.1; G.beginPath(); G.arc(ex,ey,0.48*u,0,Math.PI*2); G.stroke(); circ(G,'#222',ex+Math.sin(t*20)*0.06*u,ey,0.16*u); }
+      G.lineWidth=u*0.2; ell(G,'#5d1f1f',mx,my-0.15*u,0.42*u,0.5*u+Math.sin(t*25)*0.06*u,0);
+      G.globalAlpha=0.5; for(const ex of [e1,e2]){ G.strokeStyle='#5c6bc0'; G.lineWidth=u*0.1; for(let k=0;k<3;k++){ G.beginPath(); G.moveTo(ex-0.4*u+k*0.4*u,ey+0.7*u); G.lineTo(ex-0.4*u+k*0.4*u,ey+1.0*u); G.stroke(); } } G.globalAlpha=1;
+      break; }
     case 'whine':
       G.beginPath();G.moveTo(e1-0.4*u,ey-0.55*u);G.lineTo(e1+0.25*u,ey-0.8*u);G.moveTo(e2-0.25*u,ey-0.8*u);G.lineTo(e2+0.4*u,ey-0.55*u);G.stroke();
       circ(G,'#222',e1,ey,0.36*u);circ(G,'#222',e2,ey,0.36*u);circ(G,'#fff',e1+0.12*u,ey-0.12*u,0.14*u);circ(G,'#fff',e2+0.12*u,ey-0.12*u,0.14*u);
