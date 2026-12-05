@@ -161,9 +161,10 @@ h2{font-size:22px;letter-spacing:-.5px;white-space:nowrap;margin:6px 0 12px}
 
 <section id="sChess" class="screen">
   <h2 style="margin-bottom:4px">♞ 1학년 1반 체스</h2>
-  <div class="chlab">나</div><div class="grid six" id="chMe"></div>
-  <div class="chlab">상대</div><div class="grid six" id="chOp"></div>
-  <div class="chrow"><div class="seg" id="chColor"><button data-c="w">⚪ 흰색(먼저)</button><button data-c="b">⚫ 검은색</button><button data-c="r">🎲</button></div></div>
+  <div class="seg" id="chMode" style="margin:0 0 2px"><button data-m="ai">🤖 컴퓨터와 대결</button><button data-m="pvp">👫 둘이서 대결</button></div>
+  <div class="chlab" id="chLabMe">나</div><div class="grid six" id="chMe"></div>
+  <div class="chlab" id="chLabOp">상대</div><div class="grid six" id="chOp"></div>
+  <div class="chrow"><div class="seg" id="chColor"><button data-c="w" id="chCW">⚪ 흰색(먼저)</button><button data-c="b" id="chCB">⚫ 검은색</button><button data-c="r">🎲</button></div></div>
   <div class="seg" id="chDiff" style="margin:0"><button data-d="easy">쉬움</button><button data-d="normal">보통</button><button data-d="hard">어려움</button></div>
   <div class="sub" id="chInfo" style="margin:6px 0 0"></div>
   <div class="flexfill"></div>
@@ -486,12 +487,12 @@ function startGame(gid){if(cur&&cur.cleanup)cur.cleanup();S.game=gid;hideBanner(
   cur=gid==='g1'?new G1():gid==='g2'?new G2():gid==='g3'?new G3():gid==='g4'?new G4():new G5();fit()}
 function endGame(list,title,emoji){ // list: [{ci,label,place}]
   const g=cur;setTimeout(()=>{if(cur!==g)return;cur=null;hideBanner();
-  const me=list.find(r=>r.ci===S.player);const place=me.place;
+  const meCi=g&&g.meCi!==undefined?g.meCi:S.player;const me=list.find(r=>r.ci===meCi)||list[0];const place=me.place;
   $('#resEmoji').textContent=emoji||(place===1?'🏆':place===2?'🥈':place===3?'🥉':'💪');
   $('#resTitle').textContent=title?title:place===1?'우승! 최고야!':place<=3?`${place}등! 잘했어!`:`${place}등… 다시 도전!`;
   if(place===1&&!title)SFX.win();
   const rk=$('#rank');rk.innerHTML='';
-  list.forEach(r=>{const d=document.createElement('div');d.className='row'+(r.ci===S.player?' me1':'');const md=['🥇','🥈','🥉'][r.place-1]||r.place+'등';d.innerHTML=`<div class="md">${md}</div><canvas></canvas><b>${CHARS[r.ci].name}${r.ci===S.player?' (나)':''}</b><span>${r.label}</span>`;rk.appendChild(d)});
+  list.forEach(r=>{const d=document.createElement('div');d.className='row'+(r.ci===meCi?' me1':'');const md=['🥇','🥈','🥉'][r.place-1]||r.place+'등';d.innerHTML=`<div class="md">${md}</div><canvas></canvas><b>${CHARS[r.ci].name}${r.ci===meCi?' (나)':''}</b><span>${r.label}</span>`;rk.appendChild(d)});
   try{const k='sq1_wins_'+S.game;if(place===1)localStorage.setItem(k,(+localStorage.getItem(k)||0)+1)}catch(e){}
   show('sResult');
   requestAnimationFrame(()=>[...rk.children].forEach((d,i)=>{const r=list[i];portrait(d.querySelector('canvas'),r.ci,{pose:r.place===1?'cheer':'stand',phase:1,mouth:r.place===1?'grin':'smile',soot:r.soot})}));
@@ -1492,10 +1493,10 @@ const CE=ENGINE();
 const CH6=['014','013','015','011','008','006'].map(n=>byNum(n));
 const SAYKEY={'014':'rian','013':'yeseo','015':'sea','011':'ayun','008':'eunkyung','006':'doyun'};
 const CDIFF={easy:{name:'쉬움',hints:Infinity,undo:Infinity,ai:'easy'},normal:{name:'보통',hints:5,undo:3,ai:'normal'},hard:{name:'어려움',hints:3,undo:0,ai:'hard'}};
-S.chess={me:CH6.includes(S.player)?S.player:CH6[0],op:CH6[4],color:'w'};
-try{const c=JSON.parse(localStorage.getItem('sq1_chess')||'null');if(c){const m=byNum(c.me),o=byNum(c.op);if(CH6.includes(m))S.chess.me=m;if(CH6.includes(o)&&o!==S.chess.me)S.chess.op=o;if(c.color)S.chess.color=c.color}}catch(e){}
+S.chess={me:CH6.includes(S.player)?S.player:CH6[0],op:CH6[4],color:'w',mode:'ai'};
+try{const c=JSON.parse(localStorage.getItem('sq1_chess')||'null');if(c){const m=byNum(c.me),o=byNum(c.op);if(CH6.includes(m))S.chess.me=m;if(CH6.includes(o)&&o!==S.chess.me)S.chess.op=o;if(c.color)S.chess.color=c.color;if(c.mode)S.chess.mode=c.mode}}catch(e){}
 if(S.chess.op===S.chess.me)S.chess.op=CH6.find(i=>i!==S.chess.me);
-function saveChess(){try{localStorage.setItem('sq1_chess',JSON.stringify({me:CHARS[S.chess.me].num,op:CHARS[S.chess.op].num,color:S.chess.color}))}catch(e){}}
+function saveChess(){try{localStorage.setItem('sq1_chess',JSON.stringify({me:CHARS[S.chess.me].num,op:CHARS[S.chess.op].num,color:S.chess.color,mode:S.chess.mode}))}catch(e){}}
 /* 컴퓨터 생각(따로 일하는 일꾼) */
 let cWorker=null;
 try{const src=`const ENGINE=${ENGINE.toString()};const E=ENGINE();onmessage=e=>{const d=e.data;const s={b:new Int8Array(d.s.b),turn:d.s.turn,castle:d.s.castle,ep:d.s.ep,half:d.s.half,full:d.s.full};const m=E.choose(s,d.level);postMessage({id:d.id,m:m?{f:m.f,t:m.t,p:m.p||0}:null})}`;
@@ -1512,9 +1513,13 @@ function openChessSetup(){show('sChess');const C=S.chess;
     requestAnimationFrame(()=>el.querySelectorAll('.card').forEach(d=>portrait(d.querySelector('canvas'),+d.dataset.i,{pose:+d.dataset.i===sel?'cheer':'stand',phase:1,mouth:+d.dataset.i===sel?'grin':'smile'})));
     el.querySelectorAll('.card').forEach(d=>d.onclick=()=>{const i=+d.dataset.i;if(i===excl)return;SFX.tap();if(id==='#chMe'){C.me=i;if(C.op===i)C.op=CH6.find(x=>x!==i)}else C.op=i;openChessSetup()})};
   mk('#chMe',C.me,-1);mk('#chOp',C.op,C.me);
+  const pvp=C.mode==='pvp';
+  document.querySelectorAll('#chMode button').forEach(b=>{b.classList.toggle('on',b.dataset.m===C.mode);b.onclick=()=>{SFX.tap();C.mode=b.dataset.m;openChessSetup()}});
+  $('#chLabMe').textContent=pvp?'1P (아래쪽)':'나';$('#chLabOp').textContent=pvp?'2P (위쪽)':'상대';
+  $('#chCW').textContent=pvp?'⚪ 1P가 흰색(먼저)':'⚪ 흰색(먼저)';$('#chCB').textContent=pvp?'⚫ 1P가 검은색':'⚫ 검은색';
   document.querySelectorAll('#chColor button').forEach(b=>{b.classList.toggle('on',b.dataset.c===C.color);b.onclick=()=>{SFX.tap();C.color=b.dataset.c;openChessSetup()}});
   document.querySelectorAll('#chDiff button').forEach(b=>{b.classList.toggle('on',b.dataset.d===S.diff);b.onclick=()=>{SFX.tap();S.diff=b.dataset.d;saveSettings();openChessSetup()}});
-  $('#chInfo').textContent={easy:'1학년 수준 · 찬스·무르기 마음껏',normal:'조금 생각하는 친구 · 찬스 5번 · 무르기 3번',hard:'몇 수 앞을 보는 친구 · 찬스 3번 · 무르기 없음'}[S.diff]}
+  $('#chInfo').textContent=pvp?{easy:'둘이 번갈아 두기 · 찬스·무르기 마음껏',normal:'둘이 번갈아 두기 · 찬스 각자 5번 · 무르기 3번',hard:'둘이 번갈아 두기 · 찬스 각자 3번 · 무르기 없음'}[S.diff]:{easy:'1학년 수준 · 찬스·무르기 마음껏',normal:'조금 생각하는 친구 · 찬스 5번 · 무르기 3번',hard:'몇 수 앞을 보는 친구 · 찬스 3번 · 무르기 없음'}[S.diff]}
 $('#bChStart').onclick=()=>{SFX.ok();saveChess();startGame('g5')};
 $('#bChBack').onclick=()=>{SFX.tap();goGameSel()};
 $('#bChLearn').onclick=()=>{SFX.tap();openLearn()};
@@ -1528,24 +1533,25 @@ $('#bLearnClose').onclick=()=>{SFX.tap();$('#learn').classList.remove('on')};
 function G5(){
   const C=S.chess;this.D=CDIFF[S.diff];this.done=false;this.floats=[];
   const myCol=C.color==='w'?1:C.color==='b'?-1:(Math.random()<.5?1:-1);
-  this.P={};this.P[myCol]={ci:C.me,human:true};this.P[-myCol]={ci:C.op,human:false};this.myCol=myCol;this.flip=myCol===-1;
+  this.pvp=C.mode==='pvp';this.meCi=this.pvp?-1:C.me;this.P={};this.P[myCol]={ci:C.me,human:true,tag:this.pvp?'1P':'나'};this.P[-myCol]={ci:C.op,human:this.pvp,tag:'2P'};this.myCol=myCol;this.flip=myCol===-1;
   this.st=CE.newGame();this.sel=-1;this.targets=[];this.last=null;this.hist=[];this.keys={};this.cap={1:[],'-1':[]};
-  this.hints=this.D.hints;this.undos=this.D.undo;this.hint=null;this.anim=null;this.bub={};this.thinking=false;this.parts=[];this.react={};
+  this.hintsBy={1:this.D.hints,'-1':this.D.hints};this.undos=this.D.undo;this.hint=null;this.anim=null;this.bub={};this.thinking=false;this.parts=[];this.react={};
   this.addKey();
   hudR.style.display='block';cv.onpointerdown=e=>{const r=cv.getBoundingClientRect();this.tap(e.clientX-r.left,e.clientY-r.top)};
   this.cleanup=()=>{cv.onpointerdown=null;cReq++};
   this.say(-myCol,'hello');
-  banner('1학년 1반 체스',`나는 ${myCol===1?'흰색(먼저)':'검은색'}이에요`,1800);
-  this.ctrl();this.tipText(myCol===1?'내 말을 톡 누르면 갈 수 있는 곳이 보여요':'친구가 먼저 둬요. 잠깐 기다려요!');
+  if(this.pvp){const w=this.P[1].ci;banner('둘이서 체스!',`흰색 ${nm(w)}부터 시작해요`,1800);this.ctrl();this.tipText(`⚪ <b>${nm(w)}</b> 차례! 내 말을 톡 누르면 갈 수 있는 곳이 보여요`)}
+  else{banner('1학년 1반 체스',`나는 ${myCol===1?'흰색(먼저)':'검은색'}이에요`,1800);
+  this.ctrl();this.tipText(myCol===1?'내 말을 톡 누르면 갈 수 있는 곳이 보여요':'친구가 먼저 둬요. 잠깐 기다려요!')}
   setTimeout(()=>{if(cur===this)this.next()},1200);
 }
 G5.prototype.addKey=function(){const k=CE.key(this.st);this.keys[k]=(this.keys[k]||0)+1};
 G5.prototype.say=function(col,key){const p=this.P[col];const lines=(CSAY[SAYKEY[CHARS[p.ci].num]]||{})[key];if(!lines)return;this.bub[col]={t:pick(lines),until:performance.now()+2300}};
 G5.prototype.humanTurn=function(){return !this.done&&!this.anim&&this.P[this.st.turn].human};
-G5.prototype.ctrl=function(){const D=this.D,h=this.hints===Infinity?'∞':this.hints,u=this.undos===Infinity?'∞':this.undos;
+G5.prototype.ctrl=function(){const D=this.D,hh=this.hintsBy[this.pvp?this.st.turn:this.myCol],h=hh===Infinity?'∞':hh,u=this.undos===Infinity?'∞':this.undos;
   ctrl.innerHTML=`<div class="tip" id="chTip" style="white-space:normal;word-break:keep-all;line-height:1.3;min-height:40px;display:flex;align-items:center;justify-content:center"></div><div class="chbtns"><button class="act" id="cHint"><i>💡</i>찬스 ${h}</button><button class="act" id="cUndo" ${this.undos===0?'disabled':''}><i>↩</i>무르기 ${u}</button><button class="act" id="cLearn"><i>📖</i>배우기</button><button class="act" id="cGive"><i>🏳️</i>항복</button></div>`;
   $('#cHint').onclick=()=>this.useHint();$('#cUndo').onclick=()=>this.undo();$('#cLearn').onclick=()=>{SFX.tap();openLearn()};
-  $('#cGive').onclick=()=>{if(this.done)return;if(this.giveArm){this.finish({type:'resign',winner:-this.myCol})}else{this.giveArm=true;$('#cGive').innerHTML='<i>🏳️</i>정말?';setTimeout(()=>{this.giveArm=false;const b=$('#cGive');if(b)b.innerHTML='<i>🏳️</i>항복'},2500)}};
+  $('#cGive').onclick=()=>{if(this.done)return;if(this.giveArm){this.finish({type:'resign',winner:this.pvp?-this.st.turn:-this.myCol})}else{this.giveArm=true;$('#cGive').innerHTML='<i>🏳️</i>정말?';setTimeout(()=>{this.giveArm=false;const b=$('#cGive');if(b)b.innerHTML='<i>🏳️</i>항복'},2500)}};
   if(this.tipMsg)this.tipText(this.tipMsg)};
 G5.prototype.tipText=function(t){this.tipMsg=t;const e=$("#chTip");if(e)e.innerHTML="<span>"+t+"</span>"};
 G5.prototype.next=function(){if(this.done||cur!==this)return;const st=this.st;
@@ -1553,7 +1559,7 @@ G5.prototype.next=function(){if(this.done||cur!==this)return;const st=this.st;
   if(res||rep){this.finish(res||{type:'repeat'});return}
   const inChk=CE.inCheck(st,st.turn);
   hudL.textContent=`체스 · ${this.D.name}`;
-  if(this.P[st.turn].human){hudR.textContent=inChk?'⚠️ 체크! 왕을 지켜요':'내 차례';if(inChk){this.tipText('⚠️ <b>체크!</b> 왕이 공격받고 있어요. 왕을 피하거나, 막거나, 공격한 말을 잡아요');SFX.bad()}}
+  if(this.P[st.turn].human){const who=this.pvp?`${st.turn===1?'⚪':'⚫'} ${nm(this.P[st.turn].ci)} 차례`:'내 차례';hudR.textContent=inChk?'⚠️ 체크! 왕을 지켜요':who;if(this.pvp)this.ctrl();if(inChk){this.tipText(`⚠️ <b>체크!</b> ${this.pvp?nm(this.P[st.turn].ci)+'의 ':''}왕이 공격받고 있어요. 왕을 피하거나, 막거나, 공격한 말을 잡아요`);SFX.bad()}}
   else{hudR.textContent=`${nm(this.P[st.turn].ci)} 생각 중…`;this.thinking=true;const t0=performance.now();if(Math.random()<.25)this.say(st.turn,'think');
     const lv=this.D.ai;cThink(st,lv,m=>{if(cur!==this||this.done)return;const wait=Math.max(0,700-(performance.now()-t0));setTimeout(()=>{if(cur!==this||this.done)return;this.thinking=false;
       const mv=m&&CE.legal(this.st).find(x=>x.f===m.f&&x.t===m.t&&(x.p||0)===(m.p||0));if(mv)this.play(mv)},wait)})}};
@@ -1585,19 +1591,20 @@ G5.prototype.play=function(m){const st=this.st,col=st.turn;const capPc=m.c?(m.k=
     this.say(col,'cap');this.say(-col,'lost')}
   else{tone(520,.05,'triangle',.06);tone(380,.05,'triangle',.05,.04)}
   if(CE.inCheck(st,-col)&&!CE.status(st)){this.say(col,'check');setTimeout(()=>this.say(-col,'checked'),900)}
-  if(this.P[col].human&&!this.done)this.tipText(m.c?`잘했어요! ${eul(PN[Math.abs(m.c)])} 잡았어요 👍`:`${PN[Math.abs(pc)]} 이동!`);
+  if(this.pvp){const a=nm(this.P[col].ci),b=nm(this.P[-col].ci);this.tipText(m.c?`${iga(a)} ${eul(PN[Math.abs(m.c)])} 잡았어요! 이제 <b>${b}</b> 차례`:`${a}: ${PN[Math.abs(pc)]} 이동. 이제 <b>${b}</b> 차례!`)}
+  else if(this.P[col].human&&!this.done)this.tipText(m.c?`잘했어요! ${eul(PN[Math.abs(m.c)])} 잡았어요 👍`:`${PN[Math.abs(pc)]} 이동!`);
   else if(!this.P[col].human)this.tipText(m.c?`앗! ${nm(this.P[col].ci)}${hasB(nm(this.P[col].ci))?'이':'가'} 내 ${eul(PN[Math.abs(m.c)])} 잡았어요`:`${nm(this.P[col].ci)}: ${PN[Math.abs(pc)]} 이동. 이제 내 차례!`);
   setTimeout(()=>{if(cur===this){this.anim=null;this.next()}},240)};
 G5.prototype.undo=function(){if(!this.humanTurn()||this.thinking)return;if(this.undos===0){this.tipText('이 난이도는 무르기가 없어요');return}
-  // 내 수와 친구 수를 함께 되돌림
-  let n=0,snap=null;while(this.hist.length){snap=this.hist.pop();n++;if(snap.s.turn===this.myCol)break}
-  if(!snap||snap.s.turn!==this.myCol){this.tipText('되돌릴 수가 없어요');if(snap){}return}
+  // 컴퓨터와: 내 수와 친구 수를 함께 / 둘이서: 바로 전 한 수
+  let n=0,snap=null;if(this.pvp){snap=this.hist.pop()||null}else while(this.hist.length){snap=this.hist.pop();n++;if(snap.s.turn===this.myCol)break}
+  if(!snap||(!this.pvp&&snap.s.turn!==this.myCol)){this.tipText('되돌릴 수가 없어요');if(snap){}return}
   this.st=snap.s;this.last=snap.last;this.cap=snap.cap;this.keys=snap.keys;this.sel=-1;this.targets=[];this.hint=null;
   if(this.undos!==Infinity)this.undos--;SFX.tap();this.ctrl();this.tipText('↩ 한 수 되돌렸어요. 다시 생각해 봐요!');this.next()};
-G5.prototype.useHint=function(){if(!this.humanTurn()||this.thinking||this.hintBusy)return;if(!(this.hints>0)){this.tipText('찬스를 다 썼어요');return}
+G5.prototype.useHint=function(){if(!this.humanTurn()||this.thinking||this.hintBusy)return;const hc=this.st.turn;if(!(this.hintsBy[hc]>0)){this.tipText('찬스를 다 썼어요');return}
   this.hintBusy=true;SFX.tap();this.tipText('💡 좋은 수를 찾는 중…');const col=this.st.turn;
   cThink(this.st,'hint',m=>{this.hintBusy=false;if(cur!==this||this.done||this.st.turn!==col)return;const mv=m&&CE.legal(this.st).find(x=>x.f===m.f&&x.t===m.t&&(x.p||0)===(m.p||0));if(!mv){this.tipText('찾지 못했어요');return}
-    if(this.hints!==Infinity)this.hints--;this.ctrl();this.hint=mv;this.sel=mv.f;this.targets=CE.legal(this.st).filter(x=>x.f===mv.f);this.tipText('💡 '+this.explain(mv));tone(988,.1,'triangle',.06);tone(1319,.15,'triangle',.06,.1)})};
+    if(this.hintsBy[col]!==Infinity)this.hintsBy[col]--;this.ctrl();this.hint=mv;this.sel=mv.f;this.targets=CE.legal(this.st).filter(x=>x.f===mv.f);this.tipText('💡 '+this.explain(mv));tone(988,.1,'triangle',.06);tone(1319,.15,'triangle',.06,.1)})};
 G5.prototype.explain=function(m){const st=this.st,me=st.turn,pc=Math.abs(st.b[m.f]),nm2=PN[pc];const s2=CE.clone(st);CE.make(s2,m);const res=CE.status(s2);
   if(res&&res.type==='mate')return `${eul(nm2)} 파란 칸으로! <b>체크메이트</b>로 이겨요!`;
   if(m.k==='ck'||m.k==='cq')return '캐슬링! 왕을 안전한 구석에 숨겨요';
@@ -1614,6 +1621,9 @@ G5.prototype.explain=function(m){const st=this.st,me=st.turn,pc=Math.abs(st.b[m.
 G5.prototype.finish=function(res){if(this.done)return;this.done=true;this.cleanup();this.endDelay=2200;const me=this.myCol;
   const R={mate:'체크메이트',stalemate:'스테일메이트',material:'말이 부족해요',fifty:'50수 규칙',repeat:'같은 모양 3번',resign:'항복'}[res.type];
   let list,title,emoji;const mi=this.P[me].ci,oi=this.P[-me].ci;
+  if(this.pvp){if(res.winner){const wc=res.winner,wi=this.P[wc].ci,li=this.P[-wc].ci;list=[{ci:wi,place:1,label:`${R} 승!`},{ci:li,place:2,label:res.type==='resign'?'항복':'패'}];title=`${nm(wi)} 승리! 🎉`;SFX.win();banner(res.type==='resign'?`${nm(li)} 항복`:'체크메이트!',`${nm(wi)} 승리!`,2000);this.say(wc,'win');this.say(-wc,'lose')}
+    else{list=[{ci:mi,place:1,label:`무승부 · ${R}`},{ci:oi,place:1,label:'무승부'}];title='비겼어요! 🤝';emoji='🤝';banner('비겼어요!',R,2000)}
+    ctrl.innerHTML=`<div class="msg">${res.winner?'🏆 '+nm(this.P[res.winner].ci)+' 승리!':'🤝 비겼어요'}</div>`;endGame(list,title,emoji);return}
   if(res.winner===me){list=[{ci:mi,place:1,label:`${R} 승!`},{ci:oi,place:2,label:'패'}];SFX.win();banner('체크메이트!','내가 이겼어요! 🎉',2000);this.say(me,'win');this.say(-me,'lose')}
   else if(res.winner===-me){list=[{ci:oi,place:1,label:`${R} 승`},{ci:mi,place:2,label:res.type==='resign'?'항복':'패'}];title='아쉬워요! 다시 도전!';emoji='💪';SFX.out();banner(res.type==='resign'?'항복했어요':'체크메이트…','다음엔 이길 수 있어요!',2000);this.say(-me,'win')}
   else{list=[{ci:mi,place:1,label:`무승부 · ${R}`},{ci:oi,place:1,label:`무승부`}];title='비겼어요! 🤝';emoji='🤝';banner('비겼어요!',R,2000)}
@@ -1623,7 +1633,7 @@ G5.prototype.update=function(dt){for(let i=this.parts.length-1;i>=0;i--){const q
 G5.prototype.strip=function(g,col,y){const p=this.P[col];const c=CHARS[p.ci];const s=54,x=10+s*.5;const turn=this.st.turn===col&&!this.done;
   g.fillStyle=turn?'rgba(255,61,127,.28)':'rgba(255,255,255,.08)';rr(g,6,y,W-12,58,14);g.fill();if(turn){g.strokeStyle='#ff3d7f';g.lineWidth=2;g.stroke()}
   g.save();rr(g,6,y,W-12,58,14);g.clip();drawGirl(g,x+6,y+s+16,s*1.05,c,{shadow:false,pose:this.done?(this.result===col?'cheer':'stand'):'stand',mouth:'smile',phase:performance.now()/90});g.restore();
-  g.fillStyle='#fff';g.textAlign='left';g.font=`900 16px sans-serif`;g.fillText(`${CHARS[p.ci].name}${p.human?' (나)':''}`,x+s*.6+6,y+22);
+  g.fillStyle='#fff';g.textAlign='left';g.font=`900 16px sans-serif`;g.fillText(`${CHARS[p.ci].name}${this.pvp?' ('+p.tag+')':p.human?' (나)':''}`,x+s*.6+6,y+22);
   g.font='800 12px sans-serif';g.fillStyle=col===1?'#fff':'#2b2347';const tag=col===1?'흰색':'검은색';const tw=g.measureText(tag).width+12;g.fillStyle=col===1?'#f5efe0':'#2a1f1a';rr(g,x+s*.6+6,y+30,tw,18,9);g.fill();g.fillStyle=col===1?'#3a2a18':'#f5e9d0';g.fillText(tag,x+s*.6+12,y+43.5);
   // 잡은 말
   const cp=this.cap[col].slice().sort((a,b)=>b-a);const ps=20;let cx=x+s*.6+tw+14;cp.forEach((t,i)=>{if(cx+ps>W-14)return;g.drawImage(pImg(t,-col,ps*DPR),cx,y+29,ps,ps);cx+=ps*.72});
@@ -1645,7 +1655,7 @@ G5.prototype.draw=function(){const g=ctx;const L=this.L(),st=this.st,cs=L.cs;
   for(let sq=0;sq<64;sq++){const v=st.b[sq];if(!v)continue;if(an&&sq===an.m.t)continue;const p=this.sqXY(sq);g.drawImage(pImg(Math.abs(v),Math.sign(v),cs*DPR),p.x,p.y,cs,cs)}
   if(an){const a=this.sqXY(an.m.f),b=this.sqXY(an.m.t);const t=Math.min(1,an.t/an.d),e=1-Math.pow(1-t,3);const v=st.b[an.m.t]||an.pc;g.drawImage(pImg(Math.abs(v),Math.sign(v),cs*DPR),lerp(a.x,b.x,e),lerp(a.y,b.y,e)-Math.sin(t*Math.PI)*cs*.25,cs,cs)}
   // 위험 표시(내 말이 잡힐 수 있음) — 쉬움·보통
-  if(S.diff!=='hard'&&this.humanTurn()){const me=this.myCol;for(let sq=0;sq<64;sq++){const v=st.b[sq];if(v*me<=0||Math.abs(v)===6)continue;const a=CE.minAttacker(st,sq,-me);if(a&&(!CE.attacked(st,sq,me)||CE.VAL[a]<CE.VAL[Math.abs(v)])){const p=this.sqXY(sq);g.fillStyle='#e53935';circ(g,p.x+cs*.82,p.y+cs*.18,cs*.15);g.fill();g.fillStyle='#fff';g.font=`900 ${cs*.22}px sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText('!',p.x+cs*.82,p.y+cs*.19);g.textBaseline='alphabetic'}}}
+  if(S.diff!=='hard'&&this.humanTurn()){const me=this.pvp?st.turn:this.myCol;for(let sq=0;sq<64;sq++){const v=st.b[sq];if(v*me<=0||Math.abs(v)===6)continue;const a=CE.minAttacker(st,sq,-me);if(a&&(!CE.attacked(st,sq,me)||CE.VAL[a]<CE.VAL[Math.abs(v)])){const p=this.sqXY(sq);g.fillStyle='#e53935';circ(g,p.x+cs*.82,p.y+cs*.18,cs*.15);g.fill();g.fillStyle='#fff';g.font=`900 ${cs*.22}px sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText('!',p.x+cs*.82,p.y+cs*.19);g.textBaseline='alphabetic'}}}
   if(this.block&&this.block.sq>=0&&performance.now()<this.block.until){const p=this.sqXY(this.block.sq),k=cs*.22;g.strokeStyle='rgba(229,40,40,.95)';g.lineWidth=cs*.1;g.lineCap='round';g.beginPath();g.moveTo(p.x+k,p.y+k);g.lineTo(p.x+cs-k,p.y+cs-k);g.moveTo(p.x+cs-k,p.y+k);g.lineTo(p.x+k,p.y+cs-k);g.stroke()}
   // 갈 수 있는 곳
   this.targets.forEach(m=>{const p=this.sqXY(m.t);if(st.b[m.t]||m.k==='ep'){g.strokeStyle='rgba(30,160,60,.9)';g.lineWidth=cs*.08;circ(g,p.x+cs/2,p.y+cs/2,cs*.43);g.stroke()}else{g.fillStyle='rgba(30,150,50,.75)';circ(g,p.x+cs/2,p.y+cs/2,cs*.16);g.fill()}});
