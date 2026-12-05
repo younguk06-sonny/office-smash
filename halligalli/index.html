@@ -827,10 +827,11 @@ const TEAMS=[{name:'청팀',col:'#2f7cf6'},{name:'홍팀',col:'#e5484d'}];
 // 우리 팀 중 카드가 제일 적은 친구에게 줌
 function partner(i){ if(!S.team) return -1; let best=-1; P.forEach((q,j)=>{ if(j!==i&&q.team===P[i].team&&!q.out&&(best<0||q.deck.length<P[best].deck.length)) best=j; }); return best; }
 function teamTotal(t){ return P.filter(p=>p.team===t&&!p.out).reduce((a,p)=>a+total(p),0); }
-function give(i,n=1){
+function mates(i){ return P.map((q,j)=>j).filter(j=>j!==i&&P[j].team===P[i].team&&!P[j].out); }
+function give(i,n=1,to=-1){
   if(S.phase!=='play'||S.paused||S.lock) return false;
   const p=P[i]; if(!S.team||p.out) return false;
-  const j=partner(i); if(j<0){ if(p.human) toast('우리 팀 친구가 모두 탈락했어요'); return false; } const q=P[j];
+  const j=to>=0&&mates(i).includes(to)?to:partner(i); if(j<0){ if(p.human) toast('우리 팀 친구가 모두 탈락했어요'); return false; } const q=P[j];
   if(!p.deck.length){ if(p.human) toast('줄 카드가 없어요'); return false; }
   n=Math.min(n,p.deck.length);
   for(let k=0;k<n;k++){ const c=p.deck.pop(); q.deck.push(c); flyCard(c,deckPos(i),deckPos(j),{dur:.42,delay:k*0.09,flip:false}); later(k*0.09,()=>SFX.pass(),'snd'); }
@@ -1022,6 +1023,7 @@ function draw(){
     drawHands();
     P.forEach((_,i)=>drawPanel(i));
     drawBellButtons();
+    drawGiveSelect();
     drawAnims();
     drawParts(); drawBubbles(); drawFloats();
     c.restore();
@@ -1192,7 +1194,10 @@ function drawPanel(i){
       c.fillStyle='rgba(0,0,0,.35)'; rr(c,b.x+1,b.y+3,b.w,b.h,b.h/2); c.fill();
       const gd=c.createLinearGradient(0,b.y,0,b.y+b.h); gd.addColorStop(0,shade(T.col,0.3)); gd.addColorStop(1,shade(T.col,-0.15));
       c.fillStyle=gd; rr(c,b.x,b.y+pr*2,b.w,b.h,b.h/2); c.fill(); c.strokeStyle='#fff'; c.lineWidth=1.5; c.stroke();
-      c.fillStyle='#fff'; c.textAlign='center'; fit(c,`${q.ch.name.slice(1)}에게 1장 ▶`,b.w-10,11); c.fillText(`${q.ch.name.slice(1)}에게 1장 ▶`,b.x+b.w/2,b.y+b.h/2+0.5+pr*2);
+      const sel=p.giveSel>GT, many=mates(i).length>1;
+      const lab=sel?'누구에게? (취소)':many?'카드 주기 ▶':`${q.ch.name.slice(1)}에게 1장 ▶`;
+      if(sel){ c.strokeStyle='#ffe066'; c.lineWidth=2.5; rr(c,b.x-2,b.y-2+pr*2,b.w+4,b.h+4,b.h/2+2); c.stroke(); }
+      c.fillStyle='#fff'; c.textAlign='center'; fit(c,lab,b.w-10,11); c.fillText(lab,b.x+b.w/2,b.y+b.h/2+0.5+pr*2);
       c.restore();
     }
   }
@@ -1211,6 +1216,25 @@ function lvChip(p,x,y,fs){
   if(top){ const gd=c.createLinearGradient(x,y,x+w,y); gd.addColorStop(0,'#ffe27a'); gd.addColorStop(.5,'#fff6c2'); gd.addColorStop(1,'#e0a92a'); c.fillStyle=gd; } else c.fillStyle='rgba(255,255,255,.88)';
   rr(c,x,y,w,h,h/2); c.fill(); if(top){ c.strokeStyle='#a86b00'; c.lineWidth=1; c.stroke(); }
   c.fillStyle=top?'#7a3d00':'#4a3a24'; c.textAlign='center'; c.textBaseline='middle'; c.fillText(t,x+w/2,y+h/2+0.5); c.restore();
+}
+function drawGiveSelect(){
+  if(!S.team) return; const c=g;
+  P.forEach((p,i)=>{
+    if(!p.human||p.out||!(p.giveSel>GT)) return;
+    const a=0.55+0.45*Math.sin(RT*8), pr=p.panel, sx=pr.x+pr.w/2, sy=pr.y+pr.h/2;
+    mates(i).forEach(j=>{
+      const r=P[j].panel, tx=r.x+r.w/2, ty=r.y+r.h/2;
+      c.save();
+      c.setLineDash([8,7]); c.lineDashOffset=-RT*40; c.strokeStyle=`rgba(255,230,102,${0.5+a*0.4})`; c.lineWidth=3;
+      c.beginPath(); c.moveTo(sx,sy); c.lineTo(tx,ty); c.stroke(); c.setLineDash([]);
+      c.shadowColor='#ffe066'; c.shadowBlur=18*a; c.strokeStyle='#ffe066'; c.lineWidth=4; rr(c,r.x-4,r.y-4,r.w+8,r.h+8,17); c.stroke(); c.shadowBlur=0;
+      c.fillStyle=`rgba(255,230,102,${0.12+a*0.12})`; rr(c,r.x,r.y,r.w,r.h,14); c.fill();
+      const t='여기 주기!'; c.font=font(12); const w=c.measureText(t).width+16, by=r.y+r.h/2;
+      c.fillStyle='#ffe066'; rr(c,tx-w/2,by-11,w,22,11); c.fill(); c.strokeStyle='#7a4d00'; c.lineWidth=1.5; c.stroke();
+      c.fillStyle='#4a2c00'; c.textAlign='center'; c.textBaseline='middle'; c.fillText(t,tx,by+0.5);
+      c.restore();
+    });
+  });
 }
 function drawBellButtons(){
   const c=g;
@@ -1305,6 +1329,11 @@ cv.addEventListener('pointerdown',e=>{
   SFX.init();
   if(S.phase!=='play'||S.paused) return;
   const x=e.clientX, y=e.clientY, B=L.bell;
+  // 카드 줄 친구 고르는 중: 팀원 칸을 누르면 그 친구에게 1장
+  for(let i=0;i<P.length;i++){
+    const p=P[i]; if(!S.team||!p.human||p.out||!(p.giveSel>GT)) continue;
+    for(const j of mates(i)){ if(inRect(x,y,P[j].panel,6)){ give(i,1,j); p.giveSel=GT+4; return; } }
+  }
   if(Math.hypot(x-B.x,(y-B.y)*1.1)<B.r*1.4){
     const o=bellOwner(x,y); if(o>=0) ring(o); return;
   }
@@ -1315,7 +1344,13 @@ cv.addEventListener('pointerdown',e=>{
   for(let i=0;i<P.length;i++){
     const p=P[i]; if(!p.human||p.out) continue;
     // 내 캐릭터(얼굴·이름) 누르기 = 종 치기
-    if(S.team&&p.giveR&&inRect(x,y,p.giveR,4)&&partner(i)>=0){ give(i,1); return; }
+    if(S.team&&p.giveR&&inRect(x,y,p.giveR,4)&&partner(i)>=0){
+      const m=mates(i);
+      if(m.length===1){ give(i,1,m[0]); }
+      else if(p.giveSel>GT){ p.giveSel=0; }
+      else { p.giveSel=GT+5; SFX.click(); }
+      return;
+    }
     if(inRect(x,y,p.ringR,5)){ ring(i); p.tapT=GT; return; }
   }
   for(let i=0;i<P.length;i++){
