@@ -1687,8 +1687,13 @@ G5.prototype.draw=function(){const g=ctx;const L=this.L(),st=this.st,cs=L.cs;
    6. 1학년 1반 팡 (같은 얼굴 3개 맞추기)
    ========================================================= */
 const PANG_FACES=[
- {k:'rian',ci:()=>byNum('014'),bg:'#ff8fc0'},{k:'dungi',name:'둥이',bg:'#ffb057'},{k:'tong',name:'통통이',bg:'#b9a4ff'},
- {k:'sea',ci:()=>byNum('015'),bg:'#5cbcff'},{k:'yeseo',ci:()=>byNum('013'),bg:'#ffe04a'},{k:'eun',ci:()=>byNum('008'),bg:'#6fe0b0'},{k:'doyun',ci:()=>byNum('006'),bg:'#ff6b6b'}];
+ {k:'rian',ci:()=>byNum('014'),bg:'#ff3d8b',bg2:'#ff8fc0',mk:'heart'},
+ {k:'dungi',name:'둥이',bg:'#ff8a00',bg2:'#ffc061',mk:'paw'},
+ {k:'tong',name:'통통이',bg:'#8a4dff',bg2:'#c2a3ff',mk:'star'},
+ {k:'sea',ci:()=>byNum('015'),bg:'#1e8fff',bg2:'#7cc4ff',mk:'drop'},
+ {k:'yeseo',ci:()=>byNum('013'),bg:'#ffd000',bg2:'#fff08a',mk:'sun'},
+ {k:'eun',ci:()=>byNum('008'),bg:'#16c060',bg2:'#8ef0b4',mk:'clover'},
+ {k:'doyun',ci:()=>byNum('006'),bg:'#7a4a24',bg2:'#c98e5c',mk:'bolt'}];
 const PANG_N={easy:5,normal:6,hard:7};
 const PANG_T={easy:70,normal:60,hard:60};
 let PANG_PHOTO={};try{const fd=JSON.parse(localStorage.getItem('infinite_stairs_faces'))||{};[['dungi','dungi'],['tong','tongtong_king']].forEach(([k,id])=>{if(fd[id]){const im=new Image();im.onload=()=>{PANG_PHOTO[k]=im;for(const x in PTILE)delete PTILE[x]};im.src=fd[id]}})}catch(e){}
@@ -1715,14 +1720,23 @@ function drawTong(g,cx,cy,r){g.save();g.translate(cx,cy);const f='#cbbfaa',p='#f
   g.strokeStyle='#7a6a55';g.lineWidth=r*.035;g.lineCap='round';g.beginPath();g.moveTo(0,r*.16);g.lineTo(0,r*.24);g.moveTo(-r*.12,r*.24);g.quadraticCurveTo(-r*.06,r*.3,0,r*.24);g.quadraticCurveTo(r*.06,r*.3,r*.12,r*.24);g.stroke();g.restore()}
 const PTILE={};
 function pangTile(t,px){px=Math.max(20,Math.round(px));const key=t+'_'+px;if(PTILE[key])return PTILE[key];const c=document.createElement('canvas');c.width=c.height=px;const g=c.getContext('2d');const F=PANG_FACES[t];
-  rr(g,px*.05,px*.05,px*.9,px*.9,px*.22);g.fillStyle=F.bg;g.fill();g.lineWidth=px*.04;g.strokeStyle='rgba(255,255,255,.9)';g.stroke();
+  const gr=g.createLinearGradient(0,0,0,px);gr.addColorStop(0,F.bg2);gr.addColorStop(1,F.bg);rr(g,px*.04,px*.04,px*.92,px*.92,px*.22);g.fillStyle=gr;g.fill();g.lineWidth=px*.06;g.strokeStyle=F.bg;g.stroke();
   g.save();rr(g,px*.05,px*.05,px*.9,px*.9,px*.22);g.clip();
   const photo=PANG_PHOTO[F.k];
   if(photo){g.save();circ(g,px/2,px/2,px*.4);g.clip();g.drawImage(photo,px*.1,px*.1,px*.8,px*.8);g.restore()}
   else if(F.k==='dungi')drawDungi(g,px/2,px*.52,px*.44);
   else if(F.k==='tong')drawTong(g,px/2,px*.56,px*.4);
   else{const ci=F.ci();const u=px*.4/19;drawGirl(g,px/2,px*.53+76*u,100*u,CHARS[ci],{shadow:false,mouth:'grin'})}
-  g.restore();return PTILE[key]=c}
+  g.restore();pangMark(g,F.mk,px*.8,px*.8,px*.17,F.bg);return PTILE[key]=c}
+function pangMark(g,mk,x,y,r,col){g.save();g.translate(x,y);g.fillStyle='#fff';circ(g,0,0,r);g.fill();g.fillStyle=col;const q=r*.62;g.beginPath();
+  if(mk==='heart'){g.moveTo(0,q*.9);g.bezierCurveTo(-q*1.5,-q*.1,-q*.7,-q*1.2,0,-q*.35);g.bezierCurveTo(q*.7,-q*1.2,q*1.5,-q*.1,0,q*.9)}
+  else if(mk==='star'){for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,rr2=k%2?q*.45:q*1.05;g.lineTo(Math.cos(a)*rr2,Math.sin(a)*rr2)}}
+  else if(mk==='drop'){g.moveTo(0,-q*1.05);g.quadraticCurveTo(q*.95,q*.1,0,q*.95);g.quadraticCurveTo(-q*.95,q*.1,0,-q*1.05)}
+  else if(mk==='sun'){circ(g,0,0,q*.55);g.fill();g.beginPath();for(let k=0;k<8;k++){const a=k*Math.PI/4;g.moveTo(Math.cos(a)*q*.7,Math.sin(a)*q*.7);g.lineTo(Math.cos(a+.2)*q*1.05,Math.sin(a+.2)*q*1.05);g.lineTo(Math.cos(a-.2)*q*1.05,Math.sin(a-.2)*q*1.05)}}
+  else if(mk==='clover'){[[0,-.42],[.42,0],[0,.42],[-.42,0]].forEach(([a,b])=>{g.moveTo(a*q+q*.42,b*q);g.arc(a*q,b*q,q*.42,0,TAU)})}
+  else if(mk==='bolt'){g.moveTo(q*.2,-q*1.05);g.lineTo(-q*.55,q*.12);g.lineTo(-q*.02,q*.12);g.lineTo(-q*.2,q*1.05);g.lineTo(q*.55,-q*.15);g.lineTo(q*.02,-q*.15);g.closePath()}
+  else if(mk==='paw'){circ(g,0,q*.3,q*.5);g.fill();g.beginPath();[[-.62,-.25],[-.22,-.65],[.22,-.65],[.62,-.25]].forEach(([a,b])=>{g.moveTo(a*q+q*.24,b*q);g.arc(a*q,b*q,q*.24,0,TAU)})}
+  g.fill();g.restore()}
 function openPangSetup(){show('sPang');const P=S.pang,pvp=P.mode==='pvp';
   document.querySelectorAll('#pgMode button').forEach(b=>{b.classList.toggle('on',b.dataset.m===P.mode);b.onclick=()=>{SFX.tap();P.mode=b.dataset.m;openPangSetup()}});
   document.querySelectorAll('#pgDiff button').forEach(b=>{b.classList.toggle('on',b.dataset.d===S.diff);b.onclick=()=>{SFX.tap();S.diff=b.dataset.d;saveSettings();openPangSetup()}});
@@ -1801,7 +1815,7 @@ G6.prototype.startPop=function(rm,sps,rain){const keep=new Set(sps.map(s=>s.i));
   this.comboT=2.6;this.maxCombo=Math.max(this.maxCombo,this.combo);if(this.combo>0&&this.combo%10===0&&this.fever<=0){this.fever=6;banner('피버 타임!','점수 2배 🔥',1100);tone(1046,.15,'square',.05);tone(1318,.2,'square',.05,.12)}
   const L=this.L();let sx=0,sy=0;rm.forEach(i=>{sx+=i%this.N;sy+=Math.floor(i/this.N)});const n=Math.max(1,rm.size);
   floatText(this.floats,L.bx+(sx/n+.5)*L.cs,L.by+(sy/n+.5)*L.cs,`+${pts}`,this.fever>0?'#ffb000':'#fff');
-  if(this.combo>=2)floatText(this.floats,W/2,L.by-6,`${this.combo} 콤보!`,'#ffd23f');
+  if(this.combo>=2){for(let k=this.floats.length-1;k>=0;k--)if(this.floats[k].combo)this.floats.splice(k,1);floatText(this.floats,W/2,L.by-22,`${this.combo} 콤보!`,'#ffd23f');this.floats[this.floats.length-1].combo=1}
   rm.forEach(i=>{const x=L.bx+(i%this.N+.5)*L.cs,y=L.by+(Math.floor(i/this.N)+.5)*L.cs;for(let k=0;k<3;k++){const a=rand(0,TAU),v=rand(60,200);this.parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-60,life:rand(.35,.7),c:PANG_FACES[this.grid[i].t]?PANG_FACES[this.grid[i].t].bg:'#fff'})}});
   const pitch=Math.min(12,this.combo)*1.5;tone(MN(72+pitch),.09,'triangle',.07);tone(MN(79+pitch),.12,'triangle',.06,.06);
   this.pending={rm,sps};this.state='pop';this.popT=0};
