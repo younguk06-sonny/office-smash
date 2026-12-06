@@ -73,6 +73,10 @@ h2{font-size:clamp(21px,6.2vw,26px);font-weight:900;letter-spacing:-1px;color:#3
 .opt .lb{font-size:14px;font-weight:900;color:#5a4526;margin:0 0 5px 2px;white-space:nowrap;letter-spacing:-.5px}
 .seg{display:flex;background:#ece4cf;border-radius:13px;padding:3px;gap:3px}
 .seg button{flex:1;min-width:0;padding:9px 2px;border-radius:10px;font-size:clamp(12.5px,3.7vw,15px);font-weight:900;color:#7a6a48;background:transparent;letter-spacing:-.7px}
+.quick{display:flex;align-items:center;gap:5px;margin-top:6px}
+.quick span{font-size:13px;font-weight:900;color:#8a7a58;white-space:nowrap;letter-spacing:-.5px;margin-right:2px}
+.quick button{flex:1;min-width:0;padding:8px 2px;border-radius:10px;font-size:clamp(13px,3.8vw,15px);font-weight:900;color:#fff;letter-spacing:-.5px;background:linear-gradient(90deg,#2f7cf6 50%,#e5484d 50%);box-shadow:0 2px 0 rgba(0,0,0,.2)}
+.quick button[data-q="r"]{background:#9b8a63}
 .seg button.on{background:linear-gradient(#ff7a5e,#e0402e);color:#fff;box-shadow:0 2px 0 rgba(0,0,0,.2)}
 .tg{display:flex;align-items:center;justify-content:space-between;padding:9px 4px;border-top:1px dashed #e0d3b2;font-size:clamp(13px,3.9vw,15px);font-weight:800;color:#4d3c22;letter-spacing:-.6px;white-space:nowrap;cursor:pointer}
 .tg:first-child{border-top:none}
@@ -149,6 +153,10 @@ h2{font-size:clamp(21px,6.2vw,26px);font-weight:900;letter-spacing:-1px;color:#3
       <div class="lb">경기 방식</div>
       <div class="seg" data-k="mode">
         <button data-v="solo">개인전</button><button data-v="team">팀전 (청팀:홍팀)</button>
+      </div>
+      <div class="quick" id="quickTeam">
+        <span>빠르게 나누기</span>
+        <button data-q="2">2 : 2</button><button data-q="3">3 : 3</button><button data-q="r">섞기</button>
       </div>
     </div>
     <div class="opt">
@@ -1421,6 +1429,23 @@ function renderSeats(){
     d.onclick=()=>{ SFX.click(); if(seatPick<0){ seatPick=k; } else { if(seatPick!==k){ const a=cfg.sel; [a[seatPick],a[k]]=[a[k],a[seatPick]]; saveCfg(); toast('자리를 바꿨어요'); } seatPick=-1; } renderSetup(); };
     m.appendChild(d); });
 }
+// 팀 빠르게 나누기: 인원을 맞추고 청·홍을 번갈아 앉힘
+function quickTeams(q){
+  let sel=cfg.sel.slice();
+  if(q==='r'){ if(sel.length<3){ toast('3명 이상 골라요'); return; }
+    sel=shuffle(sel); const a=Math.ceil(sel.length/2); sel.forEach((id,k)=>cfg.teams[id]=k<a?0:1);
+    // 자리도 청·홍 번갈아
+    const A=sel.filter(id=>cfg.teams[id]===0), B=sel.filter(id=>cfg.teams[id]===1); sel=[]; for(let k=0;k<Math.max(A.length,B.length);k++){ if(A[k]) sel.push(A[k]); if(B[k]) sel.push(B[k]); }
+  } else {
+    const n=(+q)*2;
+    if(sel.length>n) sel=sel.slice(0,n);
+    for(const ch of CHARS){ if(sel.length>=n) break; if(!sel.includes(ch.id)){ sel.push(ch.id); cfg.human[ch.id]=false; } }
+    sel.forEach((id,k)=>cfg.teams[id]=k%2);
+  }
+  cfg.sel=sel; cfg.mode='team'; saveCfg(); renderSetup();
+  const a=sel.filter(id=>cfg.teams[id]===0).length; toast(`청팀 ${a}명 : 홍팀 ${sel.length-a}명으로 나눴어요`);
+}
+document.querySelectorAll('#quickTeam button').forEach(b=>b.addEventListener('click',()=>{ SFX.click(); quickTeams(b.dataset.q); }));
 function renderSetup(){
   const box=$('chars'); box.innerHTML='';
   CHARS.forEach(ch=>{
@@ -1444,6 +1469,7 @@ function renderSetup(){
   $('selInfo').textContent=n<2?`${n}명 · 2명 이상 골라요`:(h>=2?`${n}명 · 사람 ${h}명이 같이 해요`:`${n}명 · 사람 ${h} · 컴퓨터 ${n-h}${h===0?' (구경 모드)':''}`);
   const teamBad=cfg.mode==='team'&&!teamsValid();
   $('btnStart').disabled=n<2||teamBad;
+  $('quickTeam').classList.toggle('hide',cfg.mode!=='team');
   if(cfg.mode==='team'){
     const a=cfg.sel.filter((id,k)=>teamOf(id,k)===0).length;
     $('selInfo').textContent=n<3?`팀전은 3명 이상 골라요 (지금 ${n}명)`:teamBad?'청팀·홍팀에 1명 이상씩 넣어요':`팀전 · 청팀 ${a}명 : 홍팀 ${n-a}명`;
