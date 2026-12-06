@@ -39,7 +39,7 @@ h2{font-size:clamp(21px,6.2vw,26px);font-weight:900;letter-spacing:-1px;color:#3
 .hint{font-size:13px;font-weight:700;color:#8a7a58;white-space:nowrap;letter-spacing:-.4px;margin-top:2px}
 /* title */
 #title .faces{display:flex;justify-content:center;gap:4px;margin:14px 0 4px}
-#title .faces img{width:min(13.5vw,66px);height:min(13.5vw,66px);border-radius:50%;box-shadow:0 0 0 3px #fff,0 4px 8px rgba(0,0,0,.35);animation:bob 2.4s ease-in-out infinite}
+#title .faces img{width:min(11.8vw,62px);height:min(11.8vw,62px);border-radius:50%;box-shadow:0 0 0 3px #fff,0 4px 8px rgba(0,0,0,.35);animation:bob 2.4s ease-in-out infinite}
 #title .faces img:nth-child(2){animation-delay:.25s}#title .faces img:nth-child(3){animation-delay:.5s}#title .faces img:nth-child(4){animation-delay:.75s}#title .faces img:nth-child(5){animation-delay:1s}#title .faces img:nth-child(6){animation-delay:1.25s}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
 #title .panel{margin-top:14px;width:min(86vw,360px)}
@@ -271,6 +271,8 @@ const CHARS=[
   say:{ring:['할리갈리!','은경이가 봤지!','정확히 다섯!'],win:['계산 완료~','후훗, 내 거!'],wrong:['어라? 다시 셀게!','앗, 실수했다'],out:['잘했어 얘들아~'],champ:['은경이 우승!']}},
  {id:'doyun',name:'장도윤',boy:true,col:'#2f6fd6',lt:'#d6e6ff',hair:'#17110d',skin:'#dba37a',style:'boy',shirt:'#3a7bd5',acc:'none',accC:'#fff',lv:13,spd:.88,ac:1.0,err:1.3,tag:'달리기처럼 손도 빨라요',blink:.9,
   say:{ring:['할리갈리!','도윤이가 먼저!','내가 제일 빨라!'],win:['아싸! 다 내 거!','달리기도 1등, 종도 1등!'],wrong:['어? 너무 빨랐다!','앗, 헛손질!'],out:['으악, 다음엔 이긴다!'],champ:['도윤이 우승!']}},
+ {id:'siyeon',name:'문시연',col:'#e0a800',lt:'#dcefff',hair:'#efbe2c',skin:'#ffe3cf',style:'long',shirt:'#7cc8ff',acc:'flower',accC:'#ffffff',lv:12,spd:.97,ac:.85,err:.8,tag:'반짝반짝 눈치가 빨라요',blink:2.6,
+  say:{ring:['할리갈리!','시연이가 찾았다!','반짝, 다섯 개!'],win:['우와, 다 내 거야!','시연이 최고~'],wrong:['어머, 잘못 봤네!','앗, 미안해~'],out:['다음엔 꼭 이길래!'],champ:['시연이 우승!']}},
 ];
 const CH=Object.fromEntries(CHARS.map(c=>[c.id,c]));
 
@@ -430,6 +432,10 @@ function drawGirl(c,ch,x,y,r,expr,t){
   } else if(ch.acc==='star'){
     star(c,hx-hr*0.62,hy-hr*0.6,hr*0.24,hr*0.11,ch.accC);
     c.fillStyle='#ff6f91'; circ(c,hx+hr*0.6,hy-hr*0.86,hr*0.13); c.fill();
+  } else if(ch.acc==='flower'){
+    const fx=hx+hr*0.66, fy=hy-hr*0.6, pr=hr*0.12;
+    c.fillStyle=ch.accC; for(let k=0;k<5;k++){ const a=k*Math.PI*2/5-Math.PI/2; circ(c,fx+Math.cos(a)*pr*1.25,fy+Math.sin(a)*pr*1.25,pr); c.fill(); }
+    c.fillStyle='#ffb000'; circ(c,fx,fy,pr*0.8); c.fill();
   } else if(ch.acc==='glasses'){
     c.strokeStyle=ch.accC; c.lineWidth=hr*0.12; c.beginPath(); c.arc(hx,hy+hr*0.05,hr*1.02,Math.PI*1.12,Math.PI*1.88); c.stroke();
     c.lineWidth=hr*0.06; c.strokeStyle='#4a3a8a';
