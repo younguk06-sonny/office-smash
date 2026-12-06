@@ -204,6 +204,7 @@ button{font-family:inherit;border:none;cursor:pointer;color:inherit;white-space:
       🔤 <b>E·X·T·E·N·D</b> 글자 방울 6개를 모으면 하트 +1<br>
       ⚡ <b>번개 방울</b>: 터뜨리면 앞으로 번개가 날아가요<br>
       💧 <b>물 방울</b>: 터뜨리면 물이 쏟아져 친구들을 쓸어가요<br>
+      🍊 카피바라는 머리 위 <b>귤</b>이 한 번 막아줘요 (스테이지마다 다시 생겨요)<br>
       🐊 악꼬는 <b>🌀 구르기</b> 버튼: 데굴데굴 굴러서 적을 피해요<br>
       🥛 우유는 <b>👻 투명</b> 버튼: 30초 동안 무적!<br>
       🦄 유니는 <b>날기</b> 버튼을 누르고 있으면 하늘을 날아요<br>
@@ -347,6 +348,7 @@ const CHARS=[
   {id:'uni',name:'유니',desc:'🦄 하늘을 훨훨 날아요! · 핑크 방울',fur:'#f6b8c6',spd:7.0,jump:22.4,float:false,fly:true,bub:'#f59ae6',uni:true,face:'uni',treat:'strawberry'},
   {id:'milk',name:'우유',desc:'🐶 아기 진돗개! 30초 투명 무적 · 하늘 방울',fur:'#fbf8f1',spd:7.3,jump:22.6,float:false,bub:'#8fd3ff',milk:true,face:'milk',treat:'milkItem',ghost:true},
   {id:'akko',name:'악꼬',desc:'🐊 데굴데굴 구르기로 휙 피해요! · 초록 방울',fur:'#6fa53a',spd:7.0,jump:22.4,float:false,bub:'#5fd36b',akko:true,face:'akko',treat:'fishy',roll:true},
+  {id:'capy',name:'카피바라',desc:'🍊 머리 위 귤이 한 번 막아줘요! · 귤빛 방울',fur:'#a87a52',spd:6.8,jump:22.6,float:false,bub:'#ffb347',capy:true,face:'capy',treat:'apple',yuzu:true},
 ];
 function drawPlush(G,c,u,t,walk){
   const f=c.fur, dk=shade(f,-0.15), dirt='#a3a68f';
@@ -601,10 +603,45 @@ function drawAkko(G,c,u,t,walk){
     if(open){ circ(G,'#fff',ex*u,ey*u,0.32*u); circ(G,'#1f2a14',(ex+0.08)*u,ey*u,0.17*u); }
     else { G.beginPath(); G.arc(ex*u,(ey-0.05)*u,0.3*u,0.25,Math.PI-0.25); G.stroke(); } }
 }
+/* 카피바라 — 느긋한 갈색 통통이: 네모난 뭉툭 코, 작은 귀, 반쯤 감은 졸린 눈, 머리 위 귤 */
+function drawCapy(G,c,u,t,walk){
+  const f=c.fur, dk=shade(f,-0.22), lt=shade(f,0.18), nose='#5b3e2b';
+  const soft=(x,y,rx,ry,rot,col)=>{ const gr=G.createRadialGradient(x-rx*0.3,y-ry*0.4,Math.min(rx,ry)*0.1,x,y,Math.max(rx,ry)); gr.addColorStop(0,shade(col,0.15)); gr.addColorStop(1,col); G.fillStyle=gr; G.beginPath(); G.ellipse(x,y,rx,ry,rot||0,0,Math.PI*2); G.fill(); };
+  const lw=walk*0.45*u, bob=Math.abs(walk)*u*0.2; G.translate(0,-bob);
+  // 다리 (짧고 굵게)
+  box(G,dk,-2.2*u+lw,-1.6*u,0.95*u,1.6*u,0.4*u); box(G,dk,1.0*u-lw,-1.6*u,0.95*u,1.6*u,0.4*u);
+  // 통통한 몸통 (털 결)
+  soft(-0.2*u,-3.2*u,3.0*u,1.95*u,0,f);
+  G.strokeStyle=dk; G.lineWidth=u*0.07; G.lineCap='round';
+  for(let k=0;k<9;k++){ const x=-2.4*u+k*0.55*u, y=-3.9*u+Math.sin(k*1.7)*0.5*u; G.beginPath(); G.moveTo(x,y); G.lineTo(x-0.25*u,y+0.35*u); G.stroke(); }
+  box(G,f,-1.5*u-lw,-1.7*u,0.95*u,1.7*u,0.4*u); box(G,f,1.6*u+lw,-1.7*u,0.95*u,1.7*u,0.4*u);
+  box(G,nose,-1.5*u-lw,-0.2*u,0.95*u,0.22*u,0.1*u); box(G,nose,1.6*u+lw,-0.2*u,0.95*u,0.22*u,0.1*u);
+  // 머리 (뭉툭한 네모 얼굴)
+  const hx=2.1*u, hy=-5.0*u;
+  soft(hx-0.8*u,hy+0.4*u,1.2*u,1.1*u,0,f);
+  G.fillStyle=f; rr(G,hx-1.2*u,hy-1.25*u,3.3*u,2.35*u,1.0*u); G.fill();
+  // 귀
+  soft(hx-0.85*u,hy-1.2*u,0.38*u,0.3*u,0,dk); soft(hx-0.85*u,hy-1.15*u,0.2*u,0.16*u,0,'#d8a78a');
+  // 코 (네모난 콧등 + 콧구멍)
+  G.fillStyle=dk; rr(G,hx+1.25*u,hy-0.75*u,0.95*u,1.3*u,0.45*u); G.fill();
+  box(G,'#2d1d14',hx+1.75*u,hy-0.45*u,0.14*u,0.42*u,0.06*u); box(G,'#2d1d14',hx+2.0*u,hy-0.4*u,0.12*u,0.38*u,0.06*u);
+  G.strokeStyle='#3d2a1e'; G.lineWidth=u*0.1; G.beginPath(); G.moveTo(hx+1.85*u,hy+0.35*u); G.quadraticCurveTo(hx+1.6*u,hy+0.62*u,hx+1.3*u,hy+0.5*u); G.stroke();
+  // 졸린 눈 (반쯤 감김)
+  const ex=hx+0.35*u, ey=hy-0.4*u, op=((t*0.6)%5)<0.15?0.05:0.55;
+  circ(G,'#1e140e',ex,ey,0.28*u); G.fillStyle=shade(f,0.04); G.fillRect(ex-0.35*u,ey-0.4*u,0.7*u,0.4*u*(1-op)+0.12*u);
+  G.strokeStyle='#1e140e'; G.lineWidth=u*0.09; G.beginPath(); G.moveTo(ex-0.3*u,ey-0.28*u+0.2*u*(1-op)); G.lineTo(ex+0.3*u,ey-0.28*u+0.2*u*(1-op)); G.stroke();
+  circ(G,'rgba(255,255,255,.7)',ex+0.08*u,ey+0.02*u,0.07*u);
+  G.globalAlpha=0.3; circ(G,'#ff9a8a',hx+0.6*u,hy+0.45*u,0.32*u); G.globalAlpha=1;
+  G.fillStyle=lt; G.globalAlpha=0.35; rr(G,hx-1.0*u,hy-1.15*u,1.1*u,0.45*u,0.22*u); G.fill(); G.globalAlpha=1;
+  // 머리 위 귤 (보호막이 있을 때)
+  const has=!(P&&state==='play')||P.yuzu!==false;
+  if(has){ const gy=hy-1.75*u+Math.sin(t*2.5)*0.06*u; soft(hx+0.2*u,gy,0.62*u,0.52*u,0,'#ff9f1c'); circ(G,'rgba(255,255,255,.55)',hx+0.02*u,gy-0.18*u,0.12*u);
+    ell(G,'#4caf50',hx+0.45*u,gy-0.55*u,0.3*u,0.13*u,-0.4); box(G,'#6d4c1d',hx+0.15*u,gy-0.62*u,0.08*u,0.16*u,0.03*u); }
+}
 /* 캐릭터: (x,y)=발 가운데, h=키(타일) */
 function drawChar(G,c,x,y,h,face,t,walk){
   G.save(); G.translate(x,y); G.scale(face,1); curFace=face;
-  if(c.dog) drawDog(G,c,h/9.3,t,walk); else if(c.bora) drawBora(G,c,h/11.4,t,walk); else if(c.trang) drawTrang(G,c,h/10.6,t,walk); else if(c.uni) drawUni(G,c,h/11.2,t,walk); else if(c.milk) drawMilk(G,c,h/9.6,t,walk); else if(c.akko) drawAkko(G,c,h/6.2,t,walk); else drawPlush(G,c,h/11.4,t,walk);
+  if(c.dog) drawDog(G,c,h/9.3,t,walk); else if(c.bora) drawBora(G,c,h/11.4,t,walk); else if(c.trang) drawTrang(G,c,h/10.6,t,walk); else if(c.uni) drawUni(G,c,h/11.2,t,walk); else if(c.milk) drawMilk(G,c,h/9.6,t,walk); else if(c.akko) drawAkko(G,c,h/6.2,t,walk); else if(c.capy) drawCapy(G,c,h/8.4,t,walk); else drawPlush(G,c,h/11.4,t,walk);
   G.restore();
 }
 
@@ -1049,7 +1086,7 @@ function lvlOf(st){ return LEVELS[(st-1)%LEVELS.length]; }
 function loadLevel(st){
   gs.stage=st; gs.loop=Math.floor((st-1)/LEVELS.length); LV=lvlOf(st);
   grid=buildGrid(LV); foes=[]; bubbles=[]; dead=[]; proj=[]; items=[];
-  hurried=false; cloudSent=false; gs.stageT=0; gs.hurryWarn=false; gs.extT=gs.diff===0?rand(25,35):rand(35,50); gs.spT=3; gs.bonusDone=false; gs.freeze=0; fx=[];
+  hurried=false; cloudSent=false; if(P) P.yuzu=true; gs.stageT=0; gs.hurryWarn=false; gs.extT=gs.diff===0?rand(25,35):rand(35,50); gs.spT=3; gs.bonusDone=false; gs.freeze=0; fx=[];
   let list=LV.f.slice(); if(!LV.boss){ const n=Math.max(2,Math.round(list.length*D.cnt)); if(n<list.length) list=list.slice(0,n); else while(list.length<n){ const b=list[list.length%LV.f.length]; list.push([b[0],clamp(b[1]+rand(-3,3),4,27),b[2]]); } }
   list.forEach(([type,cx,fr,vr],i)=>{
     const f={type,w:1.7,h:1.7,dir:cx<16?1:-1,vx:0,vy:0,onGround:false,angry:false,walk:0,jumpT:rand(1,3),throwT:rand(2,5),spawn:0.6+i*0.15,edge:0,t:Math.random()*5};
@@ -1140,6 +1177,7 @@ function shoot(){
 }
 function hurt(){
   if(P.inv>0||P.dead||phase!=='run'||gs.ghostT>0||P.rollT>0) return;
+  if(CHARS[gs.char].yuzu && P.yuzu!==false){ P.yuzu=false; P.inv=1.5; SFX.boing(); burst(P.x+P.w/2,P.y-0.3,'#ff9f1c',16); popText(P.x+P.w/2,P.y-0.6,'귤이 막아줬어요!','#ffb347'); try{navigator.vibrate&&navigator.vibrate(40);}catch(e){} return; }
   gs.hearts--; updHud(); SFX.hurt(); try{navigator.vibrate&&navigator.vibrate([60,40,80]);}catch(e){}
   burst(P.x+P.w/2,P.y+P.h/2,'#ffffff',14);
   if(gs.hearts<=0){ P.dead=true; P.deadT=1.6; P.vy=-14; return; }
@@ -1514,7 +1552,7 @@ function showEnding(){
   show('ending'); drawEnd();
 }
 function drawEnd(){ const c=$('endCv'), G=c.getContext('2d'), t=performance.now()/1000; G.setTransform(1,0,0,1,0,0); G.clearRect(0,0,c.width,c.height); const s=c.height/4; G.setTransform(s,0,0,s,0,0);
-  const WU=c.width/s; CHARS.forEach((C,i)=>{ const x=WU/(CHARS.length+1)*(i+1); drawChar(G,C,x,3.7+Math.abs(Math.sin(t*4+i*1.5))*-0.25,1.7*(C.akko?0.6:1),i===CHARS.length-1?-1:1,t,Math.sin(t*8+i)); });
+  const WU=c.width/s; CHARS.forEach((C,i)=>{ const x=WU/(CHARS.length+1)*(i+1); drawChar(G,C,x,3.7+Math.abs(Math.sin(t*4+i*1.5))*-0.25,1.7*(C.akko?0.6:C.capy?0.8:1),i===CHARS.length-1?-1:1,t,Math.sin(t*8+i)); });
   for(let i=0;i<6;i++) drawBubble(G,1+i*1.2,0.7+Math.sin(t*2+i)*0.2,0.3,EXTC[i]); heart(G,'#ff5f8f',4,2.0+Math.sin(t*3)*0.1,0.35); }
 function gameOver(){
   state='over'; persist();
@@ -1603,7 +1641,7 @@ function render(){
       const sq=P.shootA>0?1+P.shootA*0.5:1; g.translate(cx,fy); g.scale(sq,1/sq); g.translate(-cx,-fy);
       if(P.rollT>0){ const cy=P.y+P.h*0.55, a=(0.55-P.rollT)/0.55*Math.PI*2*P.rollDir; g.translate(cx,cy); g.rotate(a); g.scale(0.85,0.85); g.translate(-cx,-cy); }
       if(gs.ghostT>0){ g.globalAlpha=(gs.ghostT<3&&((P.t*10)|0)%2)?0.7:0.35+0.08*Math.sin(P.t*5); if(Math.random()<0.25) parts.push({x:cx+rand(-0.9,0.9),y:fy-rand(0,2.4),vx:0,vy:-1.2,t:0,life:0.6,col:'#d6f3ff',r:0.12,star:true}); }
-      drawChar(g,C,cx,fy,P.h*(C.dog?1.4:C.bora?1.3:C.trang?1.3:C.uni?1.3:C.milk?1.35:C.akko?1.0:1.25),P.face,P.t,walk);
+      drawChar(g,C,cx,fy,P.h*(C.dog?1.4:C.bora?1.3:C.trang?1.3:C.uni?1.3:C.milk?1.35:C.akko?1.0:C.capy?1.15:1.25),P.face,P.t,walk);
       g.restore(); g.globalAlpha=1;
       if(P.shootA>0){ drawBubble(g,cx+P.face*1.0,P.y+P.h*0.5,0.18+(0.18-P.shootA)*1.5,C.bub); }
       if(P.shoe&&P.onGround&&Math.abs(P.vx)>0&&Math.random()<0.3) parts.push({x:cx-P.face*0.6,y:fy-0.1,vx:-P.face*2,vy:-1,t:0,life:0.3,col:'#fff',r:0.12});
@@ -1643,7 +1681,7 @@ function drawPreview(){
   const C=CHARS[save.char]; const s=300/6;
   G.setTransform(s,0,0,s,0,0);
   ell(G,'rgba(0,0,0,.12)',3,4.95,1.3,0.22,0);
-  drawChar(G,C,C.akko?3.1:3,4.9+Math.sin(t*3)*0.05,3.4*(C.akko?0.62:1),1,t,0);
+  drawChar(G,C,C.akko?3.1:C.capy?2.7:3,4.9+Math.sin(t*3)*0.05,3.4*(C.akko?0.62:C.capy?0.85:1),1,t,0);
   drawBubble(G,4.9,2.0+Math.sin(t*2)*0.15,0.6,C.bub); drawBubble(G,5.4,1.0+Math.sin(t*2+1)*0.12,0.35,C.bub);
 }
 function refreshMenu(){
