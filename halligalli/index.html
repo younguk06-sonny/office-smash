@@ -273,7 +273,7 @@ const CHARS=[
   say:{ring:['할리갈리!','예서가 먼저!','땡땡!'],win:['헤헤, 고마워~','내가 가져갈게!'],wrong:['어머, 아니네?','미안미안~'],out:['다음엔 이길 거야!'],champ:['예서가 1등!']}},
  {id:'sea',name:'이세아',col:'#f29a00',lt:'#fff0c4',hair:'#3b2416',skin:'#ffdfc4',style:'twin',shirt:'#ffc93c',acc:'scrunchie',accC:'#ff7a00',lv:12,spd:.9,ac:1.1,err:1.8,tag:'번개손! 가끔 헛손질',blink:2.2,
   say:{ring:['할리갈리!','세아가 찾았어!','여기 다섯 개!'],win:['아싸~!','세아 짱!'],wrong:['앗, 손이 먼저 갔어!','에구구~'],out:['힝… 탈락이야'],champ:['세아 우승~!']}},
- {id:'ayun',name:'류아윤',col:'#13a58c',lt:'#cdf5ea',hair:'#1e1410',skin:'#ffe3cc',style:'pony',shirt:'#36cfae',acc:'star',accC:'#ffd23f',lv:11,spd:1.0,ac:.9,err:.7,tag:'침착하게 잘 봐요',blink:.6,
+ {id:'ayun',name:'류아윤',col:'#13a58c',lt:'#cdf5ea',hair:'#1e1410',skin:'#ffe3cc',style:'pony',shirt:'#36cfae',glasses:true,acc:'star',accC:'#ffd23f',lv:11,spd:1.0,ac:.9,err:.7,tag:'침착하게 잘 봐요',blink:.6,
   say:{ring:['할리갈리!','아윤이 땡!','찾았다!'],win:['반짝반짝 내 카드!','신난다~'],wrong:['어? 잘못 봤다!','헤헷 실수~'],out:['아쉽다~'],champ:['아윤이 우승!']}},
  {id:'eunkyung',name:'김은경',col:'#7d5cf0',lt:'#e5deff',hair:'#2b1d18',skin:'#ffe0c8',style:'straight',shirt:'#9f86ff',acc:'glasses',accC:'#5b3fd1',lv:99,spd:.68,ac:0,err:0,tag:'놓치는 법이 없는 우리 반 최강자',blink:1.7,
   say:{ring:['할리갈리!','은경이가 봤지!','정확히 다섯!'],win:['계산 완료~','후훗, 내 거!'],wrong:['어라? 다시 셀게!','앗, 실수했다'],out:['잘했어 얘들아~'],champ:['은경이 우승!']}},
@@ -450,6 +450,13 @@ function drawGirl(c,ch,x,y,r,expr,t){
     for(const s of [-1,1]){ circ(c,hx+s*ex,ey,hr*0.24); c.stroke(); }
     c.beginPath(); c.moveTo(hx-ex+hr*0.24,ey-hr*0.03); c.quadraticCurveTo(hx,ey-hr*0.1,hx+ex-hr*0.24,ey-hr*0.03); c.stroke();
     c.fillStyle='rgba(255,255,255,.18)'; for(const s of [-1,1]){ circ(c,hx+s*ex,ey,hr*0.22); c.fill(); }
+  }
+  if(ch.glasses&&ch.acc!=='glasses'){ // 동그란 안경
+    c.fillStyle='rgba(255,255,255,.18)'; for(const s of [-1,1]){ circ(c,hx+s*ex,ey,hr*0.27); c.fill(); }
+    c.lineWidth=hr*0.075; c.strokeStyle='#6a3fd0';
+    for(const s of [-1,1]){ circ(c,hx+s*ex,ey,hr*0.27); c.stroke(); }
+    c.beginPath(); c.moveTo(hx-ex+hr*0.27,ey-hr*0.03); c.quadraticCurveTo(hx,ey-hr*0.12,hx+ex-hr*0.27,ey-hr*0.03); c.stroke();
+    c.beginPath(); c.moveTo(hx-ex-hr*0.27,ey-hr*0.02); c.lineTo(hx-hr*0.98,ey-hr*0.08); c.moveTo(hx+ex+hr*0.27,ey-hr*0.02); c.lineTo(hx+hr*0.98,ey-hr*0.08); c.stroke();
   }
   c.restore();
 }

@@ -152,7 +152,7 @@ const TEAM=[
   {name:'청팀',col:'#2b5ce6',cap:'#2b5ce6',dark:'#1a3a9c',
    lineup:[{n:'손리안',h:'#2a1b14',hair:'bob'},{n:'이세아',h:'#3b2416',hair:'twin'},{n:'장도윤',h:'#17110d',hair:'short',skin:'#d9a070'},{n:'김승현',h:'#1a120c',hair:'short'}]},
   {name:'홍팀',col:'#e0302c',cap:'#e0302c',dark:'#9c1a18',
-   lineup:[{n:'변예서',h:'#5a3422',hair:'long'},{n:'류아윤',h:'#1e1410',hair:'pony'},{n:'김은경',h:'#2b1d18',hair:'long'},{n:'이하윤',h:'#2a1a12',hair:'long'}]},
+   lineup:[{n:'변예서',h:'#5a3422',hair:'long'},{n:'류아윤',h:'#1e1410',hair:'pony',gl:1},{n:'김은경',h:'#2b1d18',hair:'long'},{n:'이하윤',h:'#2a1a12',hair:'long'}]},
 ];
 const POS=['P','C','1B','2B','SS','3B','LF','CF','RF'];
 const HOME={P:[0,58],C:[0,-7],'1B':[64,84],'2B':[30,118],SS:[-30,118],'3B':[-64,84],LF:[-104,180],CF:[0,205],RF:[104,180]};
@@ -290,6 +290,7 @@ function drawKid(sx,sy,o){
     if(o.hairType==='pony'){ P(3,-14+yo,2,4,hair); }
     if(o.hairType==='bob'){ P(-3,-14+yo,1,4,hair); P(3,-14+yo,1,4,hair); }
     P(-1,-13+yo,1,1,'#111'); P(1,-13+yo,1,1,'#111');
+    if(o.glasses){ P(-2,-14+yo,5,1,'#6a3fd0'); P(-2,-13+yo,1,1,'#6a3fd0'); P(0,-13+yo,1,1,'#6a3fd0'); P(2,-13+yo,1,1,'#6a3fd0'); }
   }
   // 모자
   P(-3,-17+yo,7,2,cap);
@@ -673,7 +674,7 @@ function draw(){
   }
   // 주자 (베이스 위)
   const runnersToDraw=G.state==='live'&&!(G.ball&&G.ball.foul)?G.runners.filter(r=>r.state!=='out'&&r.state!=='scored').map(r=>({who:r.who,p:runnerPos(r),run:r.state==='run'})):G.bases.map((w,i)=>w?{who:w,p:BASE[i+1],run:false}:null).filter(Boolean);
-  runnersToDraw.forEach(r=>{ const [sx,sy]=proj(r.p[0]+1.5,r.p[1]-1.5); items.push({y:sy,fn:()=>drawKid(sx,sy,{cap:bt.cap,capDark:bt.dark,hair:r.who.h,hairType:r.who.hair,skin:r.who.skin,pose:r.run?'run':'stand',frame:(T*9|0)%2})}); });
+  runnersToDraw.forEach(r=>{ const [sx,sy]=proj(r.p[0]+1.5,r.p[1]-1.5); items.push({y:sy,fn:()=>drawKid(sx,sy,{cap:bt.cap,capDark:bt.dark,hair:r.who.h,hairType:r.who.hair,skin:r.who.skin,glasses:r.who.gl,pose:r.run?'run':'stand',frame:(T*9|0)%2})}); });
   // 공
   const b=G.ball;
   if(b&&b.state!=='held'){

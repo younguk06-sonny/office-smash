@@ -227,7 +227,7 @@ const CHARS=[
  {name:'김승현',num:'001',suit:'#2fbf71',hair:'#2a1a12',style:'chubby',acc:'#ffffff',skin:'#f3cdaa',eye:'smile'},
  {name:'장도윤',num:'006',suit:'#ff4646',hair:'#151010',style:'boy',acc:'#ffffff',skin:'#d29a6c',runner:true,eye:'sharp'},
  {name:'김은경',num:'008',suit:'#ff7a2e',hair:'#24150c',style:'twintail',acc:'#ff5fa2',eye:'sparkle'},
- {name:'류아윤',num:'011',suit:'#9b6bff',hair:'#4a2817',style:'bob',acc:'#7ef0c8',flower:'#7ef0c8',eye:'lash'},
+ {name:'류아윤',num:'011',suit:'#9b6bff',hair:'#4a2817',style:'bob',acc:'#7ef0c8',flower:'#7ef0c8',eye:'lash',glasses:true,glassCol:'#6a3fd0'},
  {name:'변예서',num:'013',suit:'#ffbf1f',hair:'#3b2114',style:'ponytail',acc:'#ff4d6d',scale:1.12,eye:'bright'},
  {name:'손리안',num:'014',suit:'#ff5c9d',hair:'#2a170e',style:'long',acc:'#ffffff',pin:'#ff8fc0',eye:'big'},
  {name:'이세아',num:'015',suit:'#38a8ff',hair:'#16131c',style:'xlong',acc:'#ffd23f',eye:'droopy'},
@@ -364,7 +364,7 @@ function drawGirl(g,x,y,s,c,o){
     else if(m==='sad'){g.beginPath();g.arc(0,-62.5*u,3.4*u,1.15*Math.PI,1.85*Math.PI);g.stroke()}
     else if(m==='flat'){g.beginPath();g.moveTo(-3*u,-65.5*u);g.lineTo(3*u,-65.5*u);g.stroke()}
     if(c.mask){g.fillStyle='#eef4fb';rr(g,-12.5*u,-71.5*u,25*u,13*u,5*u);g.fill();g.strokeStyle='#c7d3e2';g.lineWidth=1*u;[-67.5,-64.5,-61.5].forEach(yy=>{g.beginPath();g.moveTo(-10*u,yy*u);g.lineTo(10*u,yy*u);g.stroke()});g.strokeStyle='#dfe7f1';g.lineWidth=1.2*u;[-1,1].forEach(d=>{g.beginPath();g.moveTo(d*12.5*u,-70*u);g.quadraticCurveTo(d*19*u,-72*u,d*18.5*u,-66*u);g.stroke()})}
-    if(c.glasses){g.strokeStyle='#26304a';g.lineWidth=1.7*u;[-1,1].forEach(d=>{circ(g,d*ex,ey,5.4*u);g.stroke()});g.beginPath();g.moveTo(-1.8*u,ey);g.lineTo(1.8*u,ey);g.stroke()}
+    if(c.glasses){g.fillStyle='rgba(255,255,255,.16)';[-1,1].forEach(d=>{circ(g,d*ex,ey,5.6*u);g.fill()});g.strokeStyle=c.glassCol||'#26304a';g.lineWidth=1.8*u;[-1,1].forEach(d=>{circ(g,d*ex,ey,5.6*u);g.stroke()});g.beginPath();g.moveTo(-1.6*u,ey-.6*u);g.quadraticCurveTo(0,ey-1.6*u,1.6*u,ey-.6*u);g.stroke();g.beginPath();g.moveTo(-12.6*u,ey-.6*u);g.lineTo(-17.5*u,ey-1.6*u);g.moveTo(12.6*u,ey-.6*u);g.lineTo(17.5*u,ey-1.6*u);g.stroke()}
     // 앞머리
     g.fillStyle=c.hair;g.lineJoin='round';g.beginPath();
     if(c.style==='perm'){g.arc(0,-77*u,20.6*u,Math.PI,0);g.closePath();g.fill();for(let k=0;k<7;k++){const a=Math.PI*(1.08+k*.14);circ(g,Math.cos(a)*17*u,-79*u+Math.sin(a)*15*u,6.2*u);g.fill()}}
