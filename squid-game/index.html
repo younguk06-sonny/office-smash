@@ -1948,6 +1948,25 @@ function santaHat(g,x,y,s,c){const u=s/100*(c.scale||1);g.save();g.translate(x,y
   g.fillStyle='#e53935';g.beginPath();g.moveTo(-20*u,-88*u);g.quadraticCurveTo(-4*u,-122*u,22*u,-112*u);g.quadraticCurveTo(14*u,-100*u,20*u,-88*u);g.closePath();g.fill();
   g.fillStyle='rgba(0,0,0,.12)';g.beginPath();g.moveTo(4*u,-110*u);g.quadraticCurveTo(14*u,-100*u,20*u,-88*u);g.lineTo(8*u,-88*u);g.closePath();g.fill();
   g.fillStyle='#fff';rr(g,-23*u,-93*u,46*u,10*u,5*u);g.fill();circ(g,23*u,-112*u,6*u);g.fill();g.restore()}
+function drawRudolph(g,x,y,s,ph,run,glow){const u=s/100;g.save();g.translate(x,y);const b='#9a5a2e',d='#6e3d1c',l='#e9c9a0';
+  // 다리
+  const legs=[[-26,0],[-14,1.6],[14,3.1],[26,4.7]];g.strokeStyle=d;g.lineCap='round';g.lineWidth=7*u;
+  legs.forEach(([lx,o])=>{const a=run?Math.sin(ph+o)*.6:(lx<0?.9:-.9);g.beginPath();g.moveTo(lx*u,-34*u);g.lineTo(lx*u+Math.sin(a)*24*u,-34*u+Math.cos(a)*30*u);g.stroke();g.fillStyle='#2a1a10';circ(g,lx*u+Math.sin(a)*24*u,-34*u+Math.cos(a)*30*u,4*u);g.fill()});
+  // 몸
+  g.fillStyle=b;g.beginPath();g.ellipse(0,-44*u,38*u,17*u,0,0,TAU);g.fill();g.fillStyle=l;g.beginPath();g.ellipse(4*u,-36*u,24*u,8*u,0,0,TAU);g.fill();
+  g.fillStyle='#fff';circ(g,-38*u,-50*u,7*u);g.fill();
+  // 안장(빨간 담요)
+  g.fillStyle='#d92b2b';rr(g,-18*u,-62*u,30*u,14*u,5*u);g.fill();g.fillStyle='#ffd23f';g.fillRect(-18*u,-52*u,30*u,3*u);
+  // 목·머리
+  g.fillStyle=b;g.beginPath();g.moveTo(26*u,-52*u);g.lineTo(40*u,-80*u);g.lineTo(52*u,-74*u);g.lineTo(38*u,-44*u);g.closePath();g.fill();
+  g.beginPath();g.ellipse(52*u,-82*u,14*u,11*u,-.3,0,TAU);g.fill();g.beginPath();g.ellipse(64*u,-78*u,10*u,7*u,-.2,0,TAU);g.fill();
+  // 뿔
+  g.strokeStyle='#c99a5b';g.lineWidth=4*u;[[44,-92],[54,-94]].forEach(([ax,ay],i)=>{g.beginPath();g.moveTo(ax*u,ay*u);g.lineTo((ax-8+i*6)*u,(ay-18)*u);g.moveTo((ax-4+i*3)*u,(ay-9)*u);g.lineTo((ax-12+i*4)*u,(ay-12)*u);g.moveTo((ax-6+i*5)*u,(ay-15)*u);g.lineTo((ax+2+i*6)*u,(ay-22)*u);g.stroke()});
+  g.fillStyle=d;g.beginPath();g.ellipse(42*u,-88*u,6*u,3*u,-.8,0,TAU);g.fill();
+  g.fillStyle='#1e120a';circ(g,54*u,-85*u,2.6*u);g.fill();g.fillStyle='#fff';circ(g,55*u,-86*u,1*u);g.fill();
+  // 빨간 코
+  g.fillStyle='#ff2a3d';if(glow){g.shadowColor='#ff2a3d';g.shadowBlur=14}else{g.shadowColor='#ff2a3d';g.shadowBlur=6}circ(g,73*u,-79*u,5.5*u);g.fill();g.shadowBlur=0;g.fillStyle='rgba(255,255,255,.7)';circ(g,71.5*u,-80.5*u,1.6*u);g.fill();
+  g.restore()}
 function santaChar(ci){const c=Object.assign({},CHARS[ci]);c.suit='#d92b2b';return c}
 function openSantaSetup(){show('sSanta');const P=S.santa,pvp=P.mode==='pvp';
   document.querySelectorAll('#saMode button').forEach(b=>{b.classList.toggle('on',b.dataset.m===P.mode);b.onclick=()=>{SFX.tap();P.mode=b.dataset.m;openSantaSetup()}});
@@ -1962,7 +1981,7 @@ function openSantaSetup(){show('sSanta');const P=S.santa,pvp=P.mode==='pvp';
 $('#bSaStart').onclick=()=>{SFX.ok();saveSanta();startGame('g7')};
 $('#bSaBack').onclick=()=>{SFX.tap();goGameSel()};
 
-function G7(){const P=S.santa;this.pvp=P.mode==='pvp';this.D=FLY_D[S.diff];this.players=this.pvp?[P.p1,P.p2]:[S.player];this.pi=0;this.scores=[];this.done=false;this.meCi=this.pvp?-1:S.player;
+function G7(){const P=S.santa;this.ts=1.35;this.pvp=P.mode==='pvp';this.D=FLY_D[S.diff];this.players=this.pvp?[P.p1,P.p2]:[S.player];this.pi=0;this.scores=[];this.done=false;this.meCi=this.pvp?-1:S.player;
   this.floats=[];this.parts=[];this.sky=[];for(let i=0;i<60;i++)this.sky.push({x:Math.random(),y:Math.random()*.7,r:rand(.6,1.8),p:rand(0,6)});
   this.snow=[];for(let i=0;i<50;i++)this.snow.push({x:Math.random(),y:Math.random(),r:rand(1,2.6),v:rand(.03,.08)});
   hudR.style.display='block';
@@ -1971,8 +1990,8 @@ function G7(){const P=S.santa;this.pvp=P.mode==='pvp';this.D=FLY_D[S.diff];this.
   this.cleanup=()=>{cv.onpointerdown=cv.onpointerup=cv.onpointercancel=null;Bgm.stop()};
   this.round()}
 G7.prototype.round=function(){const ci=this.players[this.pi];
-  Object.assign(this,{x:2,y:0,vx:4,vy:0,rope:null,held:false,grounded:true,air:this.D.air,coins:0,streak:0,streakT:0,fever:0,maxX:0,dead:false,state:'idle',goalHit:false,hold0:0,gen:0,ph:0,stopT:0});
-  this.segs=[{a:-20,b:22}];this.coinsArr=[];this.stars=[];this.genTo=22;this.genMore(80);
+  Object.assign(this,{x:2,y:0,vx:5.5,vy:0,rope:null,held:false,grounded:true,air:this.D.air,coins:0,streak:0,streakT:0,fever:0,maxX:0,dead:false,state:'idle',goalHit:false,hold0:0,gen:0,ph:0,stopT:0});
+  this.segs=[{a:-30,b:26}];this.coinsArr=[];this.stars=[];this.genTo=26;this.genMore(100);
   if(this.pvp){this.state='wait';ctrl.innerHTML=`<div class="tip">${this.pi===0?'1P':'2P'} <b>${CHARS[ci].name}</b> 차례${this.pi===1?' · 휴대폰을 넘겨 주세요!':''}</div><button class="bigbtn" id="saGo">${this.pi===0?'1P':'2P'} ${nm(ci)} 출발!</button>`;$('#saGo').onclick=()=>{ac();SFX.ok();this.go()}}
   else{this.state='ready';this.go()}};
 G7.prototype.go=function(){this.state='run';ctrl.innerHTML=`<div class="tip" id="saTip" style="white-space:normal;line-height:1.35">가고 싶은 쪽 하늘을 <b>꾹</b> 누르면 로프 휘익! · 떼면 날아가요<br>땅에서 <b>톡</b> 누르면 점프</div>`;this.music();banner('날아라 산타!',`${FLY_GOAL}m를 넘어 보자!`,1500)};
@@ -1985,8 +2004,8 @@ G7.prototype.genMore=function(until){const D=this.D;while(this.genTo<until){cons
     if(Math.random()<.3)this.stars.push({x:cx+rand(-2,6),y:rand(8,11),got:false});
     this.genTo=b}};
 G7.prototype.ground=function(x){for(const s of this.segs)if(x>=s.a&&x<=s.b)return true;return false};
-G7.prototype.scale=function(){return W/18};
-G7.prototype.cam=function(){const sc=this.scale();const cx=this.x-W*.3/sc;const vis=(H*.8)/sc;const cy=Math.max(0,this.y-(vis-4));return{sc,cx,cy,gy:H*.8}};
+G7.prototype.scale=function(){return W/26};
+G7.prototype.cam=function(){const sc=this.scale();const cx=this.x-W*.3/sc;const vis=(H*.8)/sc;const cy=Math.max(0,this.y-(vis-6));return{sc,cx,cy,gy:H*.8}};
 G7.prototype.toWorld=function(sx,sy){const c=this.cam();return{x:c.cx+sx/c.sc,y:c.cy+(c.gy-sy)/c.sc}};
 G7.prototype.press=function(sx,sy){if(this.done||this.state!=='run')return;ac();this.held=true;this.hold0=performance.now();const p=this.toWorld(sx,sy);this.target=p;
   if(this.grounded){this.vy=9;this.grounded=false;tone(500,.1,'triangle',.05,0,900);this.pendingRope=true}
@@ -2011,18 +2030,18 @@ G7.prototype.update=function(dt){
     if(this.y>17){this.y=17;if(this.vy>0)this.vy=0}
     if(this.y<=0&&this.vy<=0&&this.ground(this.x)&&this.y>-.6){this.y=0;if(this.vy<-8){this.vy=-this.vy*.22}else this.vy=0;if(!this.grounded){this.grounded=true;this.air=D.air;if(this.rope)this.rope=null}}
     else if(this.y>0.05)this.grounded=false;
-    if(this.grounded&&this.y<=0){this.grounded=true;if(this.vx<3.2)this.vx=Math.min(3.2,this.vx+6*h);else this.vx-=Math.min(this.vx-3.2,2.5*h)}
+    if(this.grounded&&this.y<=0){this.grounded=true;if(this.vx<5.5)this.vx=Math.min(5.5,this.vx+9*h);else this.vx-=Math.min(this.vx-5.5,2.5*h)}
     if(!this.ground(this.x)&&this.y<=0)this.grounded=false}
   this.ph+=dt*(this.grounded?14:4);
-  this.maxX=Math.max(this.maxX,this.x);if(this.maxX+40>this.genTo)this.genMore(this.genTo+60);
+  this.maxX=Math.max(this.maxX,this.x);if(this.maxX+60>this.genTo)this.genMore(this.genTo+80);
   // 코인·별
   if(this.streakT>0){this.streakT-=dt;if(this.streakT<=0)this.streak=0}
   if(this.fever>0)this.fever-=dt;
   const mag=this.fever>0?2.2:.85;
-  this.coinsArr.forEach(c=>{if(c.got||Math.abs(c.x-this.x)>3)return;if(Math.hypot(c.x-this.x,c.y-(this.y+.8))<mag){c.got=true;const v=this.fever>0?2:1;this.coins+=v;this.streak++;this.streakT=1.1;tone(MN(84+Math.min(12,this.streak)),.08,'square',.035);
+  this.coinsArr.forEach(c=>{if(c.got||Math.abs(c.x-this.x)>3)return;if(Math.hypot(c.x-this.x,c.y-(this.y+1.1))<mag){c.got=true;const v=this.fever>0?2:1;this.coins+=v;this.streak++;this.streakT=1.1;tone(MN(84+Math.min(12,this.streak)),.08,'square',.035);
       if(this.streak>=10&&this.fever<=0){this.fever=6;banner('피버 타임! 🔥','코인 2배 + 자석',1100);tone(1046,.15,'square',.05);tone(1318,.2,'square',.05,.12)}
       const c2=this.cam();for(let i=0;i<5;i++)this.parts.push({x:(c.x-c2.cx)*c2.sc,y:c2.gy-(c.y-c2.cy)*c2.sc,vx:rand(-60,60),vy:rand(-120,-30),life:.5,c:'#ffd23f'})}});
-  this.stars.forEach(s=>{if(s.got||Math.abs(s.x-this.x)>3)return;if(Math.hypot(s.x-this.x,s.y-(this.y+.8))<1.1){s.got=true;this.air=D.air;floatText(this.floats,W*.3,H*.35,'⭐ 로프 충전!','#fff3a0');tone(1318,.1,'triangle',.06);tone(1760,.18,'triangle',.06,.09)}});
+  this.stars.forEach(s=>{if(s.got||Math.abs(s.x-this.x)>3)return;if(Math.hypot(s.x-this.x,s.y-(this.y+1.1))<1.2){s.got=true;this.air=D.air;floatText(this.floats,W*.3,H*.35,'⭐ 로프 충전!','#fff3a0');tone(1318,.1,'triangle',.06);tone(1760,.18,'triangle',.06,.09)}});
   if(!this.goalHit&&this.maxX>=FLY_GOAL){this.goalHit=true;banner(`🎁 ${FLY_GOAL}m 돌파!`,'대단해요!',1600);SFX.win()}
   if(this.y<-4){this.state='dead';tone(700,.6,'sine',.06,0,120);SFX.out();vib([60,40,100]);this.endRound()}
   hudL.textContent=this.pvp?`${this.pi===0?'1P':'2P'} ${nm(this.players[this.pi])}`:`🏆 최고 ${Math.max(santaBest(),Math.floor(this.maxX))}m`;hudR.textContent=`🪙 ${this.coins}`};
@@ -2040,6 +2059,9 @@ G7.prototype.draw=function(){const g=ctx,c=this.cam(),sc=c.sc,X=wx=>(wx-c.cx)*sc
   g.fillStyle='#fff6cf';circ(g,W*.82,H*.16,Math.min(W,H)*.06);g.fill();g.fillStyle=this.fever>0?'#3a0f2e':'#0d1123';circ(g,W*.82+Math.min(W,H)*.024,H*.15,Math.min(W,H)*.056);g.fill();
   // 먼 산·마을(시차)
   g.fillStyle='#161c38';for(let i=-1;i<6;i++){const bx=((i*W*.45-c.cx*sc*.2)%(W*2.7)+W*2.7)%(W*2.7)-W*.4;g.beginPath();g.moveTo(bx,c.gy+c.cy*sc*.2);g.lineTo(bx+W*.25,c.gy-H*.22+c.cy*sc*.2);g.lineTo(bx+W*.5,c.gy+c.cy*sc*.2);g.fill()}
+  // 중간 거리 눈 덮인 나무(원근감)
+  {const f=.5,sp=W*.23;for(let i=-1;i<7;i++){const tx=((i*sp-c.cx*sc*f)%(sp*6)+sp*6)%(sp*6)-sp*.5,ty=c.gy+c.cy*sc*f+4,th=H*(.09+((i*7)%3)*.025);
+    g.fillStyle='#22305a';g.beginPath();g.moveTo(tx,ty-th);g.lineTo(tx-th*.38,ty);g.lineTo(tx+th*.38,ty);g.fill();g.fillStyle='rgba(235,242,255,.55)';g.beginPath();g.moveTo(tx,ty-th);g.lineTo(tx-th*.14,ty-th*.62);g.lineTo(tx+th*.14,ty-th*.62);g.fill()}}
   // 땅
   this.segs.forEach(s=>{const a=X(s.a),b=X(s.b);if(b<0||a>W)return;const gy=Y(0);g.fillStyle='#3b2a3a';g.fillRect(a,gy,b-a,H-gy+10);g.fillStyle='#f4f8ff';rr(g,a-2,gy-6,b-a+4,12,6);g.fill();g.fillStyle='rgba(180,200,255,.5)';g.fillRect(a+4,gy+4,b-a-8,3)});
   // 별·코인
@@ -2048,13 +2070,15 @@ G7.prototype.draw=function(){const g=ctx,c=this.cam(),sc=c.sc,X=wx=>(wx-c.cx)*sc
   // 목표 깃발
   {const x=X(FLY_GOAL);if(x>-40&&x<W+40){g.strokeStyle='#fff';g.lineWidth=3;g.beginPath();g.moveTo(x,Y(0));g.lineTo(x,Y(6));g.stroke();g.fillStyle='#ff4f6d';g.beginPath();g.moveTo(x,Y(6));g.lineTo(x+sc*1.6,Y(5.5));g.lineTo(x,Y(5));g.fill();g.fillStyle='#fff';g.font='900 13px sans-serif';g.textAlign='center';g.fillText(`🎁 ${FLY_GOAL}m`,x,Y(6.4))}}
   // 로프
-  const s=sc*2.3;const ci=this.players[this.pi],ch=santaChar(ci);const px=X(this.x),py=Y(this.y);
-  if(this.rope){const r=this.rope,k=Math.min(1,r.t/.08);const hx=px,hy=py-s*.6;const ax=lerp(hx,X(r.ax),k),ay=lerp(hy,Y(r.ay),k);g.strokeStyle='#fff';g.lineWidth=2.5;g.beginPath();g.moveTo(hx,hy);g.lineTo(ax,ay);g.stroke();g.fillStyle='#ffd23f';circ(g,ax,ay,4);g.fill();
+  const s=sc*2.6;const ci=this.players[this.pi],ch=santaChar(ci);const px=X(this.x),py=Y(this.y);
+  if(this.rope){const r=this.rope,k=Math.min(1,r.t/.08);const hx=px-s*.08,hy=py-s*1.25;const ax=lerp(hx,X(r.ax),k),ay=lerp(hy,Y(r.ay),k);g.strokeStyle='#fff';g.lineWidth=2.5;g.beginPath();g.moveTo(hx,hy);g.lineTo(ax,ay);g.stroke();g.fillStyle='#ffd23f';circ(g,ax,ay,4);g.fill();
     g.strokeStyle='rgba(255,255,255,.25)';g.lineWidth=1;g.beginPath();g.arc(ax,ay,r.L*sc,0,TAU);g.stroke()}
   // 산타
   g.save();const tilt=this.grounded?0:clamp(Math.atan2(-this.vy,this.vx)*.35,-.6,.6);g.translate(px,py);g.rotate(tilt);g.translate(-px,-py);
   if(this.fever>0){g.fillStyle='rgba(255,210,63,.25)';circ(g,px,py-s*.5,s*.75);g.fill()}
-  drawGirl(g,px,py,s,ch,{pose:this.rope?'manse':this.grounded?'run':'jump',phase:this.ph,mouth:this.rope?'grin':this.grounded?'smile':'o',shadow:this.grounded});santaHat(g,px,py,s,ch);g.restore();
+  if(this.grounded){g.fillStyle='rgba(0,0,0,.25)';g.beginPath();g.ellipse(px,py,s*.55,s*.1,0,0,TAU);g.fill()}
+  drawRudolph(g,px,py,s,this.ph,this.grounded,this.fever>0);
+  const rx=px-s*.08,ry=py-s*.62;drawGirl(g,rx,ry,s*.78,ch,{pose:this.rope?'manse':'sit',phase:this.ph,mouth:this.rope?'grin':this.grounded?'smile':'o',shadow:false});santaHat(g,rx,ry,s*.78,ch);g.restore();
   // 눈·파티클
   g.fillStyle='rgba(255,255,255,.8)';this.snow.forEach(f=>{circ(g,f.x*W,f.y*H,f.r);g.fill()});
   this.parts.forEach(q=>{g.globalAlpha=Math.min(1,q.life*2);g.fillStyle=q.c;circ(g,q.x,q.y,3);g.fill()});g.globalAlpha=1;
