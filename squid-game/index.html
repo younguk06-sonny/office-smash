@@ -158,7 +158,7 @@ h2{font-size:22px;letter-spacing:-.5px;white-space:nowrap;margin:6px 0 12px}
     <div class="gcard" data-g="g4"><div class="ic" style="background:#e9dcff">🎁</div><div><b>선물입니다</b><span>카드를 열고 친구에게 선물!<br>받을까? 거절할까? 눈치 싸움!</span></div></div>
     <div class="gcard" data-g="g5"><div class="ic" style="background:#f5e1b9">♞</div><div><b>1학년 1반 체스</b><span>친구와 체스 한 판! 💡찬스로 힌트,<br>📖 배우기로 말 움직임을 익혀요.</span></div></div>
     <div class="gcard" data-g="g6"><div class="ic" style="background:#ffe0ef">💥</div><div><b>1학년 1반 팡</b><span>같은 얼굴 3개를 맞춰서 팡팡!<br>혼자 점수 대결 · 둘이서 번갈아 대결</span></div></div>
-    <div class="gcard" data-g="g7"><div class="ic" style="background:#dbe6ff">🎅</div><div><b>날아라 산타</b><span>하늘을 꾹 눌러 로프 휘익!<br>코인 모으며 최대한 멀리 날기</span></div></div>
+    <div class="gcard" data-g="g7"><div class="ic" style="background:#dbe6ff">🎅</div><div><b>날아라 산타</b><span>하늘을 꾹 눌러 로프 휘익!<br>별 모으며 루돌프 타고 멀리 날기</span></div></div>
   </div>
   <div class="btns" style="margin-top:8px"><button class="btn gray" id="bBackChar">캐릭터·상대 바꾸기</button></div>
 </section>
@@ -194,7 +194,7 @@ h2{font-size:22px;letter-spacing:-.5px;white-space:nowrap;margin:6px 0 12px}
   <div id="saPv" style="width:100%"><div class="chlab">1P (먼저)</div><div class="grid nine" id="saP1"></div><div class="chlab">2P (나중)</div><div class="grid nine" id="saP2"></div></div>
   <div class="seg" id="saDiff" style="margin:10px 0 0"><button data-d="easy">쉬움</button><button data-d="normal">보통</button><button data-d="hard">어려움</button></div>
   <div class="sub" id="saInfo" style="margin:6px 0 4px"></div>
-  <div class="sub" style="white-space:normal;text-align:center;line-height:1.45;margin-top:8px;color:#cfc4ee">가고 싶은 쪽 하늘을 <b>꾹</b> 누르면 그 방향으로 로프 휘익!<br>손을 떼면 날아가요. 땅에서 <b>톡</b> 누르면 점프.<br>공중 로프는 정해진 횟수만! <b>⭐별</b>을 잡으면 다시 충전돼요.<br>코인을 연달아 먹으면 <b>피버 타임</b>! 구멍에 빠지면 끝이에요.</div>
+  <div class="sub" style="white-space:normal;text-align:center;line-height:1.45;margin-top:8px;color:#cfc4ee">가고 싶은 쪽 하늘을 <b>꾹</b> 누르면 그 방향으로 로프 휘익!<br>손을 떼면 날아가요. 땅에서 <b>톡</b> 누르면 점프.<br>공중 로프는 정해진 횟수만! <b>🎁선물상자</b>를 잡으면 다시 충전돼요.<br>공중에서 로프를 <b>3번 연속</b> 타면 <b>피버 타임</b>!<br>루돌프가 하늘을 날고 ⭐별 2배·속도 2배! 구멍에 빠지면 끝이에요.</div>
   <div class="flexfill"></div>
   <div class="btns"><div style="display:flex;gap:10px"><button class="btn gray" id="bSaBack" style="flex:none">←</button><button class="btn" id="bSaStart" style="flex:1">시작!</button></div></div>
 </section>
@@ -1990,39 +1990,44 @@ function G7(){const P=S.santa;this.ts=1.35;this.pvp=P.mode==='pvp';this.D=FLY_D[
   this.cleanup=()=>{cv.onpointerdown=cv.onpointerup=cv.onpointercancel=null;Bgm.stop()};
   this.round()}
 G7.prototype.round=function(){const ci=this.players[this.pi];
-  Object.assign(this,{x:2,y:0,vx:5.5,vy:0,rope:null,held:false,grounded:true,air:this.D.air,coins:0,streak:0,streakT:0,fever:0,maxX:0,dead:false,state:'idle',goalHit:false,hold0:0,gen:0,ph:0,stopT:0});
+  Object.assign(this,{chain:0,fly:0,flyMax:5,nextMile:100,trail:[],x:2,y:0,vx:5.5,vy:0,rope:null,held:false,grounded:true,air:this.D.air,coins:0,streak:0,streakT:0,fever:0,maxX:0,dead:false,state:'idle',goalHit:false,hold0:0,gen:0,ph:0,stopT:0});
   this.segs=[{a:-30,b:26}];this.coinsArr=[];this.stars=[];this.genTo=26;this.genMore(100);
   if(this.pvp){this.state='wait';ctrl.innerHTML=`<div class="tip">${this.pi===0?'1P':'2P'} <b>${CHARS[ci].name}</b> 차례${this.pi===1?' · 휴대폰을 넘겨 주세요!':''}</div><button class="bigbtn" id="saGo">${this.pi===0?'1P':'2P'} ${nm(ci)} 출발!</button>`;$('#saGo').onclick=()=>{ac();SFX.ok();this.go()}}
   else{this.state='ready';this.go()}};
-G7.prototype.go=function(){this.state='run';ctrl.innerHTML=`<div class="tip" id="saTip" style="white-space:normal;line-height:1.35">가고 싶은 쪽 하늘을 <b>꾹</b> 누르면 로프 휘익! · 떼면 날아가요<br>땅에서 <b>톡</b> 누르면 점프</div>`;this.music();banner('날아라 산타!',`${FLY_GOAL}m를 넘어 보자!`,1500)};
+G7.prototype.go=function(){this.state='run';ctrl.innerHTML=`<div class="tip" id="saTip" style="white-space:normal;line-height:1.35">하늘을 <b>꾹</b> → 로프 휘익! 떼면 날아가요 · 땅에서 <b>톡</b> 점프<br>공중 로프 3연속 → 🦌 피버 타임!</div>`;this.music();banner('날아라 산타!',`${FLY_GOAL}m를 넘어 보자!`,1500)};
 G7.prototype.music=function(){const self=this;const mel=[64,64,64,0,64,64,64,0,64,67,60,62,64,0,0,0,65,65,65,65,65,64,64,64,64,62,62,64,62,0,67,0];
   Bgm.start((st,w)=>{if(cur!==self||self.done||self.state!=='run')return;const k=st%32,m=mel[k],up=self.fever>0?2:0;if(m)mallet(MN(m+12+up),.2,w,.045);if(k%4===0)tone(MN([48,48,53,55,48,48,55,48][Math.floor(k/4)]+up),.3,'triangle',.06,w);if(k%2===1)hat(w,.025);if(k%8===0)tone(2200,.05,'sine',.02,w)},.17)};
 G7.prototype.genMore=function(until){const D=this.D;while(this.genTo<until){const pit=rand(D.pit[0],D.pit[1])*(1+Math.min(1,this.genTo/600)*.4);const g=rand(D.gnd[0],D.gnd[1]);const a=this.genTo+pit,b=a+g;this.segs.push({a,b});
     // 코인: 구멍 위 아치
     const n=randi(5,8),cx=this.genTo+pit/2,h=rand(3,7.5),span=pit+rand(2,6);for(let i=0;i<n;i++){const t=i/(n-1);this.coinsArr.push({x:cx-span/2+span*t,y:h+Math.sin(t*Math.PI)*rand(1.5,3),got:false})}
     if(Math.random()<.35){const m=randi(3,5),y0=rand(1.2,2.2),x0=a+rand(1,Math.max(1.5,g-4));for(let i=0;i<m;i++)this.coinsArr.push({x:x0+i*.9,y:y0,got:false})}
-    if(Math.random()<.3)this.stars.push({x:cx+rand(-2,6),y:rand(8,11),got:false});
+    if(Math.random()<.3)this.stars.push({x:cx+rand(-2,6),y:rand(8,11),got:false,gold:Math.random()<.18});
     this.genTo=b}};
 G7.prototype.ground=function(x){for(const s of this.segs)if(x>=s.a&&x<=s.b)return true;return false};
 G7.prototype.scale=function(){return W/26};
 G7.prototype.cam=function(){const sc=this.scale();const cx=this.x-W*.3/sc;const vis=(H*.8)/sc;const cy=Math.max(0,this.y-(vis-6));return{sc,cx,cy,gy:H*.8}};
 G7.prototype.toWorld=function(sx,sy){const c=this.cam();return{x:c.cx+sx/c.sc,y:c.cy+(c.gy-sy)/c.sc}};
-G7.prototype.press=function(sx,sy){if(this.done||this.state!=='run')return;ac();this.held=true;this.hold0=performance.now();const p=this.toWorld(sx,sy);this.target=p;
+G7.prototype.press=function(sx,sy){if(this.done||this.state!=='run')return;ac();this.held=true;this.holdAcc=0;const p=this.toWorld(sx,sy);this.target=p;
   if(this.grounded){this.vy=9;this.grounded=false;tone(500,.1,'triangle',.05,0,900);this.pendingRope=true}
   else this.shoot(p)};
 G7.prototype.shoot=function(p,free){if(this.rope)return;if(!free&&!this.grounded&&this.air<=0){floatText(this.floats,W*.3,H*.4,'로프 없음! ⭐를 잡아요','#ff8aa5');SFX.bad();return}
   let dx=p.x-this.x,dy=p.y-this.y;if(dy<1.2)dy=1.2;let d=Math.hypot(dx,dy);const L=Math.min(this.D.Lmax,Math.max(2.5,d));dx/=d;dy/=d;
   this.rope={ax:this.x+dx*L,ay:this.y+dy*L,L,t:0};if(!this.grounded&&!free)this.air--;
+  if(this.fly<=0&&(free||!this.grounded)){this.chain++;const need=Math.min(6,3+(this.flies||0));const c2=this.cam();if(this.chain>=2)floatText(this.floats,(this.x-c2.cx)*c2.sc,c2.gy-(this.y+2.5-c2.cy)*c2.sc,`로프 ${this.chain}연속!`,'#7ef0c8');if(this.chain>=need){this.flies=(this.flies||0)+1;this.startFly(5,`로프 ${this.chain}연속 성공!`)}}
+  if(this.y<-.3&&!this.ground(this.x)){this.coins+=5;floatText(this.floats,W*.5,H*.42,'아슬아슬! ⭐+5','#ffb3cf');tone(1568,.12,'triangle',.05)}
   // 붙는 순간 앞으로 살짝 밀어주기
   const tx=dy,ty=-dx;const sgn=(tx*Math.sign(this.vx||1))>=0?1:-1;this.vx+=tx*this.D.boost*sgn;this.vy+=ty*this.D.boost*sgn;noise(.12,.1,3000);tone(900,.06,'square',.03)};
+G7.prototype.startFly=function(t,why){if(this.fly>0){this.fly=Math.max(this.fly,t);return}this.fly=t;this.flyMax=t;this.rope=null;this.held=false;
+  banner('피버 타임! 🦌✨',`${why} · 루돌프가 날아요 (별 2배·속도 2배)`,1500);[1046,1318,1568,2093].forEach((f,i)=>tone(f,.14,'square',.045,i*.07));vib(40)};
 G7.prototype.release=function(){this.held=false;this.pendingRope=false;if(this.rope){this.rope=null;tone(600,.06,'triangle',.03,0,900)}};
 G7.prototype.update=function(dt){
   this.snow.forEach(f=>{f.y+=f.v*dt;if(f.y>1){f.y=-.02;f.x=Math.random()}});
   for(let i=this.parts.length-1;i>=0;i--){const q=this.parts[i];q.life-=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=300*dt;if(q.life<=0)this.parts.splice(i,1)}
   if(this.done||this.state!=='run')return;
-  if(this.pendingRope&&this.held&&performance.now()-this.hold0>110){this.pendingRope=false;this.shoot(this.target,true)}
+  if(this.pendingRope&&this.held){this.holdAcc=(this.holdAcc||0)+dt;if(this.holdAcc>.11){this.pendingRope=false;this.shoot(this.target,true)}}
   const D=this.D,steps=4,h=dt/steps;
   for(let k=0;k<steps;k++){
+    if(this.fly>0){const ty=6.5+Math.sin(this.ph*.6)*.6;this.vy=(ty-this.y)*3.2;this.vx+=(11.5-this.vx)*Math.min(1,3*h);this.x+=this.vx*h;this.y+=this.vy*h;this.grounded=false;continue}
     this.vy-=D.G*h;this.vx*=(1-.04*h);
     if(this.rope){const r=this.rope;r.t+=h;r.L=Math.max(2,r.L-D.reel*h);}
     this.x+=this.vx*h;this.y+=this.vy*h;
@@ -2030,26 +2035,29 @@ G7.prototype.update=function(dt){
     if(this.y>17){this.y=17;if(this.vy>0)this.vy=0}
     if(this.y<=0&&this.vy<=0&&this.ground(this.x)&&this.y>-.6){this.y=0;if(this.vy<-8){this.vy=-this.vy*.22}else this.vy=0;if(!this.grounded){this.grounded=true;this.air=D.air;if(this.rope)this.rope=null}}
     else if(this.y>0.05)this.grounded=false;
-    if(this.grounded&&this.y<=0){this.grounded=true;if(this.vx<5.5)this.vx=Math.min(5.5,this.vx+9*h);else this.vx-=Math.min(this.vx-5.5,2.5*h)}
+    if(this.grounded&&this.y<=0){this.grounded=true;this.chain=0;if(this.vx<5.5)this.vx=Math.min(5.5,this.vx+9*h);else this.vx-=Math.min(this.vx-5.5,2.5*h)}
     if(!this.ground(this.x)&&this.y<=0)this.grounded=false}
   this.ph+=dt*(this.grounded?14:4);
   this.maxX=Math.max(this.maxX,this.x);if(this.maxX+60>this.genTo)this.genMore(this.genTo+80);
   // 코인·별
   if(this.streakT>0){this.streakT-=dt;if(this.streakT<=0)this.streak=0}
-  if(this.fever>0)this.fever-=dt;
-  const mag=this.fever>0?2.2:.85;
-  this.coinsArr.forEach(c=>{if(c.got||Math.abs(c.x-this.x)>3)return;if(Math.hypot(c.x-this.x,c.y-(this.y+1.1))<mag){c.got=true;const v=this.fever>0?2:1;this.coins+=v;this.streak++;this.streakT=1.1;tone(MN(84+Math.min(12,this.streak)),.08,'square',.035);
-      if(this.streak>=10&&this.fever<=0){this.fever=6;banner('피버 타임! 🔥','코인 2배 + 자석',1100);tone(1046,.15,'square',.05);tone(1318,.2,'square',.05,.12)}
+  if(this.fly>0){this.fly-=dt;if(this.fly<=0){this.fly=0;this.fever=0;this.chain=0;this.air=Math.max(1,Math.min(this.air,1));this.vy=2;floatText(this.floats,W*.5,H*.4,`다음 피버는 로프 ${Math.min(6,3+(this.flies||0))}연속!`,'#fff3a0')}}
+  this.fever=this.fly;
+  if(this.fly>0||this.vx>9){const c2=this.cam();this.trail.push({x:this.x-.6,y:this.y+1,life:.5})}for(let i=this.trail.length-1;i>=0;i--){this.trail[i].life-=dt;if(this.trail[i].life<=0)this.trail.splice(i,1)}
+  if(this.maxX>=this.nextMile){floatText(this.floats,W*.5,H*.3,`🎉 ${this.nextMile}m!`,'#7ef0c8');tone(1318,.12,'triangle',.05);tone(1760,.16,'triangle',.05,.1);this.nextMile+=100}
+  const mag=this.fly>0?3:.85;
+  this.coinsArr.forEach(c=>{if(c.got||Math.abs(c.x-this.x)>4)return;if(Math.hypot(c.x-this.x,c.y-(this.y+1.1))<mag){c.got=true;const v=this.fly>0?2:1;this.coins+=v;this.streak++;this.streakT=1.1;tone(MN(84+Math.min(12,this.streak)),.08,'square',.035);
+      if(this.streak>=12&&this.fly<=0){this.startFly(3.5,'별 12개 연속!')}
       const c2=this.cam();for(let i=0;i<5;i++)this.parts.push({x:(c.x-c2.cx)*c2.sc,y:c2.gy-(c.y-c2.cy)*c2.sc,vx:rand(-60,60),vy:rand(-120,-30),life:.5,c:'#ffd23f'})}});
-  this.stars.forEach(s=>{if(s.got||Math.abs(s.x-this.x)>3)return;if(Math.hypot(s.x-this.x,s.y-(this.y+1.1))<1.2){s.got=true;this.air=D.air;floatText(this.floats,W*.3,H*.35,'⭐ 로프 충전!','#fff3a0');tone(1318,.1,'triangle',.06);tone(1760,.18,'triangle',.06,.09)}});
+  this.stars.forEach(s=>{if(s.got||Math.abs(s.x-this.x)>3)return;if(Math.hypot(s.x-this.x,s.y-(this.y+1.1))<(this.fly>0?2.5:1.3)){s.got=true;this.air=D.air;if(s.gold){this.coins+=20;floatText(this.floats,W*.5,H*.33,'황금 선물! ⭐+20','#ffd23f')}else floatText(this.floats,W*.3,H*.35,'🎁 로프 충전!','#fff3a0');tone(1318,.1,'triangle',.06);tone(1760,.18,'triangle',.06,.09)}});
   if(!this.goalHit&&this.maxX>=FLY_GOAL){this.goalHit=true;banner(`🎁 ${FLY_GOAL}m 돌파!`,'대단해요!',1600);SFX.win()}
-  if(this.y<-4){this.state='dead';tone(700,.6,'sine',.06,0,120);SFX.out();vib([60,40,100]);this.endRound()}
-  hudL.textContent=this.pvp?`${this.pi===0?'1P':'2P'} ${nm(this.players[this.pi])}`:`🏆 최고 ${Math.max(santaBest(),Math.floor(this.maxX))}m`;hudR.textContent=`🪙 ${this.coins}`};
+  if(this.y<-4&&this.fly<=0){this.state='dead';tone(700,.6,'sine',.06,0,120);SFX.out();vib([60,40,100]);this.endRound()}
+  hudL.textContent=this.pvp?`${this.pi===0?'1P':'2P'} ${nm(this.players[this.pi])}`:`🏆 최고 ${Math.max(santaBest(),Math.floor(this.maxX))}m`;hudR.textContent=`⭐ ${this.coins}`};
 G7.prototype.endRound=function(){const ci=this.players[this.pi],m=Math.floor(this.maxX);this.scores.push({ci,score:m,coins:this.coins});let nb=false;if(!this.pvp&&m>santaBest()){setSantaBest(m);nb=true}
-  Bgm.stop();banner(nb?'🎉 새 기록!':'앗! 떨어졌어요',`${m}m · 코인 ${this.coins}개`,1500);ctrl.innerHTML=`<div class="msg">${nm(ci)} 산타 ${m}m!</div>`;
+  Bgm.stop();banner(nb?'🎉 새 기록!':'앗! 떨어졌어요',`${m}m · 별 ${this.coins}개`,1500);ctrl.innerHTML=`<div class="msg">${nm(ci)} 산타 ${m}m!</div>`;
   setTimeout(()=>{if(cur!==this)return;if(this.pvp&&this.pi===0){this.pi=1;this.round()}else this.finish()},1800)};
 G7.prototype.finish=function(){if(this.done)return;this.done=true;this.cleanup();this.endDelay=300;
-  const lab=s=>`${s.score}m · 🪙${s.coins}`;
+  const lab=s=>`${s.score}m · ⭐${s.coins}`;
   if(this.pvp){const pl=placesFrom(this.scores.slice().sort((a,b)=>b.score-a.score).map(s=>({ci:s.ci,score:s.score,label:lab(s)})));const tie=pl[0].place===pl[1].place;endGame(pl,tie?'비겼어요! 🤝':`${nm(pl[0].ci)} 승리! 🎉`,tie?'🤝':'🏆');return}
   const me=this.scores[0];const base={easy:150,normal:110,hard:90}[S.diff];const list=[{ci:me.ci,score:me.score,label:lab(me)}];
   S.opp.forEach(ci=>{const sc=Math.round(base*rand(.35,1.6));list.push({ci,score:sc,label:`${sc}m`})});list.sort((a,b)=>b.score-a.score);endGame(placesFrom(list))};
@@ -2065,8 +2073,14 @@ G7.prototype.draw=function(){const g=ctx,c=this.cam(),sc=c.sc,X=wx=>(wx-c.cx)*sc
   // 땅
   this.segs.forEach(s=>{const a=X(s.a),b=X(s.b);if(b<0||a>W)return;const gy=Y(0);g.fillStyle='#3b2a3a';g.fillRect(a,gy,b-a,H-gy+10);g.fillStyle='#f4f8ff';rr(g,a-2,gy-6,b-a+4,12,6);g.fill();g.fillStyle='rgba(180,200,255,.5)';g.fillRect(a+4,gy+4,b-a-8,3)});
   // 별·코인
-  this.stars.forEach(s=>{if(s.got)return;const x=X(s.x),y=Y(s.y);if(x<-20||x>W+20)return;g.save();g.translate(x,y);g.rotate(performance.now()/500);g.fillStyle='#fff3a0';g.shadowColor='#ffe066';g.shadowBlur=12;g.beginPath();for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,r=k%2?sc*.22:sc*.5;g.lineTo(Math.cos(a)*r,Math.sin(a)*r)}g.fill();g.restore()});
-  this.coinsArr.forEach(o=>{if(o.got)return;const x=X(o.x),y=Y(o.y);if(x<-20||x>W+20)return;const w=Math.abs(Math.cos(performance.now()/250+o.x))*sc*.32+sc*.06;g.fillStyle='#ffc21a';g.beginPath();g.ellipse(x,y,w,sc*.36,0,0,TAU);g.fill();g.fillStyle='#ffe58a';g.beginPath();g.ellipse(x,y,w*.55,sc*.22,0,0,TAU);g.fill()});
+  const tn=performance.now()/1000;
+  this.stars.forEach(s=>{if(s.got)return;const x=X(s.x),y=Y(s.y)+Math.sin(tn*3+s.x)*3;if(x<-30||x>W+30)return;const b=sc*.62;g.save();g.translate(x,y);g.rotate(Math.sin(tn*2+s.x)*.15);g.shadowColor=s.gold?'#ffd23f':'#9fd8ff';g.shadowBlur=14;
+    g.fillStyle=s.gold?'#ffcf1a':'#3fa9ff';rr(g,-b/2,-b/2,b,b,3);g.fill();g.shadowBlur=0;g.fillStyle=s.gold?'#fff':'#ff4f6d';g.fillRect(-b*.09,-b/2,b*.18,b);g.fillRect(-b/2,-b*.09,b,b*.18);bow(g,0,-b/2,b*.22,s.gold?'#fff':'#ff4f6d');g.restore()});
+  this.coinsArr.forEach(o=>{if(o.got)return;const x=X(o.x),y=Y(o.y);if(x<-20||x>W+20)return;const r=sc*.42;g.save();g.translate(x,y);g.scale(Math.abs(Math.cos(tn*2.5+o.x))*.6+.4,1);g.fillStyle='#ffd23f';g.beginPath();for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,rr2=k%2?r*.45:r;g.lineTo(Math.cos(a)*rr2,Math.sin(a)*rr2)}g.fill();g.fillStyle='#fff6b0';circ(g,-r*.15,-r*.15,r*.18);g.fill();g.restore()});
+  // 거리 표지(50m마다)
+  for(let m=Math.ceil(c.cx/50)*50;m<c.cx+W/sc+2;m+=50){if(m<=0||!this.ground(m))continue;const x=X(m),y=Y(0);g.fillStyle='#8b5a35';g.fillRect(x-1.5,y-sc*1.4,3,sc*1.4);g.fillStyle='#fff';rr(g,x-sc*.9,y-sc*1.9,sc*1.8,sc*.7,3);g.fill();g.fillStyle='#2a3f7a';g.font=`900 ${Math.max(9,sc*.45)}px sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(m+'m',x,y-sc*1.55);g.textBaseline='alphabetic'}
+  // 반짝이 꼬리
+  this.trail.forEach(t=>{g.globalAlpha=t.life*1.6;g.fillStyle=this.fly>0?pick(['#ffd23f','#ff7ab0','#7ef0c8','#fff']):'#cfe6ff';circ(g,X(t.x)+rand(-3,3),Y(t.y)+rand(-3,3),this.fly>0?3.5:2);g.fill()});g.globalAlpha=1;
   // 목표 깃발
   {const x=X(FLY_GOAL);if(x>-40&&x<W+40){g.strokeStyle='#fff';g.lineWidth=3;g.beginPath();g.moveTo(x,Y(0));g.lineTo(x,Y(6));g.stroke();g.fillStyle='#ff4f6d';g.beginPath();g.moveTo(x,Y(6));g.lineTo(x+sc*1.6,Y(5.5));g.lineTo(x,Y(5));g.fill();g.fillStyle='#fff';g.font='900 13px sans-serif';g.textAlign='center';g.fillText(`🎁 ${FLY_GOAL}m`,x,Y(6.4))}}
   // 로프
@@ -2085,7 +2099,9 @@ G7.prototype.draw=function(){const g=ctx,c=this.cam(),sc=c.sc,X=wx=>(wx-c.cx)*sc
   // 거리·로프 표시
   const top=Math.max(56,H*.075);g.textAlign='left';g.fillStyle='#fff';g.font=`900 ${Math.min(48,W*.12)}px sans-serif`;g.fillText(`${Math.floor(this.maxX)}`,14,top+36);const dw=g.measureText(`${Math.floor(this.maxX)}`).width;g.font='800 18px sans-serif';g.fillStyle='#cfd6ff';g.fillText('m',18+dw,top+36);
   g.font='800 13px sans-serif';g.fillStyle='#cfd6ff';g.fillText('공중 로프',14,top+58);for(let i=0;i<this.D.air;i++){g.fillStyle=i<this.air?'#ffd23f':'rgba(255,255,255,.2)';circ(g,82+i*16,top+53,6);g.fill()}
-  if(this.streak>=3){g.textAlign='right';g.font='900 16px sans-serif';g.fillStyle=this.fever>0?'#ffb000':'#ffd23f';g.fillText(`🪙 ${this.streak}연속${this.fever>0?' 🔥':''}`,W-12,top+36)}
+  g.textAlign='right';g.font='900 15px sans-serif';
+  if(this.fly>0){g.fillStyle='#ffd23f';g.fillText('🦌 피버 타임!',W-12,top+34);g.fillStyle='rgba(255,255,255,.2)';rr(g,W-122,top+42,110,8,4);g.fill();g.fillStyle='#ffd23f';rr(g,W-122,top+42,110*this.fly/this.flyMax,8,4);g.fill()}
+  else{if(this.chain>=1){g.fillStyle='#7ef0c8';g.fillText(`로프 ${this.chain}연속 (${Math.min(6,3+(this.flies||0))}이면 피버)`,W-12,top+34)}if(this.streak>=3){g.fillStyle='#ffd23f';g.fillText(`⭐ ${this.streak}연속`,W-12,top+54)}}
   if(this.pvp&&this.pi===1&&this.scores[0]){g.textAlign='center';g.font='800 13px sans-serif';g.fillStyle='#ffd2e2';g.fillText(`1P ${nm(this.scores[0].ci)} ${this.scores[0].score}m를 넘어라!`,W/2,top+80)}
   if(this.state==='wait'){g.fillStyle='rgba(0,0,0,.45)';g.fillRect(0,0,W,H);g.fillStyle='#fff';g.textAlign='center';g.font='900 26px sans-serif';g.fillText(`${this.pi===0?'1P':'2P'} ${nm(ci)} 산타 준비!`,W/2,H*.45)}
   drawFloats(g,this.floats,1/60)};
