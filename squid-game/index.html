@@ -2111,17 +2111,19 @@ G7.prototype.draw=function(){const g=ctx,c=this.cam(),sc=c.sc,X=wx=>(wx-c.cx)*sc
    8. 리안 라면 만들기 (진짜 라면 끓이는 순서 그대로)
    ========================================================= */
 const RM_D={easy:{tolW:90,tolT:45,pour:150,guide:true},normal:{tolW:55,tolT:28,pour:180,guide:true},hard:{tolW:30,tolT:15,pour:210,guide:false}};
-const RM_TOP={egg:{ic:'🥚',t:'계란'},onion:{ic:'🌿',t:'파'},cheese:{ic:'🧀',t:'치즈'},dumpling:{ic:'🥟',t:'만두'},fishcake:{ic:'🍥',t:'어묵'},rice:{ic:'🍡',t:'떡'}};
+const RM_TOP={egg:{ic:'🥚',t:'계란'},onion:{ic:'🌿',t:'파',chop:3,n:7},yangpa:{ic:'🧅',t:'양파',chop:2,n:5},shrimp:{ic:'🦐',t:'새우',n:2},dumpling:{ic:'🥟',t:'만두',n:2},fishcake:{ic:'🍥',t:'어묵',n:3},rice:{ic:'🍡',t:'떡',n:4},cheese:{ic:'🧀',t:'치즈',n:1},kimchi:{ic:'🥬',t:'김치',n:4},sausage:{ic:'🌭',t:'소시지',n:4},mushroom:{ic:'🍄',t:'버섯',n:3},sprout:{ic:'🌱',t:'콩나물',n:7}};
+const RM_SP=[{ic:'😊',t:'순한맛',d:'스프 반만'},{ic:'🌶️',t:'보통',d:'스프 다'},{ic:'🌶️🌶️',t:'매운맛',d:'+고춧가루'},{ic:'🔥',t:'아주 매운맛',d:'+청양고추'}];
+const RM_BROTH=[['#f2a46a','#d27a42'],['#e8663a','#b8361a'],['#d8402a','#9a1e10'],['#c01e16','#740c06']];
 function rmBest(){try{return +localStorage.getItem('sq1_ramen_best_'+S.diff)||0}catch(e){return 0}}
 function G8(){this.D=RM_D[S.diff];this.done=false;this.meCi=S.player;this.floats=[];this.parts=[];this.bub=[];this.steam=[];
-  Object.assign(this,{step:'intro',water:0,pouring:false,heat:0,temp:18,soup:false,noodle:false,opened:false,soupIn:false,noodleIn:false,boiledBefore:false,cookT:0,done2:0,stick:0,stirs:0,foam:0,over:0,tops:[],chopped:0,egg:null,clock:0,gameT:0,drag:null,tearX:null,result:null,serveT:0});
+  Object.assign(this,{step:'intro',water:0,pouring:false,heat:0,temp:18,soup:false,noodle:false,opened:false,soupIn:false,noodleIn:false,boiledBefore:false,cookT:0,done2:0,stick:0,stirs:0,foam:0,over:0,tops:[],chops:{},tp:{},spice:1,tab:'top',egg:null,clock:0,gameT:0,drag:null,tearX:null,result:null,serveT:0});
   hudR.style.display='block';hudL.textContent='🍜 리안 라면';
   cv.onpointerdown=e=>this.down(e);cv.onpointermove=e=>this.move(e);cv.onpointerup=cv.onpointercancel=e=>this.up(e);
-  ctrl.style.minHeight='268px';this.cleanup=()=>{cv.onpointerdown=cv.onpointermove=cv.onpointerup=cv.onpointercancel=null;Bgm.stop();ctrl.style.minHeight=''};
+  ctrl.style.minHeight='300px';this.cleanup=()=>{cv.onpointerdown=cv.onpointermove=cv.onpointerup=cv.onpointercancel=null;Bgm.stop();ctrl.style.minHeight=''};
   this.music();this.ui()}
 G8.prototype.music=function(){const self=this;const mel=[72,76,79,76,74,77,81,77,72,76,79,84,83,79,74,0];
   Bgm.start((st,w)=>{if(cur!==self||self.done)return;const k=st%16;if(mel[k])mallet(MN(mel[k]),.18,w,.03);if(k%4===0)tone(MN([48,53,55,48][Math.floor(k/4)]),.3,'triangle',.05,w);if(k%2===1)hat(w,.015)},.24)};
-G8.prototype.L=function(){const top=Math.max(56,H*.075);const pw=Math.min(W*.58,H*.36),ph=pw*.62;const px=W*.56,py=top+56+(H-top-56)*.6;return{top,px,py,pw,ph,potL:px-pw/2,potT:py-ph/2,potB:py+ph/2,stoveY:py+ph/2+6,pack:{x:W*.82,y:top+56+(H-top-56)*.27},soupP:{x:W*.82,y:top+56+(H-top-56)*.42},chef:{x:W*.13,y:H-8}}};
+G8.prototype.L=function(){const top=Math.max(56,H*.075);const big=this.step==='cook'||this.step==='serve';const pw=big?Math.min(W*.7,H*.5):Math.min(W*.58,H*.36),ph=pw*.62;const px=big?W*.58:W*.56,py=top+56+(H-top-56)*.6;return{top,px,py,pw,ph,potL:px-pw/2,potT:py-ph/2,potB:py+ph/2,stoveY:py+ph/2+6,pack:{x:W*.82,y:top+56+(H-top-56)*.27},soupP:{x:W*.82,y:top+56+(H-top-56)*.42},chef:{x:W*.13,y:H-8}}};
 G8.prototype.tip=function(t){const e=$('#rmTip');if(e)e.innerHTML=t};
 G8.prototype.ui=function(){const s=this.step;let h='',tip='';
   if(s==='intro'){ctrl.innerHTML=`<div class="tip" style="white-space:normal;line-height:1.35"><b>👆 손가락</b>이 할 일을 하나씩 알려 줘요!</div><button class="bigbtn" id="rmGo">🍜 라면 만들기 시작!</button>`;$('#rmGo').onclick=()=>{ac();SFX.ok();this.step='water';banner('1단계 · 물 받기','냄비에 물 550ml!',1300);this.ui()};return}
@@ -2129,15 +2131,21 @@ G8.prototype.ui=function(){const s=this.step;let h='',tip='';
   else if(s==='fire'||s==='boil'){tip=s==='fire'?'가스레인지 <b>불을 켜요</b>. 센 불이면 빨리 끓어요!':'물이 <b>보글보글</b> 끓을 때까지 기다리며 봉지를 뜯어요';h=this.heatBtns()+`<div class="tip" style="font-size:13px">기다리는 동안 오른쪽 라면 봉지를 <b>쓱</b> 밀어서 뜯어요</div>`}
   else if(s==='add'){tip='끓는 물에 <b>면</b>과 <b>스프</b>를 냄비로 끌어다 넣어요!';h=this.heatBtns()}
   else if(s==='cook'){tip='<b>4분 30초</b>! 🥢 젓고, 넘치면 불을 줄이고, 토핑도 넣어요';
-    h=this.heatBtns()+`<div class="acts" style="grid-template-columns:repeat(6,1fr)">${Object.keys(RM_TOP).map(k=>`<button class="act" data-t="${k}" ${this.tops.includes(k)?'disabled':''}><i>${RM_TOP[k].ic}</i>${RM_TOP[k].t}</button>`).join('')}</div><div class="acts" style="grid-template-columns:1fr 1fr"><button class="act" id="rmStir"><i>🥢</i>젓기</button><button class="act" id="rmOff" style="background:#ff3d7f;box-shadow:0 4px 0 #b3134b"><i>🔥</i>불 끄고 완성!</button></div>`}
-  ctrl.innerHTML=`<div class="tip" id="rmTip" style="white-space:normal;word-break:keep-all;line-height:1.35">${tip}</div>`+h+`<button class="act" id="rmHelp" style="height:34px;flex-direction:row;gap:6px;font-size:13px">❓ 만드는 법 다시 보기</button>`;
-  $('#rmHelp').onclick=()=>{SFX.tap();this.help=!this.help};
+    const tb=(id,t)=>`<button class="act${this.tab===id?' ok':''}" data-tab="${id}" style="height:32px;flex-direction:row;gap:4px;font-size:13px">${t}</button>`;
+    const sm='style="height:46px;font-size:11px;letter-spacing:-.5px;padding:0"';
+    const panel=this.tab==='spice'?`<div class="acts" style="grid-template-columns:repeat(4,1fr)">${RM_SP.map((q,i)=>`<button class="act${this.spice===i?' ok':''}" data-sp="${i}" style="height:96px;font-size:12px;letter-spacing:-.5px;padding:0 2px"><i>${q.ic}</i>${q.t}<span style="font-size:10px;opacity:.75;font-weight:700">${q.d}</span></button>`).join('')}</div>`
+      :`<div class="acts" style="grid-template-columns:repeat(6,1fr);gap:5px">${Object.keys(RM_TOP).map(k=>`<button class="act" data-t="${k}" ${this.tops.includes(k)?'disabled':''} ${sm}><i style="font-size:20px">${RM_TOP[k].ic}</i>${RM_TOP[k].t}</button>`).join('')}</div>`;
+    h=this.heatBtns(true)+`<div class="acts" style="grid-template-columns:1fr 1fr 64px">${tb('top','🥗 재료 넣기')}${tb('spice','🌶️ 매운맛 '+RM_SP[this.spice].t)}<button class="act" id="rmHelp2" style="height:32px;font-size:13px">❓</button></div>`+panel+`<div class="acts" style="grid-template-columns:1fr 1fr"><button class="act" id="rmStir"><i>🥢</i>젓기</button><button class="act" id="rmOff" style="background:#ff3d7f;box-shadow:0 4px 0 #b3134b"><i>🔥</i>불 끄고 완성!</button></div>`}
+  ctrl.innerHTML=`<div class="tip" id="rmTip" style="white-space:normal;word-break:keep-all;line-height:1.35">${tip}</div>`+h+(s==='cook'?'':`<button class="act" id="rmHelp" style="height:34px;flex-direction:row;gap:6px;font-size:13px">❓ 만드는 법 다시 보기</button>`);
+  const hp=$('#rmHelp')||$('#rmHelp2');if(hp)hp.onclick=()=>{SFX.tap();this.help=!this.help};
+  ctrl.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{SFX.tap();this.tab=b.dataset.tab;this.ui()});
+  ctrl.querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>this.setSpice(+b.dataset.sp));
   const pb=$('#rmPour');if(pb){pb.addEventListener('pointerdown',e=>{e.preventDefault();ac();this.pouring=true;pb.classList.add('held')});['pointerup','pointercancel','pointerleave'].forEach(t=>pb.addEventListener(t,()=>{this.pouring=false;pb.classList.remove('held')}))}
   const nb=$('#rmNext');if(nb)nb.onclick=()=>{if(this.water<50){this.tip('물을 먼저 받아요!');return}SFX.ok();this.step='fire';banner('2단계 · 불 켜기','센불로 물을 끓여요',1300);this.ui()};
   ctrl.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{ac();this.heat=+b.dataset.h;tone(this.heat?400+this.heat*120:200,.1,'triangle',.05);if(this.heat&&this.step==='fire'){this.step='boil';this.ui()}else this.ui()});
   ctrl.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>this.topping(b.dataset.t));
   const st=$('#rmStir');if(st)st.onclick=()=>this.stir();const off=$('#rmOff');if(off)off.onclick=()=>this.finishCook()};
-G8.prototype.heatBtns=function(){return `<div class="acts" style="grid-template-columns:repeat(4,1fr)">${['끄기','약불','중불','센불'].map((t,i)=>`<button class="act${this.heat===i?' ok':''}" data-h="${i}"><i>${i?'🔥'.repeat(i):'⭕'}</i>${t}</button>`).join('')}</div>`};
+G8.prototype.heatBtns=function(sm){return `<div class="acts" style="grid-template-columns:repeat(4,1fr)">${['끄기','약불','중불','센불'].map((t,i)=>`<button class="act${this.heat===i?' ok':''}" data-h="${i}" ${sm?'style="height:46px;flex-direction:row;gap:4px;font-size:13px"':''}><i>${i?'🔥'.repeat(i):'⭕'}</i>${t}</button>`).join('')}</div>`};
 G8.prototype.inPot=function(x,y){const L=this.L();return x>L.potL-20&&x<L.potL+L.pw+20&&y>L.potT-60&&y<L.potB};
 G8.prototype.pos=function(e){const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
 G8.prototype.down=function(e){if(this.done)return;ac();const p=this.pos(e),L=this.L();
@@ -2166,8 +2174,34 @@ G8.prototype.waterY=function(){const L=this.L();return L.potB-6-(L.ph-14)*Math.m
 G8.prototype.stir=function(){if(this.step!=='cook')return;if(this.egg&&this.egg.ph==='in'&&this.egg.t<30&&this.egg.beat<1){this.egg.beat=Math.min(1,this.egg.beat+.5);if(this.egg.beat>=1){this.tip('계란이 사르르 풀어졌어요! 🥚');floatText(this.floats,this.L().px,this.L().potT-30,'계란 풀기!','#ffe082')}}this.stirs++;this.stick=Math.max(0,this.stick-.35);tone(600+rand(-80,80),.05,'triangle',.04);this.stirAnim=.5;if(this.stirs===1)this.tip('잘 젓고 있어요! 면이 붙지 않아요')};
 G8.prototype.topping=function(k){if(this.tops.includes(k)||this.step!=='cook')return;
   if(k==='egg'){this.crackEgg();return}
-  if(k==='onion'){this.chopped++;tone(900,.04,'square',.05);if(this.chopped<3){this.tip(`파를 썰어요! 탁탁… (${this.chopped}/3)`);floatText(this.floats,W*.8,H*.5,'탁!','#7ef0c8');return}}
-  this.tops.push(k);this.topT=this.topT||{};this.topT[k]=this.cookT;this.splash();SFX.ok();floatText(this.floats,W*.55,H*.4,`${RM_TOP[k].ic} ${RM_TOP[k].t} 넣었어요!`,'#ffd23f');this.ui()};
+  const T=RM_TOP[k];if(T.chop){this.chops[k]=(this.chops[k]||0)+1;tone(900,.04,'square',.05);vib(15);if(this.chops[k]<T.chop){this.tip(`${T.ic} ${jo(T.t,'을','를')} 썰어요! 탁탁… (${this.chops[k]}/${T.chop})`);floatText(this.floats,W*.8,H*.5,'탁!','#7ef0c8');return}}
+  this.tops.push(k);this.topT=this.topT||{};this.topT[k]=this.cookT;const L=this.L();this.tp[k]=Array.from({length:T.n||1},(_,i)=>({dx:rand(-.36,.36),dy:rand(-2,7),r:rand(0,TAU),s:rand(.85,1.15),f:i%2}));
+  if(k==='shrimp')this.tip('🦐 새우는 회색이에요. 익으면 <b>빨갛게</b> 변해요!');else if(k==='dumpling')this.tip('🥟 만두는 속까지 익으려면 <b>2분</b>은 끓여야 해요');else if(k==='cheese'&&this.cookT<200)this.tip('🧀 치즈는 끓일수록 녹아요');
+  if(this.tops.length===7)floatText(this.floats,L.px,L.potT-60,'재료 듬뿍! 😋','#ffd23f');this.splash();SFX.ok();floatText(this.floats,W*.55,H*.4,`${RM_TOP[k].ic} ${RM_TOP[k].t} 넣었어요!`,'#ffd23f');this.ui()};
+G8.prototype.setSpice=function(v){if(v===this.spice)return;const up=v>this.spice;this.spice=v;const L=this.L();
+  if(up){noise(.3,.08,6000);for(let i=0;i<26+v*8;i++)this.parts.push({x:L.px+rand(-L.pw*.3,L.pw*.3),y:L.potT-50-rand(0,30),vx:rand(-20,20),vy:rand(20,90),life:rand(.5,.9),c:pick(v>=3?['#c62828','#2e7d32','#e53935']:['#c62828','#e53935','#8e1b10'])})}
+  else tone(500,.08,'sine',.05);
+  this.tip(['😊 순한맛! 스프를 반만 넣었어요','🌶️ 보통 맛! 스프를 다 넣었어요','🌶️🌶️ 고춧가루 솔솔! 매워져요','🔥 청양고추까지 쏭쏭! 아주 매워요 🥵'][v]);if(v===3)floatText(this.floats,L.px,L.potT-40,'🔥 아주 매워! 🔥','#ff5252');this.ui()};
+G8.prototype.cookedOf=function(k){return this.cookT-((this.topT&&this.topT[k])||0)};
+G8.prototype.drawTop=function(g,k,x,y,sc,pc,age,tn,i){g.save();g.translate(x,y);g.scale(sc*pc.s,sc*pc.s);
+  if(k==='onion'){g.strokeStyle='#43a047';g.lineWidth=2.4;circ(g,0,0,3.6);g.stroke();g.strokeStyle='#a5d6a7';g.lineWidth=1;circ(g,0,0,1.6);g.stroke()}
+  else if(k==='yangpa'){const a=Math.max(.45,1-age/180);g.strokeStyle=`rgba(255,250,235,${a})`;g.lineWidth=2;g.rotate(pc.r);g.beginPath();g.arc(0,0,8,0,Math.PI*1.2);g.stroke();g.beginPath();g.arc(0,0,5,0,Math.PI*1.1);g.stroke()}
+  else if(k==='shrimp'){const c=Math.min(1,age/60);const col=`rgb(${Math.round(lerp(175,255,c))},${Math.round(lerp(168,112,c))},${Math.round(lerp(160,67,c))})`;g.rotate(pc.r*.3+(pc.f?Math.PI:0));g.strokeStyle=col;g.lineCap='round';g.lineWidth=7;g.beginPath();g.arc(0,0,8,Math.PI*.15,Math.PI*1.25);g.stroke();
+    g.strokeStyle=c>.5?'#fff3e0':'rgba(255,255,255,.4)';g.lineWidth=1.2;for(let j=0;j<4;j++){const an=Math.PI*(.35+j*.24);g.beginPath();g.moveTo(Math.cos(an)*5,Math.sin(an)*5);g.lineTo(Math.cos(an)*11,Math.sin(an)*11);g.stroke()}
+    g.fillStyle=c>.5?'#e64a19':'#8d8580';g.beginPath();const ta=Math.PI*1.25;g.moveTo(Math.cos(ta)*8,Math.sin(ta)*8);g.lineTo(Math.cos(ta)*8-6,Math.sin(ta)*8-7);g.lineTo(Math.cos(ta)*8+4,Math.sin(ta)*8-8);g.fill();g.fillStyle='#222';circ(g,Math.cos(Math.PI*.15)*8+1,Math.sin(Math.PI*.15)*8,1.2);g.fill();g.lineCap='butt'}
+  else if(k==='dumpling'){g.fillStyle=age>120?'#fff6e6':'#f5ead2';g.beginPath();g.arc(0,2,11,Math.PI,0);g.closePath();g.fill();g.strokeStyle='#d9c3a0';g.lineWidth=1.2;g.stroke();for(let j=-2;j<=2;j++){g.beginPath();g.moveTo(j*4,-8+Math.abs(j));g.lineTo(j*4.4,-3);g.stroke()}}
+  else if(k==='fishcake'){g.rotate(pc.r*.4);g.fillStyle='#e8c38a';rr(g,-10,-5,20,10,3);g.fill();g.strokeStyle='#c99a5b';g.lineWidth=1.2;g.beginPath();for(let x2=-9;x2<=9;x2+=3)g.lineTo(x2,(x2/3)%2?-2:2);g.stroke()}
+  else if(k==='rice'){const sft=Math.min(1,age/90);g.rotate(pc.r*.5);g.fillStyle=sft>.9?'#fffdf7':'#f4efe4';g.beginPath();g.ellipse(0,0,7+sft,4.2+sft*.6,0,0,TAU);g.fill();g.strokeStyle='rgba(0,0,0,.08)';g.stroke()}
+  else if(k==='cheese'){const m=Math.min(1,age/60);g.fillStyle='#ffd54f';g.beginPath();g.moveTo(-13,-6);g.lineTo(13,-6);g.lineTo(13+m*6,6+m*5);g.quadraticCurveTo(0,10+m*8,-13-m*6,6+m*5);g.fill();if(m>.5){g.fillStyle='rgba(255,213,79,.7)';g.beginPath();g.ellipse(0,8,18*m,4,0,0,TAU);g.fill()}}
+  else if(k==='kimchi'){g.rotate(pc.r);g.fillStyle='#e0503a';g.beginPath();g.moveTo(-9,-4);g.quadraticCurveTo(0,-9,9,-3);g.quadraticCurveTo(6,5,-7,5);g.fill();g.fillStyle='rgba(255,236,210,.85)';g.beginPath();g.moveTo(-6,3);g.quadraticCurveTo(0,-1,7,1);g.lineTo(5,4);g.lineTo(-5,5);g.fill()}
+  else if(k==='sausage'){g.fillStyle='#c0624a';circ(g,0,0,6.5);g.fill();g.fillStyle='#f0a090';circ(g,0,0,4.8);g.fill();g.fillStyle='rgba(255,255,255,.5)';circ(g,-1.5,-1.5,1.2);g.fill()}
+  else if(k==='mushroom'){g.rotate(pc.r*.3);g.fillStyle='#8d5a3b';g.beginPath();g.arc(0,0,8,Math.PI,0);g.closePath();g.fill();g.fillStyle='#f3e3cc';rr(g,-2.5,-1,5,8,2);g.fill();g.fillStyle='rgba(255,255,255,.35)';circ(g,-3,-4,1.5);g.fill()}
+  else if(k==='sprout'){g.rotate(pc.r*.6);g.strokeStyle='#fffbe8';g.lineWidth=1.6;g.beginPath();g.moveTo(0,0);g.quadraticCurveTo(6,6,12,3);g.stroke();g.fillStyle='#ffe066';g.beginPath();g.ellipse(0,0,3.2,2.4,0,0,TAU);g.fill()}
+  else{g.font='18px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(RM_TOP[k].ic,0,0);g.textBaseline='alphabetic'}
+  g.restore()};
+G8.prototype.drawTops=function(g,cx,cy,w,sc,tn,bob){(this.tops||[]).forEach(k=>{if(k==='egg')return;const ps=this.tp[k]||[];const age=this.cookedOf(k);ps.forEach((pc,i)=>this.drawTop(g,k,cx+pc.dx*w,cy+pc.dy*sc+(bob?Math.sin(tn*2+i+pc.r)*1.5:0),sc,pc,age,tn,i))})};
+G8.prototype.drawSpice=function(g,cx,cy,w,sc,tn){if(this.spice<2)return;const n=this.spice===2?14:22;for(let i=0;i<n;i++){const x=cx+(((i*73)%100)/100-.5)*w*.85,y=cy+((i*37)%9)*sc*.6;g.fillStyle=i%3?'#7a0e06':'#b71c1c';g.fillRect(x,y,2.2*sc,1.6*sc)}
+  if(this.spice===3)for(let i=0;i<6;i++){const x=cx+((i*0.17+.08)-.5)*w*.8,y=cy+2*sc+(i%2)*3*sc;g.strokeStyle=i%2?'#2e7d32':'#d32f2f';g.lineWidth=2*sc;circ(g,x,y,3.2*sc);g.stroke();g.fillStyle='#fff9c4';circ(g,x,y,1*sc);g.fill()}};
 G8.prototype.crackEgg=function(){const L=this.L();
   if(!this.egg){this.egg={ph:'hold',cr:0,t:0,beat:0,sx:0,edge:Array.from({length:12},()=>rand(.8,1.2)),off:rand(-.12,.05)};tone(700,.05,'sine',.05);this.tip('계란을 냄비 위에서 <b>톡톡</b> 두 번 깨요! (계란을 눌러요)');return}
   const E=this.egg;if(E.ph!=='hold')return;E.cr++;vib(20);
@@ -2195,6 +2229,10 @@ G8.prototype.finishCook=function(){if(this.step!=='cook')return;this.heat=0;this
   notes.push(sc.stir>=10?'🥢 잘 저어서 면이 안 붙었어요':'🥢 안 저어서 면이 서로 붙었어요');
   if(this.over)notes.push(`🫧 ${this.over}번 넘쳤어요… 불 조절!`);
   if(this.egg&&this.egg.ph==='in'){const st=this.eggState();notes.push(st==='풀린 계란'?'🥚 계란을 풀어서 부드러운 계란 라면!':st==='날계란'?'🥚 계란이 덜 익어서 흰자가 투명해요':st==='익는 중'?'🥚 계란 노른자가 줄줄 흘러요 (조금 덜 익었어요)':st==='반숙'?'🥚 노른자가 촉촉한 반숙 계란!':'🥚 노른자까지 꽉 익은 완숙 계란!')}
+  if(this.tops.includes('shrimp')&&this.cookedOf('shrimp')<60)notes.push('🦐 새우가 덜 익어서 아직 회색이에요');
+  if(this.tops.includes('dumpling')&&this.cookedOf('dumpling')<120)notes.push('🥟 만두 속이 아직 차가워요 (더 일찍 넣어요)');
+  if(this.tops.includes('rice')&&this.cookedOf('rice')<90)notes.push('🍡 떡이 아직 딱딱해요');
+  notes.push(['😊 순한맛이라 누구나 호로록!','🌶️ 딱 좋은 보통 맛!','🌶️🌶️ 얼큰하게 매운맛! 물 한 컵 준비~','🔥 아주 매운맛! 혀가 얼얼해요 🥵'][this.spice]);
   if(this.tops.length)notes.push(`😋 ${this.tops.map(k=>RM_TOP[k].ic+RM_TOP[k].t).join(', ')} 넣어서 더 맛있어요`);
   this.result={total,sc,notes,mins:Math.floor(t/60),secs:Math.floor(t%60)}};
 G8.prototype.update=function(dt){
@@ -2245,16 +2283,13 @@ G8.prototype.draw=function(){const g=ctx,L=this.L(),tn=performance.now()/1000;
   // 유리 냄비
   const wy=this.waterY();g.save();rr(g,L.potL,L.potT,L.pw,L.ph,14);g.clip();
   g.fillStyle='rgba(230,245,255,.55)';g.fillRect(L.potL,L.potT,L.pw,L.ph);
-  if(this.water>0){const gr=g.createLinearGradient(0,wy,0,L.potB);if(this.soupIn){gr.addColorStop(0,'#e8663a');gr.addColorStop(1,'#b8361a')}else{gr.addColorStop(0,'rgba(140,200,255,.75)');gr.addColorStop(1,'rgba(80,150,230,.85)')}g.fillStyle=gr;const wob=this.temp>90?Math.sin(tn*14)*2:0;g.beginPath();g.moveTo(L.potL,wy+wob);for(let x=0;x<=L.pw;x+=10)g.lineTo(L.potL+x,wy+Math.sin(tn*6+x*.08)*(this.temp>90?3:1));g.lineTo(L.potL+L.pw,L.potB);g.lineTo(L.potL,L.potB);g.fill()}
+  if(this.water>0){const gr=g.createLinearGradient(0,wy,0,L.potB);if(this.soupIn){const bc=RM_BROTH[this.spice];gr.addColorStop(0,bc[0]);gr.addColorStop(1,bc[1])}else{gr.addColorStop(0,'rgba(140,200,255,.75)');gr.addColorStop(1,'rgba(80,150,230,.85)')}g.fillStyle=gr;const wob=this.temp>90?Math.sin(tn*14)*2:0;g.beginPath();g.moveTo(L.potL,wy+wob);for(let x=0;x<=L.pw;x+=10)g.lineTo(L.potL+x,wy+Math.sin(tn*6+x*.08)*(this.temp>90?3:1));g.lineTo(L.potL+L.pw,L.potB);g.lineTo(L.potL,L.potB);g.fill()}
   // 면
   if(this.noodleIn){const loose=Math.min(1,this.cookT/150);const cx=L.px,cyN=Math.max(wy+10,L.potB-L.ph*.35);g.strokeStyle=this.cookT>330?'#f1d98a':'#f6c945';g.lineWidth=3;
     for(let i=0;i<14;i++){g.beginPath();const sp=lerp(L.pw*.16,L.pw*.4,loose);const y0=cyN-12+i*2.2;g.moveTo(cx-sp,y0);for(let k=0;k<=10;k++){const x=cx-sp+k*sp*2/10;g.lineTo(x,y0+Math.sin(k*1.7+i+(this.stirAnim>0?tn*20:0))*lerp(3,7,loose)+(this.stick>1?0:Math.sin(tn*3+i)*1.5))}g.stroke()}}
   // 토핑
-  (this.tops||[]).forEach((k,i)=>{const tx=L.px+(i-((this.tops.length-1)/2))*L.pw*.16,ty=wy+4+Math.sin(tn*2+i)*2;g.font=`${L.pw*.13}px sans-serif`;g.textAlign='center';g.textBaseline='middle';
-    if(k==='egg'){}
-    else if(k==='onion'){g.strokeStyle='#4caf50';g.lineWidth=2.5;for(let j=0;j<5;j++){circ(g,tx+rand(-14,14),ty+rand(-4,4),3.5);g.stroke()}}
-    else if(k==='cheese'){const m=Math.min(1,((this.cookT-(this.topT&&this.topT.cheese||0))/60));g.fillStyle='#ffd54f';g.beginPath();g.moveTo(tx-12,ty-6);g.lineTo(tx+12,ty-6);g.lineTo(tx+12+m*4,ty+6+m*4);g.lineTo(tx-12-m*4,ty+6+m*4);g.fill()}
-    else g.fillText(RM_TOP[k].ic,tx,ty);g.textBaseline='alphabetic'});
+  if(this.soupIn)this.drawSpice(g,L.px,wy+3,L.pw,L.pw/150,tn);
+  this.drawTops(g,L.px,wy+4,L.pw,L.pw/150,tn,true);
   this.drawEggPot(g,L,wy,tn);
   // 거품 방울
   g.fillStyle='rgba(255,255,255,.75)';this.bub.forEach(b=>{circ(g,b.x,b.y,b.r);g.fill()});
@@ -2288,8 +2323,8 @@ G8.prototype.draw=function(){const g=ctx,L=this.L(),tn=performance.now()/1000;
   if(this.step==='cook'){const x=W*.5,y=L.potT-48,r=26,f=Math.min(1,this.cookT/270);g.fillStyle='#fff';circ(g,x,y,r+5);g.fill();g.strokeStyle='#eee';g.lineWidth=8;circ(g,x,y,r);g.stroke();g.strokeStyle=this.cookT>270+this.D.tolT?'#e53935':f>=1?'#13b3a2':'#ff9800';g.beginPath();g.arc(x,y,r,-Math.PI/2,-Math.PI/2+TAU*f);g.stroke();
     g.fillStyle='#333';g.font='900 13px sans-serif';g.textAlign='center';g.fillText(`${Math.floor(this.cookT/60)}:${String(Math.floor(this.cookT%60)).padStart(2,'0')}`,x,y+5)}
   // 그릇에 담기
-  if(this.step==='serve'){const k=Math.min(1,this.serveT/1.2);g.fillStyle=`rgba(255,243,224,${k*.9})`;g.fillRect(0,0,W,H);const bx=W/2,by=H*.5,br=W*.3;g.fillStyle='#fff';g.beginPath();g.arc(bx,by,br,0,Math.PI);g.fill();g.fillStyle='#e8663a';g.beginPath();g.ellipse(bx,by,br,br*.25,0,0,TAU);g.fill();g.strokeStyle='#f6c945';g.lineWidth=3;for(let i=0;i<8;i++){g.beginPath();for(let x=-br*.8;x<=br*.8;x+=8)g.lineTo(bx+x,by+Math.sin(x*.08+i)*6-br*.05+i*1.2);g.stroke()}
-    g.font=`${br*.25}px sans-serif`;g.textAlign='center';(this.tops||[]).filter(t=>t!=='egg').forEach((t,i)=>g.fillText(RM_TOP[t].ic,bx-br*.5+i*br*.33,by+6));
+  if(this.step==='serve'){const k=Math.min(1,this.serveT/1.2);g.fillStyle=`rgba(255,243,224,${k*.9})`;g.fillRect(0,0,W,H);const bx=W/2,by=H*.5,br=W*.3;g.fillStyle='#fff';g.beginPath();g.arc(bx,by,br,0,Math.PI);g.fill();g.fillStyle=RM_BROTH[this.spice][0];g.beginPath();g.ellipse(bx,by,br,br*.25,0,0,TAU);g.fill();g.strokeStyle='#f6c945';g.lineWidth=3;for(let i=0;i<8;i++){g.beginPath();for(let x=-br*.8;x<=br*.8;x+=8)g.lineTo(bx+x,by+Math.sin(x*.08+i)*6-br*.05+i*1.2);g.stroke()}
+    g.font=`${br*.25}px sans-serif`;g.textAlign='center';this.drawSpice(g,bx,by-6,br*1.6,1.6,tn);this.drawTops(g,bx,by-4,br*1.5,1.7,tn,false);
     if(this.egg&&this.egg.ph==='in'){const E=this.egg,lk=this.eggLook();if(E.beat>.5){for(let i=0;i<7;i++){g.fillStyle='rgba(255,236,150,.95)';g.beginPath();g.ellipse(bx-br*.6+i*br*.2,by-4+Math.sin(i*2)*6,br*.09,br*.035,i*.5,0,TAU);g.fill()}}else{this.drawEggWhite(g,bx+br*.35,by-br*.06,br*.22,br*.09,E,lk.wa);this.drawYolk(g,bx+br*.37,by-br*.08,br*.07,lk)}}this.steam.slice(0,6).forEach(s=>{g.fillStyle='rgba(200,200,200,.3)';circ(g,bx+(s.x-L.px)*.6,by-40-(L.potT-s.y),s.r);g.fill()})}
   this.parts.forEach(q=>{g.globalAlpha=Math.min(1,q.life*2);g.fillStyle=q.c;circ(g,q.x,q.y,3);g.fill()});g.globalAlpha=1;
   // 👆 할 일 안내
