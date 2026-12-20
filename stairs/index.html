@@ -1699,6 +1699,32 @@ function drawFlyers(){
     g.restore();
   }
 }
+/* 도트풍 벽돌 계단 (색깔 여러 가지) */
+const BRICKS=['#3f7be0','#e2553a','#9aa3b5','#43a047','#f5b82e','#ec5f9a','#26a6b8','#8d6e63','#7e57c2','#ff8a3d'];
+function drawBrick(x,y,w,h,base){
+  const L=x-w/2, top=h*0.3, side=w*0.1, line=Math.max(1.5,S*0.035), dark=shade(base,-0.55);
+  box(g,'rgba(0,0,0,.22)',L+4,y+5,w,h,2);                       // 그림자
+  g.fillStyle=dark; g.fillRect(L-line,y-line,w+line*2,h+line*2);  // 테두리
+  g.fillStyle=shade(base,0.3); g.fillRect(L,y,w,top);             // 윗면
+  g.fillStyle=shade(base,-0.32); g.fillRect(L,y+top,side,h-top);  // 옆면
+  g.fillStyle=base; g.fillRect(L+side,y+top,w-side,h-top);        // 앞면
+  // 윗면 줄눈
+  g.fillStyle=shade(base,0.05); g.fillRect(L,y+top-line,w,line);
+  for(const fx of [0.33,0.7]) g.fillRect(L+w*fx,y,line,top-line);
+  // 앞면 벽돌 2줄
+  const fh=h-top, rowH=fh/2, mort=shade(base,-0.35), hi=shade(base,0.22);
+  g.fillStyle=mort; g.fillRect(L+side,y+top+rowH-line/2,w-side,line);
+  const fw=w-side;
+  [[0.5],[0.25,0.75]].forEach((cuts,row)=>{ const ry=y+top+row*rowH;
+    cuts.forEach(c=>{ g.fillStyle=mort; g.fillRect(L+side+fw*c-line/2,ry,line,rowH); });
+    // 벽돌마다 밝은 픽셀 하이라이트
+    const edges=[0,...cuts,1];
+    for(let k=0;k<edges.length-1;k++){ const bx=L+side+fw*edges[k]+line, bw=fw*(edges[k+1]-edges[k])-line*2;
+      if(bw<=line*2) continue; g.fillStyle=hi; g.fillRect(bx,ry+line,Math.min(bw*0.35,S*0.18),line); g.fillRect(bx,ry+line,line,Math.min(rowH*0.4,S*0.08)); }
+  });
+  // 옆면 줄눈
+  g.fillStyle=shade(base,-0.48); g.fillRect(L,y+top+rowH-line/2,side,line);
+}
 function drawBlock(i){
   const x=sx(wx(i)), y=sy(wy(i));
   if(y<-SH*2||y>H+SH*2||x<-S*2||x>W+S*2) return;
@@ -1708,13 +1734,8 @@ function drawBlock(i){
   const quiz=isMath()&&(state==='play'||state==='elev')&&i===mathNext&&!mathGate;
   if(quiz) base='#9c27b0';
   const w=S*1.0, h=SH;
-  const alt=i%2?0.08:0;
-  box(g,'rgba(0,0,0,.18)',x-w/2+3,y+4,w,h,4);
-  box(g,shade(base,-0.22+alt),x-w/2,y,w,h,4);
-  box(g,shade(base,0.12+alt),x-w/2,y,w,h*0.34,3);
-  box(g,shade(base,-0.4),x-w/2,y+h-3,w,3,2);
-  // 로블록스 스터드
-  for(const ox of [-0.25,0.25]){ box(g,shade(base,0.28),x+ox*w-w*0.14,y-h*0.2,w*0.28,h*0.26,3); box(g,shade(base,0.05),x+ox*w-w*0.14,y-h*0.02,w*0.28,h*0.08,2); }
+  if(!mile&&!quiz) base=BRICKS[(i*7+Math.floor(i/3)*3)%BRICKS.length];
+  drawBrick(x,y,w,h,base);
   if(quiz){
     const pulse=0.5+0.5*Math.sin(now*6);
     g.globalAlpha=0.35+0.35*pulse; g.strokeStyle='#ffeb3b'; g.lineWidth=4; rr(g,x-w/2-4,y-SH*0.35,w+8,h+SH*0.4,8); g.stroke(); g.globalAlpha=1;
