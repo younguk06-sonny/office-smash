@@ -76,6 +76,15 @@ button:focus-visible{outline:3px solid #ffd84a;outline-offset:2px}
 .rk{display:flex;align-items:center;gap:12px;background:#fff;border-radius:16px;padding:8px 14px;margin-top:9px;font-weight:900}.rk img{width:58px}.rk .g{flex:1}.rk small{display:block;color:#5b6b80;font-weight:700}
 .rk .no{font-size:26px;width:36px;text-align:center}
 #end h1{color:#fff;text-align:center;font-size:27px}
+.pl{cursor:pointer}
+.qz{text-align:center}.qz .st{font-size:17px;line-height:1.5;margin-top:4px;text-wrap:balance}.qz .nt{font-size:14px;color:#50627a;margin-top:2px;text-wrap:balance}
+.bills{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin:9px 0 2px}.bills b{background:#d9f2df;border:2px solid #57ad6c;color:#1d6a33;border-radius:7px;padding:5px 9px;font-size:14px;white-space:nowrap}
+.eq{font-size:33px;font-weight:900;margin:8px 0;white-space:nowrap;display:flex;justify-content:center;align-items:center;gap:9px}.eq u{text-decoration:none;min-width:74px;height:50px;line-height:44px;border:3px solid #1f6fb2;border-radius:12px;background:#eef6ff;color:#1f6fb2;padding:0 8px}.eq small{font-size:18px}.eq.w{font-size:23px}
+.eq u.ok{border-color:#2ea84f;background:#e2f8e6;color:#1c8a3c}.eq u.no{border-color:#e4534c;background:#ffecec;color:#d22d3d;animation:sk .3s}@keyframes sk{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.hn{background:#fff6d6;border-radius:12px;padding:9px 10px;font-size:15px;line-height:1.55;margin-bottom:9px;text-wrap:balance}.dots{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;max-width:270px;margin:7px auto 0}.dots i{aspect-ratio:1;border-radius:50%;background:#ffb81c}.dots i.x{background:#d7dde6;position:relative}.dots i.x:after{content:'✕';position:absolute;inset:0;display:grid;place-items:center;font:900 13px sans-serif;color:#d22d3d}.dots i.p{background:#3f9fe6}
+.kp{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.kp button{height:48px;font-size:22px;background:#e9f1fa}.kp .y{background:linear-gradient(#ffe072,#ffb81c);color:#5a3300;font-size:18px}.kp .d{font-size:16px}
+.sg.t3{grid-template-columns:repeat(3,1fr)}
+@media (max-height:440px){.qz{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;align-items:center;max-width:700px}.qz .L,.qz .R{min-width:0}.kp button{height:42px}.eq{font-size:26px}.L:has(.hn) .bills{display:none}}
 @media (min-aspect-ratio:1/1){#game{grid-template:auto auto minmax(0,1fr) auto/minmax(250px,320px) minmax(0,1fr)}#head{grid-area:1/1}#ps{grid-area:2/1;grid-template-columns:1fr}#bar{grid-area:4/1}#bw{grid-area:1/2/5/3}.ov:not(#card){align-items:center}.sh{border-radius:22px}.pl{padding:2px 7px 2px 4px}}
 @media (min-aspect-ratio:1/1) and (max-height:440px){#ps{grid-template-columns:1fr 1fr;gap:3px}.pl img{display:none}.pl .m{font-size:13px}.pl .s{display:none}#acts{height:48px}}
 @media (prefers-reduced-motion:reduce){.sh,.kc{animation:none}}
@@ -87,10 +96,11 @@ button:focus-visible{outline:3px solid #ffd84a;outline-offset:2px}
 <button class="go big hide" id="cont">▶ 이어하기</button>
 <div class="bx"><h3>누가 여행할까요? (2~4명)</h3><div id="cs"></div></div>
 <div class="bx"><h3>규칙 맞추기</h3><div class="lb">건물은 언제 지을까요?</div><div class="sg" data-k="inst"><button data-v="0">다시 도착했을 때</button><button data-v="1">땅 살 때 바로</button></div>
-<div class="lb">한 땅에 건물을 얼마나 지을까요?</div><div class="sg" data-k="sum" style="margin-bottom:0"><button data-v="0">한 종류만</button><button data-v="1">별장·빌딩·호텔 모두</button></div></div>
+<div class="lb">한 땅에 건물을 얼마나 지을까요?</div><div class="sg" data-k="sum"><button data-v="0">한 종류만</button><button data-v="1">별장·빌딩·호텔 모두</button></div>
+<div class="lb">돈 계산 퀴즈를 낼까요?</div><div class="sg t3" data-k="quiz" style="margin-bottom:0"><button data-v="0">안 내기</button><button data-v="1">가끔</button><button data-v="2">매번</button></div></div>
 <button class="go big" id="start">✈️ 여행 시작!</button><button class="sub" id="bRule">📖 게임 방법</button></div></div>
 <div id="end" class="hide"></div>
-<div id="sheet" class="ov hide"><div class="sh"></div></div><div id="info" class="ov hide" style="z-index:30"><div class="sh"></div></div><div id="card" class="ov hide"></div>
+<div id="sheet" class="ov hide"><div class="sh"></div></div><div id="info" class="ov hide" style="z-index:30"><div class="sh"></div></div><div id="card" class="ov hide"></div><div id="quiz" class="ov hide" style="z-index:25"><div class="sh"></div></div>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -404,7 +414,7 @@ go('🎁','기금 받으러 가기','복지기금 칸으로 가서 모인 돈을
 /* ---------- 상태·도우미 ---------- */
 const SAL=200,FUND=150,TRIP=200;let S=null,FAST=false,gen=0,spd=false;
 const LS={g(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},s(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},d(k){try{localStorage.removeItem(k)}catch(e){}}};
-let cfg=Object.assign({sel:['rian','sea','yeseo'],hum:{rian:1},inst:0,sum:0,snd:1},LS.g('wt_cfg')||{});cfg.sel=cfg.sel.filter(i=>CH[i]).slice(0,4);SFX.on=!!cfg.snd;
+let cfg=Object.assign({sel:['rian','sea','yeseo'],hum:{rian:1},inst:0,sum:0,snd:1,quiz:1,lv:{}},LS.g('wt_cfg')||{});cfg.sel=cfg.sel.filter(i=>CH[i]).slice(0,4);SFX.on=!!cfg.snd;
 const won=k=>{const s=k<0?'-':'';k=Math.abs(k);const a=k/10|0,b=k%10;return s+(a?a.toLocaleString()+'만':'')+(b?(a?' ':'')+b+'천':'')+(a||b?'원':'0원')};
 const jo=(w,a,b)=>{const c=w.charCodeAt(w.length-1)-0xAC00;return w+(c>=0&&c<11172&&c%28?a:b)};
 const ro=w=>{const c=(w.charCodeAt(w.length-1)-0xAC00)%28;return w+(c&&c!==8?'으로':'로')};
@@ -429,8 +439,8 @@ const msg=t=>{if(FAST)return;const e=$('msg');e.textContent=t;let s=15;e.style.f
 const face=(p,x,ms=1600)=>{if(FAST)return;VX[p.id]={x,t:performance.now()+ms}},VX={},BUB={};
 const say=(p,k)=>{if(!FAST)BUB[p.id]={s:pick(SAY[k]),t:performance.now()+1700}};
 /* ---------- 창 ---------- */
-function choose(h,opts,o={}){return new Promise(r=>{const g=gen,w=$('sheet'),s=w.firstElementChild;s.innerHTML=h+`<div class="op ${o.row?'row':''}">`+opts.map((x,i)=>`<button data-i="${i}" class="${x.y?'y ':''}${x.sm?'two':''}" ${x.dis?'disabled':''}><span>${x.t}</span>${x.sm?`<small>${x.sm}</small>`:''}</button>`).join('')+'</div>';paintFlags(s);s.scrollTop=0;w.classList.remove('hide');
- s.onclick=e=>{const b=e.target.closest('button[data-i]');if(!b||g!==gen)return;snd('click');w.classList.add('hide');s.onclick=null;r(opts[b.dataset.i].v)}})}
+function choose(h,opts,o={}){return new Promise(r=>{const g=gen,w=$('sheet'),s=w.firstElementChild;s.innerHTML=h+`<div class="op ${o.row?'row':''}">`+opts.map((x,i)=>`<button data-i="${i}" class="${x.y?'y ':''}${x.sm?'two':''}" ${x.dis?'disabled':''}><span>${x.t}</span>${x.sm?`<small>${x.sm}</small>`:''}</button>`).join('')+'</div>';paintFlags(s);s.scrollTop=0;w.classList.remove('hide');const op=performance.now();
+ s.onclick=e=>{const b=e.target.closest('button[data-i]');if(!b||g!==gen||performance.now()-op<220)return;GUARD=performance.now();snd('click');w.classList.add('hide');s.onclick=null;r(opts[b.dataset.i].v)}})}
 function info(h,after){const w=$('info'),s=w.firstElementChild;s.innerHTML=h+'<div class="op"><button class="y" id="ix">닫기</button></div>';paintFlags(s);s.scrollTop=0;w.classList.remove('hide');$('ix').onclick=()=>w.classList.add('hide');w.onclick=e=>{if(e.target===w)w.classList.add('hide')};after&&after(s,w)}
 const paintFlags=s=>s.querySelectorAll('canvas[data-f]').forEach(c=>flag(c.getContext('2d'),c.dataset.f,0,0,96,64));
 function deed(i){const b=B[i],o=S&&S.own[i],col=b.t==='city'?GC[b.g]:'#8a5bd0',ow=o?`<div class="q">주인: <b>${CH[S.P[o.o].id].name}</b> · 지금 통행료 <b>${won(toll(i))}</b></div>`:'';let rows='';
@@ -457,22 +467,64 @@ async function manage(p,need){ // need: 모자란 돈 목표
  if(!need){const nmx=r[0]==='c'?(r==='cpass'?'무료 통과권':'무전기'):nm(+r.slice(1))+(r[0]==='b'?'의 건물':'');if(!await choose(`<h2>${jo(nmx,'을','를')} 정말 팔까요?</h2>`,[{t:'네, 팔래요',v:1,y:1},{t:'아니요',v:0}]))continue}
  if(r[0]==='c')sellCard(p,r.slice(1));else sell(p,+r.slice(1),r[0]==='b')}}
 const bl=i=>{const o=S.own[i];return '🏡'.repeat(o.v)+(o.b?'🏢':'')+(o.h?'🏨':'')};
-async function pay(p,k,to){ // to: 플레이어 | 'pot' | null
+async function pay(p,k,to,why){ // to: 플레이어 | 'pot' | null
  if(!k)return true;
- if(p.m<k){if(liquid(p)<k){await bankrupt(p,to);return false}
+ if(p.m<k){if(liquid(p)<k){if(p.hu&&!FAST)await choose(`<h2>돈을 다 모아도 모자라요</h2><p>${won(k)}을 내야 하는데, 가진 것을 모두 팔아도 ${won(liquid(p))}이에요.</p>`,[{t:'알겠어요',v:1,y:1}]);await bankrupt(p,to);return false}
   if(p.hu)await manage(p,k);else while(p.m<k){const d=k-p.m;if(p.radio){sellCard(p,'radio');continue}
    const L=own(p).map(i=>[i,sellVal(i)]).sort((a,b)=>a[1]-b[1]);if(!L.length){sellCard(p,'pass');continue}const f=L.find(x=>x[1]>=d)||L[L.length-1];sell(p,f[0]);await wait(700)}}
+ if(why){if(p.hu)await ask(p,'pay',k,why);else if(to&&to.hu)await ask(to,'recv',k,why,p.m,N(p))}
  p.m-=k;if(to==='pot')S.pot+=k;else if(to)to.m+=k;if(!FAST){snd('coin');delta(p,-k);if(to&&to.id)delta(to,k);panels()}return true}
 async function bankrupt(p,to){let c=liquid(p);for(const i of own(p))delete S.own[i];while(p.pass){p.pass--;S.used.push(12)}while(p.radio){p.radio--;S.used.push(2)}if(to==='pot')S.pot+=c;else if(to)to.m+=c;p.m=0;p.out=S.turn;p.rk=alive().length+1;
  if(FAST)return;dirty();panels();snd('out');face(p,'sad',4000);say(p,'out');msg(`${N(p)}의 돈이 다 떨어졌어요. 여행 끝!`);await wait(2200)}
+/* ---------- 돈 계산 퀴즈 ---------- */
+const LV=p=>(cfg.lv&&cfg.lv[p.id])||0;
+function makeQ(p,role,k,why,cash,who){ // role: pay 내기, recv 거슬러 주기, gain 받기
+ const L=LV(p),R=[];
+ if(role==='gain'){if(k%10)return null;const u=k/10;
+  if(L<2)for(const b of[10,5,1]){const n=u/b;if(Number.isInteger(n)&&n>=2&&n<=(L?20:6))R.push({t:'bill',b,n,ans:n,unit:'장',st:`${why} ${won(k)}을 받아요. ${b}만원짜리로 받으면 모두 몇 장일까요?`,eq:`${b}만원 □장 = ${u}만원`})}
+  if(L&&p.m%10===0&&p.m/10+u<=(L>1?9999:100))R.push({t:'add',a:p.m/10,b:u,ans:p.m/10+u,unit:'만원',st:`${won(p.m)}이 있는데 ${won(k)}을 더 받아요. 모두 얼마일까요?`});
+  return R.length?pick(R):null}
+ let c,u,unit,nt='';
+ if(k%10===0){u=k/10;unit='만원';const T=Math.ceil((u+1)/10)*10;
+  c=L===0?(u<10?[10]:u<20?[20]:u%10===0&&u<50?[50]:[]):L===1?[T,50,100].filter(x=>x>u&&x<=100):[T,Math.ceil((u+1)/50)*50,Math.ceil((u+1)/100)*100].filter(x=>x<=500);
+ }else if(k<10){u=k;unit='천원';c=[10];nt='1만원은 1천원짜리 10장과 같아요.'}
+ else if(L&&k<100){u=k;unit='천원';const T=Math.ceil(k/10);c=[T*10];nt=`${T}만원은 천원 ${T*10}장, ${won(k)}은 천원 ${k}장이에요.`}
+ else return null;
+ for(const x of c){const w=unit==='만원'?x*10:x;if(w>cash)continue;
+  R.push({t:'sub',a:x,b:u,ans:x-u,unit,nt,st:role==='recv'?`${who}가 ${why} ${won(k)}을 내려고 ${won(w)}을 줬어요. 거스름돈은 얼마를 줘야 할까요?`:`${why} ${won(k)}을 내려고 ${won(w)}을 냈어요. 거스름돈은 얼마일까요?`,pay:w})}
+ if(L===2&&role==='pay'&&unit==='만원'&&p.m%10===0&&p.m>k)R.push({t:'sub',a:p.m/10,b:u,ans:p.m/10-u,unit,st:`${won(p.m)}에서 ${why} ${won(k)}을 내요. 얼마가 남을까요?`});
+ return R.length?pick(R):null}
+function billsOf(w){const R=[];for(const[v,n]of[[1000,'100만'],[500,'50만'],[100,'10만'],[50,'5만'],[10,'1만']])while(w>=v){w-=v;R.push(n)}return R}
+function hint(q){const D=(n,f)=>`<div class="dots">${Array.from({length:n},(_,i)=>`<i class="${f(i)}"></i>`).join('')}</div>`;
+ if(q.t==='bill'){let a=[];for(let i=1;i<=Math.min(q.n,10);i++)a.push(i*q.b);return `${q.b}씩 뛰어 세어 봐요. 몇 번 뛰었나요?<br><b>${a.join(', ')}${q.n>10?' …':''}</b>`}
+ if(q.a%10===0&&q.b%10===0&&q.a<=100&&q.t==='sub')return `동그라미 하나는 10이에요. 남은 동그라미를 세어 봐요.${D(q.a/10,i=>i>=(q.a-q.b)/10?'x':'')}`;
+ if(q.t==='sub'&&q.a<=20)return `${q.a}개에서 ${q.b}개를 지웠어요.<br>남은 동그라미를 세어 봐요.${D(q.a,i=>i>=q.a-q.b?'x':'')}`;
+ if(q.t==='add'&&q.ans<=20)return `두 색 동그라미를 모두 세어 봐요.${D(q.ans,i=>i<q.a?'':'p')}`;
+ if(q.b%10===0)return `일의 자리는 그대로예요. 십의 자리끼리 계산해요.<br><b>${q.a/10|0} ${q.t==='add'?'+':'−'} ${q.b/10} = ?</b>`;
+ const o=q.b%10,t=q.b-o,g=q.t==='add'?'+':'−',m1=q.t==='add'?q.a+t:q.a-t;return `나누어서 해 봐요.<br><b>${t?`먼저 ${q.a} ${g} ${t} = ${o?m1:'?'}`:''}${t&&o?'<br>':''}${o?`${t?'그다음 ':''}${m1} ${g} ${o} = ?`:''}</b>`}
+async function ask(p,role,k,why,cash=p.m,who=''){if(FAST||!p.hu||!S.quiz||!why)return;
+ if(S.quiz===1){const go=p.qs>=2||p.qs===1&&Math.random()<.5;if(!go){p.qs++;return}}
+ const q=makeQ(p,role,k,why,cash,who);if(!q)return;p.qs=0;await showQ(p,q)}
+function showQ(p,q){return new Promise(res=>{const g=gen,w=$('quiz'),s=w.firstElementChild;s.className='sh qz';let v='',miss=0,done=0,h='';snd('flip');
+ const bills=q.pay?`<div class="bills">${billsOf(q.pay).slice(0,8).map(x=>`<b>${x}원</b>`).join('')}</div>`:'';
+ const eq=q.eq?q.eq.split('□'):[`${q.a} ${q.t==='add'?'+':'−'} ${q.b} = `,''];
+ const draw=c=>{s.innerHTML=`<div class="L"><h2>🧮 ${done===1?'딩동댕! ⭐':done===2?'같이 풀어 봐요':N(p)+' 계산 퀴즈'}</h2><p class="st">${q.st}</p>${q.nt?`<p class="nt">${q.nt}</p>`:''}${bills}<div class="eq ${q.eq?'w':''}"><span>${eq[0]}</span><u class="${c||''}">${v||'?'}</u>${eq[1]?`<span>${eq[1]}</span>`:''}<small>${q.eq?'':q.unit}</small></div>${h?`<div class="hn">${h}</div>`:''}</div><div class="R">${done?'<div class="op" style="margin-top:4px"><button class="y" data-q="n">계속하기</button></div>':`<div class="kp">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-q="${n}">${n}</button>`).join('')}<button class="d" data-q="d" aria-label="지우기">⌫</button><button data-q="0">0</button><button class="y" data-q="ok">확인</button></div>${h?'':'<div class="op" style="margin-top:8px"><button data-q="h">💡 도움말 보기</button></div>'}`}</div>`};
+ const lv=d=>{cfg.lv=cfg.lv||{};cfg.lv[p.id]=clamp(LV(p)+d,0,2);LS.s('wt_cfg',cfg)};
+ window.QT={q,press:k=>key(k)};
+ const key=k=>{if(g!==gen)return;if(done){if(k==='n'){w.classList.add('hide');s.onclick=null;panels();res()}return}
+  if(k==='h'){h=hint(q);p.run=0;return draw()}if(k==='d'){v=v.slice(0,-1);snd('click');return draw()}
+  if(k==='ok'){if(!v)return;if(+v===q.ans){done=1;p.star++;snd('good');buzz(40);h='';if(!miss&&(p.run=(p.run||0)+1)>=3){p.run=0;lv(1)}return draw('ok')}
+   miss++;p.run=0;snd('bad');h=hint(q);if(miss>1){done=2;lv(-1);h+=`<br><b>정답은 ${q.ans}${q.unit}이에요!</b>`;v=''+q.ans;return draw('ok')}draw('no');v='';return}
+  if(v.length<4){v=v==='0'?k:v+k;snd('click');draw()}};
+ s.onclick=e=>{const b=e.target.closest('[data-q]');if(b)key(b.dataset.q)};draw();s.scrollTop=0;w.classList.remove('hide')})}
 /* ---------- 이동 ---------- */
 const xy=i=>{const s=i/10|0,k=i%10,d=k?100+k*100:75;return s===0?[1200-d,1125]:s===1?[75,1200-d]:s===2?[d,75]:[1125,d]};
 const spot=(p,i)=>{const a=S.P.filter(q=>!q.out&&q.pos===i),n=a.length,k=Math.max(0,a.indexOf(p)),c=xy(i);return n<2?c:[c[0]+(k%2?24:-24),c[1]+(n>2?(k>1?26:-22):0)]};
 function settle(){if(FAST)return;S.P.forEach(p=>{if(!p.out&&!p.mv){[p.x,p.y]=spot(p,p.pos)}})}
 async function step(p,n,o={}){const d=n<0?-1:1;p.mv=1;FO=p;for(let k=0;k<Math.abs(n);k++){const q=(p.pos+d+40)%40;if(!FAST){const a=[p.x,p.y],b=xy(q);await tween(o.quick?70:210,u=>{p.x=lerp(a[0],b[0],u);p.y=lerp(a[1],b[1],u);p.z=Math.sin(u*Math.PI)*(o.quick?14:46)});snd('step',k)}p.pos=q;
-  if(d>0&&q===0&&!o.nopay)gain(p,SAL,`${N(p)}가 월급 20만원을 받았어요!`);if(o.world&&q===20)await fund(p)}
+  if(d>0&&q===0&&!o.nopay){await ask(p,'gain',SAL,'월급');gain(p,SAL,`${N(p)}가 월급 20만원을 받았어요!`)}if(o.world&&q===20)await fund(p)}
  p.mv=0;settle();await wait(260)}
-async function fly(p,i){if(!FAST){p.mv=1;FO=p;p.rk8=1;snd('rocket');const a=[p.x,p.y],b=xy(i);await tween(1300,u=>{const e=easeInOut(u);p.x=lerp(a[0],b[0],e);p.y=lerp(a[1],b[1],e);p.z=Math.sin(u*Math.PI)*220});p.rk8=0;p.mv=0}const back=i<=p.pos;p.pos=i;settle();if(back)gain(p,SAL,`${N(p)}가 출발을 지나 월급을 받았어요!`);await wait(500)}
+async function fly(p,i){if(!FAST){p.mv=1;FO=p;p.rk8=1;snd('rocket');const a=[p.x,p.y],b=xy(i);await tween(1300,u=>{const e=easeInOut(u);p.x=lerp(a[0],b[0],e);p.y=lerp(a[1],b[1],e);p.z=Math.sin(u*Math.PI)*220});p.rk8=0;p.mv=0}const back=i<=p.pos;p.pos=i;settle();if(back){await ask(p,'gain',SAL,'월급');gain(p,SAL,`${N(p)}가 출발을 지나 월급을 받았어요!`)}await wait(500)}
 async function fund(p){if(S.pot){const k=S.pot;S.pot=0;gain(p,k,`${N(p)}가 복지기금 ${won(k)}을 받았어요!`);face(p,'happy');await wait(900)}else{msg('아직 모인 기금이 없어요.');await wait(700)}}
 /* ---------- 컴퓨터 생각 ---------- */
 const danger=p=>{let t=0;for(const i in S.own)if(S.P[S.own[i].o]!==p)t=Math.max(t,toll(+i));return t};
@@ -482,28 +534,28 @@ const free=()=>B.map((_,i)=>i).filter(i=>isP(i)&&!S.own[i]);
 async function build(p,i){if(B[i].t!=='city')return;while(true){const L=buildOpts(i);if(!L.length)return;let x;
  if(p.hu){const c=await choose(`<h2>${nm(i)}에 건물을 지을까요?</h2><p>가진 돈 ${won(p.m)}</p>`,[...L.map(o=>({t:`${o.e} ${o.n} ${won(o.c)}`,sm:`통행료 ${won(o.t)}`,v:o,dis:p.m<o.c})),{t:'안 지을래요',v:null}]);if(!c)return;x=c}
  else{const r=reserve(p);x=L.filter(o=>p.m-o.c>=r).sort((a,b)=>b.t-a.t)[0];if(!x)return}
- p.m-=x.c;S.own[i]=x.s;if(!FAST){snd('hammer');delta(p,-x.c);dirty();panels();POP={i,t:performance.now()};face(p,'happy');say(p,'build');msg(`${N(p)}가 ${nm(i)}에 ${jo(x.n.replace(' 하나 더',''),'을','를')} 지었어요!`)}await wait(1100);if(!S.sum)return}}
+ await ask(p,'pay',x.c,x.n.replace(' 하나 더','')+' 짓는 값');p.m-=x.c;S.own[i]=x.s;if(!FAST){snd('hammer');delta(p,-x.c);dirty();panels();POP={i,t:performance.now()};face(p,'happy');say(p,'build');msg(`${N(p)}가 ${nm(i)}에 ${jo(x.n.replace(' 하나 더',''),'을','를')} 지었어요!`)}await wait(1100);if(!S.sum)return}}
 async function land(p){const i=p.pos,b=B[i];
  if(isP(i)){const o=S.own[i];
   if(!o){let y;if(p.hu)y=p.m>=b.p?await choose(`<h2>${jo(nm(i),'을','를')} 살까요?</h2><p>가진 돈 ${won(p.m)}</p>`+deed(i),[{t:`💰 ${won(b.p)}에 살래요`,v:1,y:1},{t:'안 살래요',v:0}]):(await choose(`<h2>돈이 모자라 살 수 없어요</h2><p>가진 돈 ${won(p.m)}</p>`+deed(i),[{t:'확인',v:0,y:1}]));
    else y=p.m-b.p>=(b.t==='spot'?200:Math.min(reserve(p),400));
-   if(y){p.m-=b.p;S.own[i]={o:S.P.indexOf(p),v:0,b:0,h:0};if(!FAST){snd('good');delta(p,-b.p);dirty();panels();POP={i,t:performance.now()};face(p,'happy');say(p,'buy');msg(`${N(p)}가 ${jo(nm(i),'을','를')} ${won(b.p)}에 샀어요!`)}await wait(1100);if(S.inst)await build(p,i)}else if(!p.hu){msg(`${N(p)}는 ${jo(nm(i),'을','를')} 사지 않았어요.`);await wait(700)}
+   if(y){await ask(p,'pay',b.p,nm(i)+' 땅값');p.m-=b.p;S.own[i]={o:S.P.indexOf(p),v:0,b:0,h:0};if(!FAST){snd('good');delta(p,-b.p);dirty();panels();POP={i,t:performance.now()};face(p,'happy');say(p,'buy');msg(`${N(p)}가 ${jo(nm(i),'을','를')} ${won(b.p)}에 샀어요!`)}await wait(1100);if(S.inst)await build(p,i)}else if(!p.hu){msg(`${N(p)}는 ${jo(nm(i),'을','를')} 사지 않았어요.`);await wait(700)}
   }else if(S.P[o.o]===p){msg(`${N(p)}의 땅 ${nm(i)}에 다시 왔어요!`);await wait(500);await build(p,i)}
   else await charge(p,S.P[o.o],toll(i),`${nm(i)} 통행료`)}
  else if(b.t==='key'){const c=S.deck.length?S.deck.pop():(S.deck=shuffle(S.used),S.used=[],S.deck.pop());const k=KEYS[c];msg(`${N(p)}가 행운열쇠를 뽑아요!`);await wait(400);await showCard(p,k);if(k.k!=='pass'&&k.k!=='radio')S.used.push(c);await key(p,k)}
  else if(b.t==='jail'){p.jail=3;if(!FAST){snd('bad');face(p,'sad',2500);msg(`${N(p)}가 무인도에 도착했어요. 3번 쉬어요.`);panels()}await wait(1300)}
  else if(b.t==='fund'){await fund(p)}
  else if(b.t==='space'){p.space=p.space||1;msg(`${N(p)}는 다음 차례에 어디든 갈 수 있어요!`);face(p,'happy');await wait(1300)}
- else if(b.t==='tax'){msg(`${N(p)}가 복지기금 15만원을 내요.`);await wait(500);await pay(p,FUND,'pot');await wait(700)}}
+ else if(b.t==='tax'){msg(`${N(p)}가 복지기금 15만원을 내요.`);await wait(500);await pay(p,FUND,'pot','복지기금');await wait(700)}}
 async function charge(p,to,t,why){
  if(p.pass){let u;if(p.hu)u=await choose(`<h2>${why} ${won(t)}</h2><p>주인은 ${N(to)}예요. 무료 통과권이 ${p.pass}장 있어요.</p>`,[{t:'🎫 무료 통과권 쓰기',v:1,y:1},{t:`${won(t)} 내기`,v:0}]);else u=t>=300||p.m<t;
   if(u){p.pass--;S.used.push(12);snd('good');msg(`${N(p)}가 무료 통과권을 썼어요!`);if(!FAST)panels();await wait(1200);return}}
- else if(p.hu)await choose(`<h2>${why} ${won(t)}</h2><p>주인은 ${N(to)}예요.${p.m<t?`<br>지금 ${won(p.m)}밖에 없어요!`:`<br>내고 나면 ${won(p.m-t)}이 남아요.`}</p>`,[{t:`${won(t)} 내기`,v:1,y:1}]);
- msg(`${N(p)}가 ${N(to)}에게 ${won(t)}을 내요.`);if(await pay(p,t,to)){face(p,'sad');say(p,'pay');face(to,'happy');await wait(1300)}}
+ else if(p.hu)await choose(`<h2>${why} ${won(t)}</h2><p>주인은 ${N(to)}예요.${p.m<t?`<br>지금 ${won(p.m)}밖에 없어요!`:`<br>가진 돈은 ${won(p.m)}이에요.`}</p>`,[{t:`${won(t)} 내기`,v:1,y:1}]);
+ msg(`${N(p)}가 ${N(to)}에게 ${won(t)}을 내요.`);if(await pay(p,t,to,why)){face(p,'sad');say(p,'pay');face(to,'happy');await wait(1300)}}
 async function key(p,k){
- if(k.k==='money'){if(k.a>0){gain(p,k.a);await wait(700)}else if(await pay(p,-k.a))await wait(700)}
+ if(k.k==='money'){if(k.a>0){await ask(p,'gain',k.a,'상금');gain(p,k.a);await wait(700)}else if(await pay(p,-k.a,null,k.a===-100?'수업료':k.e==='🤕'?'병원비':'벌금'))await wait(700)}
  else if(k.k==='pass'||k.k==='radio'){p[k.k]++;if(!FAST){snd('good');panels()}await wait(500)}
- else if(k.k==='fee'){let t=0;own(p).forEach(i=>{const o=S.own[i];t+=o.v*k.a[0]+o.b*k.a[1]+o.h*k.a[2]});msg(t?`${N(p)}가 ${won(t)}을 내요.`:'건물이 없어서 안 내도 돼요!');await wait(600);await pay(p,t);await wait(600)}
+ else if(k.k==='fee'){let t=0;own(p).forEach(i=>{const o=S.own[i];t+=o.v*k.a[0]+o.b*k.a[1]+o.h*k.a[2]});msg(t?`${N(p)}가 ${won(t)}을 내요.`:'건물이 없어서 안 내도 돼요!');await wait(600);await pay(p,t,null,k.n+' 값');await wait(600)}
  else if(k.k==='bday'){for(const q of alive())if(q!==p&&!p.out)await pay(q,1,p);await wait(700)}
  else if(k.k==='talent'){let s=0,n=0;for(const q of alive()){if(q===p)continue;n++;s+=q.hu&&!FAST?await choose(`<h2>${N(q)}가 점수를 주세요</h2><p>${N(p)}의 장기자랑은 몇 점인가요?</p>`,[3,5,8,10].map(v=>({t:v+'점',v,y:v===10})),{row:1}):pick([5,7,8,10])}const a=Math.round(s/n)*10;gain(p,a,`장기자랑 ${a/10}점! ${won(a)}을 받았어요.`);await wait(1200)}
  else if(k.k==='half'){const L=own(p).sort((a,b)=>worth(b)-worth(a));if(L.length){sell(p,L[0]);face(p,'sad')}else msg('팔 땅이 없어서 그냥 지나가요!');await wait(1400)}
@@ -513,26 +565,27 @@ async function key(p,k){
   if(k.free)p.space=2;await step(p,(k.to-p.pos+40)%40,{quick:1,nopay:k.nopay});if(k.to)await land(p)}}
 /* ---------- 차례 ---------- */
 let POP=null,FO=null,ACT=null,PICK=null;
-const action=()=>new Promise(r=>{ACT=r;bar()});
+let GUARD=0;const action=()=>new Promise(r=>{ACT=r;bar()});
 function bar(){const p=S&&S.P[S.cur];$('roll').disabled=$('mine').disabled=!ACT;if(p)$('roll').textContent=ACT&&p.jail?'🎲 같은 수 나와라!':ACT?'🎲 주사위 굴리기':p.hu?'🎲 주사위 굴리기':`🤖 ${N(p)} 차례`}
 async function ready(p){FO=null;if(!p.hu){await wait(650);return}while(true){const a=await action();ACT=null;bar();if(a==='roll')return;await manage(p)}}
 async function roll(p){const a=1+Math.random()*6|0,b=1+Math.random()*6|0;if(!FAST){snd('dice');buzz(30);spin(0,a);spin(1,b);$('sum').textContent='';$('dice').classList.add('on');await wait(950);snd('pat');$('sum').textContent=`${a} + ${b} = ${a+b}${a===b?'  더블!':''}`;await wait(a===b?1100:800);$('dice').classList.remove('on');await wait(120)}return[a,b]}
 async function turn(p){
+ if(!FAST)bar();
  if(p.space&&p.pos===30){const co=S.own[32],ow=co&&S.P[co.o]!==p&&p.space!==2?S.P[co.o]:null,fee=ow?TRIP:0;let y=1,to;
-  if(p.hu)y=p.m<fee?0:await choose(`<h2>🚀 우주여행을 떠날까요?</h2><p>${fee?`컬럼비아호 주인 ${N(ow)}에게 ${won(fee)}을 내고, `:'공짜로 '}가고 싶은 곳 어디든 갈 수 있어요.</p>`,[{t:'떠날래요!',v:1,y:1},{t:'주사위를 굴릴래요',v:0}]);
+  if(p.hu)y=p.m<fee?(await choose(`<h2>우주여행 요금이 모자라요</h2><p>컬럼비아호 주인 ${N(ow)}에게 ${won(fee)}을 내야 해요. 이번에는 주사위를 굴려요.</p>`,[{t:'확인',v:0,y:1}])):await choose(`<h2>🚀 우주여행을 떠날까요?</h2><p>${fee?`컬럼비아호 주인 ${N(ow)}에게 ${won(fee)}을 내고, `:'공짜로 '}가고 싶은 곳 어디든 갈 수 있어요.</p>`,[{t:'떠날래요!',v:1,y:1},{t:'주사위를 굴릴래요',v:0}]);
   else{const F=free().filter(i=>B[i].p+fee<=p.m).sort((a,b)=>B[b].r[0]*3+B[b].p-B[a].r[0]*3-B[a].p),M=own(p).filter(i=>buildOpts(i).some(o=>o.c+fee+reserve(p)<=p.m)).sort((a,b)=>Math.max(...buildOpts(b).map(o=>o.t))-Math.max(...buildOpts(a).map(o=>o.t)));to=M.length&&(!F.length||F[0]<30&&!S.inst&&p.m>1200)?M[0]:F[0];if(to==null)to=S.pot>=200?20:0;if(p.m<fee+100)y=0}
-  p.space=0;if(y){if(fee&&!await pay(p,fee,ow))return false;if(p.hu){msg('가고 싶은 칸을 콕 눌러 주세요!');while(true){to=await new Promise(r=>PICK=r);PICK=null;if(to!==30&&await choose(cellInfo(to),[{t:`🚀 ${ro(nm(to))} 출발!`,v:1,y:1},{t:'다시 고를래요',v:0}]))break}}
+  p.space=0;if(y){if(fee&&!await pay(p,fee,ow,'우주여행 요금'))return false;if(p.hu){msg('가고 싶은 칸을 콕 눌러 주세요!');while(true){to=await new Promise(r=>PICK=r);PICK=null;if(to!==30&&await choose(cellInfo(to),[{t:`🚀 ${ro(nm(to))} 출발!`,v:1,y:1},{t:'다시 고를래요',v:0}]))break}}
    msg(`${N(p)}가 ${ro(nm(to))} 날아가요!`);await fly(p,to);if(to)await land(p);return false}}
  if(p.jail){
   if(p.radio){let u=p.hu?await choose('<h2>📻 무전기를 쓸까요?</h2><p>무인도에서 바로 나올 수 있어요.</p>',[{t:'구조 요청!',v:1,y:1},{t:'아껴 둘래요',v:0}]):free().length>5;if(u){p.radio--;S.used.push(2);p.jail=0;msg(`${N(p)}가 무전기로 구조됐어요!`);if(!FAST)panels();await wait(800)}}
   if(p.jail){msg(`${N(p)} 무인도! ${p.jail}번 남았어요. 같은 수가 나오면 탈출!`);await ready(p);const[a,b]=await roll(p);if(a===b){p.jail=0;msg('무인도 탈출!');snd('good');face(p,'happy');if(!FAST)panels();await step(p,a+b);await land(p)}else{p.jail--;msg(p.jail?`탈출 실패! ${p.jail}번 더 쉬어요.`:'다음 차례에는 나갈 수 있어요!');if(!FAST)panels();await wait(1100)}return false}}
- msg(p.hu?`${N(p)} 차례! 주사위를 굴려요.`:`${N(p)} 차례예요.`);await ready(p);const[a,b]=await roll(p);await step(p,a+b);await land(p);return a===b&&!p.out&&!p.jail}
+ msg(p.hu?`${N(p)} 차례! 주사위를 굴려요.`:`${N(p)} 차례예요.`);await ready(p);const[a,b]=await roll(p);msg(`${N(p)}가 ${a+b}칸 가요!`);await step(p,a+b);if(!p.hu)p.ld=1;await land(p);p.ld=0;return a===b&&!p.out&&!p.jail}
 async function loop(max=1e9){const g=gen;while(alive().length>1&&S.turn<max){if(!FAST){settle();panels();LS.s('wt_save',S,)}const p=S.P[S.cur];if(!FAST&&S.shown!==S.turn&&p.hu&&S.P.filter(q=>q.hu&&!q.out).length>1){S.shown=S.turn;msg(`${N(p)} 차례예요.`);await choose(`<h2><img src="${portraitURL(CH[p.id],'happy')}" width="110"><br>${N(p)} 차례예요!</h2><p>휴대폰을 ${N(p)}에게 건네주세요.</p>`,[{t:'준비됐어요',v:1,y:1}])}
   const ag=await turn(p);if(g!==gen)return;
   if(!FAST&&!S.watch&&S.P.some(q=>q.hu)&&!S.P.some(q=>q.hu&&!q.out)&&alive().length>1){if(await choose('<h2>아쉽지만 여행이 끝났어요</h2><p>컴퓨터 친구들의 게임을 더 볼까요?</p>',[{t:'결과 보기',v:0,y:1},{t:'더 구경할래요',v:1}]))S.watch=1;else break}
   if(ag){msg(`같은 수! ${N(p)}가 한 번 더 굴려요.`);await wait(700)}else{S.turn++;do S.cur=(S.cur+1)%S.P.length;while(S.P[S.cur].out)}}
  if(!FAST)finish()}
-function newGame(sel,hum,o){const n=sel.length,st=3330*(n===2?2:1);const deck=shuffle(KEYS.map((_,i)=>i));return{P:shuffle([...sel]).map(id=>({id,hu:+!!hum[id],m:st,pos:0,jail:0,space:0,pass:0,radio:0,out:0,z:0})),own:{},pot:0,deck,used:[],cur:0,turn:1,inst:+o.inst,sum:+o.sum}}
+function newGame(sel,hum,o){const n=sel.length,st=3330*(n===2?2:1);const deck=shuffle(KEYS.map((_,i)=>i));return{P:shuffle([...sel]).map(id=>({id,hu:+!!hum[id],m:st,pos:0,jail:0,space:0,pass:0,radio:0,out:0,z:0,star:0,qs:0})),own:{},pot:0,deck,used:[],cur:0,turn:1,inst:+o.inst,sum:+o.sum,quiz:+cfg.quiz}}
 /* ---------- 그림 ---------- */
 const cv=$('cv'),g=cv.getContext('2d');let W=0,H=0,D=1,ST=null,cam={x:600,y:600,z:1},zoom=false;
 function resize(){const r=$('bw').getBoundingClientRect();if(!r.width)return;D=Math.min(3,devicePixelRatio||1);W=r.width;H=r.height;cv.width=W*D;cv.height=H*D}addEventListener('resize',resize);if(window.ResizeObserver)new ResizeObserver(()=>{const w=W,h=H;resize();if(w!==W||h!==H)ST=null}).observe($('bw'));
@@ -570,35 +623,37 @@ function stat(){const s=document.createElement('canvas'),q=Math.min(2,Math.max(1
  globe(c,600,500,170);c.lineJoin='round';c.textAlign='center';c.textBaseline='middle';c.font=font(78);c.strokeStyle='#fff';c.lineWidth=16;c.strokeText('1학년 1반 세계여행',600,730);c.fillStyle='#1f6fb2';c.fillText('1학년 1반 세계여행',600,730);
  for(let k=3;k>=0;k--){c.save();c.translate(420+k*3,868-k*3);c.rotate(-.12);c.fillStyle=k?'#d99c12':'#f7c12f';rr(c,-85,-55,170,110,14);c.fill();c.strokeStyle='#fff';c.lineWidth=4;rr(c,-76,-46,152,92,9);c.stroke();if(!k){c.font='46px sans-serif';c.fillStyle='#5a3300';c.fillText('🔑',0,-12);ctr(c,'행운열쇠',0,29,140,25,'#5a3300')}c.restore()}
  for(let i=0;i<40;i++){const b=B[i],[x,y,w,h]=rect(i),cx=x+w/2,cy=y+h/2,o=S&&S.own[i],sd=i/10|0;c.fillStyle='#fffdf6';c.fillRect(x,y,w,h);
-  if(b.t==='city'||b.t==='spot'){const st=strip(i);let ax=sd===1?cx-20:sd===3?cx+20:cx,ay=sd===0?cy+20:sd===2?cy-20:cy,aw=sd%2?104:94;if(o){c.fillStyle=CH[S.P[o.o].id].col+'38';c.fillRect(x,y,w,h)}c.fillStyle=b.t==='city'?GC[b.g]:'#a98adf';c.fillRect(...st);const T=b.n.split('|');
+  if(b.t==='city'||b.t==='spot'){const st=strip(i);let ax=sd===1?cx-20:sd===3?cx+20:cx,ay=sd===0?cy+20:sd===2?cy-20:cy,aw=sd%2?104:94;if(o){c.fillStyle=CH[S.P[o.o].id].col+'5c';c.fillRect(x,y,w,h)}c.fillStyle=b.t==='city'?GC[b.g]:'#a98adf';c.fillRect(...st);const T=b.n.split('|');
    if(b.fl)flag(c,b.fl,ax-21,ay-46,42,28);else{c.font='30px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillStyle='#000';c.fillText(b.ic,ax,ay-31)}
-   if(T[1]){ctr(c,T[0],ax,ay-6,aw,20,'#22324a');ctr(c,T[1],ax,ay+14,aw,20,'#22324a')}else ctr(c,T[0],ax,ay+4,aw,T[0].length<4?31:27,'#22324a');ctr(c,won(b.p).slice(0,-1),ax,ay+34,aw,21,'#5a6b80');
+   if(T[1]){ctr(c,T[0],ax,ay-6,aw,20,'#22324a');ctr(c,T[1],ax,ay+14,aw,20,'#22324a')}else ctr(c,T[0],ax,ay+4,aw,T[0].length<4?31:27,'#22324a');if(o){const q=CH[S.P[o.o].id],pw=sd%2?98:88;c.fillStyle=q.col;rr(c,ax-pw/2,ay+21,pw,28,7);c.fill();ctr(c,q.name.slice(1)+' 땅',ax,ay+36,pw-6,22,'#fff')}else ctr(c,won(b.p).slice(0,-1),ax,ay+34,aw,21,'#5a6b80');
    if(o){const q=CH[S.P[o.o].id].col;c.fillStyle=q;sd===0?c.fillRect(x,y+h-10,w,10):sd===1?c.fillRect(x,y,10,h):sd===2?c.fillRect(x,y,w,10):c.fillRect(x+w-10,y,10,h)}}
   else{const Z={start:['🏁','#ffe3e3','출발'],jail:['🏝️','#d3f3ff','무인도'],fund:['🎁','#e4f8dc','복지기금'],space:['🚀','#312a63','우주여행'],key:['🔑','#fff0b8','행운열쇠'],tax:['💝','#ffe6f0','기금 15만']}[b.t];c.fillStyle=Z[1];c.fillRect(x,y,w,h);const co=!(i%10);c.fillStyle='#000';c.textAlign='center';c.textBaseline='middle';c.font=`${co?64:42}px sans-serif`;c.fillText(Z[0],cx,cy-(co?20:18));ctr(c,Z[2],cx,cy+(co?42:26),w-10,co?31:25,b.t==='space'?'#fff':'#22324a');if(b.t==='start')ctr(c,'월급 20만',cx,cy+64,130,17,'#b3323f');}
   c.strokeStyle='#22324a';c.lineWidth=3;c.strokeRect(x,y,w,h)}
  return{s}}
 const IMG={};function tok(id,x){const k=id+x;if(!IMG[k]){const n=document.createElement('canvas');n.width=n.height=260;drawGirl(n.getContext('2d'),CH[id],130,150,105,x,.5);IMG[k]=n}return IMG[k]}
 function frame(t){requestAnimationFrame(frame);if(!S||!W||$('game').classList.contains('hide'))return;if(!ST)ST=stat();
- const base=Math.min(W,H)/1240,f=(FO&&FO.mv)||zoom?FO||S.P[S.cur]:null,z=f&&!PICK?Math.min(2.2,Math.max(1.35,820/Math.min(W,H))):1,vw=W/(base*z)/2,vh=H/(base*z)/2;let tx=600,ty=600;if(z>1){const q=(v,h)=>h>=620?600:clamp(v,h-20,1220-h);tx=q(f.x,vw);ty=q(f.y,vh)}
+ const base=Math.min(W,H)/1240,f=(FO&&(FO.mv||FO.ld))||zoom?FO||S.P[S.cur]:null,z=f&&!PICK?Math.min(2.2,Math.max(1.35,820/Math.min(W,H))):1,vw=W/(base*z)/2,vh=H/(base*z)/2;let tx=600,ty=600;if(z>1){const q=(v,h)=>h>=620?600:clamp(v,h-20,1220-h);tx=q(f.x,vw);ty=q(f.y,vh)}
  cam.x=lerp(cam.x,tx,.12);cam.y=lerp(cam.y,ty,.12);cam.z=lerp(cam.z,z,.1);const k=base*cam.z*D;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cv.width,cv.height);g.setTransform(k,0,0,k,cv.width/2-cam.x*k,cv.height/2-cam.y*k);
  g.imageSmoothingQuality='high';g.drawImage(ST.s,-20,-20,1240,1240);
  // 기금
  g.fillStyle='#fff';rr(g,680,815,220,106,18);g.fill();g.strokeStyle='#7bc05c';g.lineWidth=5;g.stroke();ctr(g,'🎁 복지기금',790,844,200,27,'#3f7d25');ctr(g,won(S.pot),790,888,200,35,'#22324a');
- for(const i of Object.keys(S.own).map(Number).sort((a,b)=>rect(a)[1]-rect(b)[1])){const o=S.own[i],L=[...Array(o.v).fill('v'),...(o.b?['b']:[]),...(o.h?['h']:[])];if(!L.length)continue;const[x,y,w,h]=strip(i),pop=POP&&POP.i===i?clamp((t-POP.t)/450,0,1):1,s=(L.length>2?.95:1.25)*(pop<1?1.5-.5*pop:1),vt=h>w,n=L.length;L.forEach((q,j)=>{const u=(j+1)/(n+1);house(g,q,vt?x+w/2:x+w*u,vt?y+h*u+16:y+h-3,s)})}
+ for(const i of Object.keys(S.own).map(Number).sort((a,b)=>rect(a)[1]-rect(b)[1])){const o=S.own[i],L=[...Array(o.v).fill('v'),...(o.b?['b']:[]),...(o.h?['h']:[])];if(!L.length)continue;const[x,y,w,h]=strip(i),pop=POP&&POP.i===i?clamp((t-POP.t)/450,0,1):1,tp=y>0&&y<150&&h<w,s=(L.length>2?.95:tp?1:1.25)*(pop<1?1.5-.5*pop:1),vt=h>w,n=L.length;L.forEach((q,j)=>{const u=(j+1)/(n+1);house(g,q,vt?x+w/2:x+w*u,vt?y+h*u+16:y+h+(tp?12:-3),s)})}
+ for(const k in S.own){const i=+k,q=CH[S.P[S.own[i].o].id],s=i/10|0,[x,y,w,h]=rect(i),bx=s===1?198:s===3?1003:x+w/2+({1:-70,21:70,29:-66,28:-36,27:-6}[i]||0),by=s===0?986:s===2?206:y+h/2-(i===11?86:0),tx=s===1?152:s===3?1048:x+w/2,ty=s===0?1048:s===2?152:y+h/2,a=Math.atan2(ty-by,tx-bx),pp=POP&&POP.i===i?clamp((t-POP.t)/600,0,1):1,z=pp<1?1+Math.sin(pp*Math.PI)*.9:1;g.save();g.translate(bx,by);g.scale(z,z);g.fillStyle=q.col;g.beginPath();g.moveTo(Math.cos(a)*47,Math.sin(a)*47);g.arc(0,0,35,a+.5,a-.5+TAU);g.closePath();g.fill();g.fillStyle=q.lt;circ(g,0,0,30);g.fill();g.save();circ(g,0,0,30);g.clip();g.drawImage(tok(q.id,'idle'),-41,-43,82,82);g.restore();g.restore()}
  if(PICK){g.fillStyle=`rgba(255,216,74,${.16+.12*Math.sin(t/200)})`;for(let i=0;i<40;i++)if(i!==30)g.fillRect(...rect(i))}
  const cp=S.P[S.cur];if(!cp.out&&!cp.mv){const r=58+Math.sin(t/180)*6;g.strokeStyle='#ffd84a';g.lineWidth=8;circ(g,cp.x,cp.y,r);g.stroke();g.strokeStyle=CH[cp.id].col;g.lineWidth=3;g.stroke()}
  [...S.P].filter(p=>!p.out).sort((a,b)=>(a.mv||0)-(b.mv||0)||a.y-b.y).forEach(p=>{const c=CH[p.id],v=VX[p.id],x=v&&v.t>t?v.x:((t/1000+c.blink)%3.7<.13?'blink':'idle');g.fillStyle='#0004';ell(g,p.x,p.y+34,38-(p.z||0)*.05,13);g.fill();const y=p.y-(p.z||0);g.fillStyle=c.col;circ(g,p.x,y,45);g.fill();g.fillStyle=c.lt;circ(g,p.x,y,39);g.fill();g.save();g.beginPath();g.rect(p.x-60,y-80,120,80);g.arc(p.x,y,39,0,Math.PI);g.clip();g.drawImage(x==='blink'?tokBlink(p.id):tok(p.id,x),p.x-54,y-56,108,108);g.restore();if(p.rk8){g.font='60px sans-serif';g.textAlign='center';g.fillText('🚀',p.x+52,y+20)}
   const b=BUB[p.id];if(b&&b.t>t){g.font=font(25);const w=g.measureText(b.s).width+30,bx=clamp(p.x,w/2+4,1196-w/2),up=y>150?-1:1,by=y+up*(up<0?88:74);g.fillStyle='#fff';g.strokeStyle=c.col;g.lineWidth=4;rr(g,bx-w/2,by-23,w,46,20);g.fill();g.stroke();g.fillStyle='#22324a';g.textAlign='center';g.textBaseline='middle';g.fillText(b.s,bx,by+1)}})}
 function tokBlink(id){const k=id+'_b';if(!IMG[k]){const n=document.createElement('canvas');n.width=n.height=260;drawGirl(n.getContext('2d'),CH[id],130,150,105,'idle',3.7-CH[id].blink+.05);IMG[k]=n}return IMG[k]}
 const PU={};const pu=id=>PU[id]||(PU[id]=portraitURL(CH[id],'idle'));
-function panels(){$('ps').innerHTML=S.P.map((p,i)=>{const c=CH[p.id],d=DL[p.id],on=d&&performance.now()-d.t<1500;return `<div class="pl ${i===S.cur&&!p.out?'act':''} ${p.out?'out':''}" style="--c:${c.col}"><img src="${pu(p.id)}" alt=""><div class="i"><div class="n" style="color:${c.col}">${c.name} ${p.hu?'':'🤖'}${p.jail?'🏝️':''}${p.space?'🚀':''}</div><div class="m">${p.out?'여행 끝':won(p.m)}</div><div class="s">땅 ${own(p).length}곳${p.pass?' 🎫'+p.pass:''}${p.radio?' 📻'+p.radio:''}</div></div>${on?`<div class="d" style="color:${d.k>0?'#1c8a3c':'#d22d3d'};animation-delay:-${(performance.now()-d.t)|0}ms">${d.k>0?'+':''}${won(d.k)}</div>`:''}</div>`}).join('')}
+function panels(){$('ps').innerHTML=S.P.map((p,i)=>{const c=CH[p.id],d=DL[p.id],on=d&&performance.now()-d.t<1500;return `<div data-i="${i}" class="pl ${i===S.cur&&!p.out?'act':''} ${p.out?'out':''}" style="--c:${c.col}"><img src="${pu(p.id)}" alt=""><div class="i"><div class="n" style="color:${c.col}">${c.name} ${p.hu?'':'🤖'}${p.jail?'🏝️':''}${p.space?'🚀':''}${p.star?'⭐'+p.star:''}</div><div class="m">${p.out?'여행 끝':won(p.m)}</div><div class="s">땅 ${own(p).length}곳${p.pass?' 🎫'+p.pass:''}${p.radio?' 📻'+p.radio:''}</div></div>${on?`<div class="d" style="color:${d.k>0?'#1c8a3c':'#d22d3d'};animation-delay:-${(performance.now()-d.t)|0}ms">${d.k>0?'+':''}${won(d.k)}</div>`:''}</div>`}).join('')}
+$('ps').onclick=e=>{const d=e.target.closest('.pl');if(!d||!S)return;const p=S.P[d.dataset.i],c=CH[p.id],L=own(p).sort((a,b)=>a-b);snd('click');info(`<h2><img src="${pu(p.id)}" width="70" alt=""><br>${c.name}의 땅 ${L.length}곳</h2><div class="li">${L.map(i=>`<div><i style="background:${B[i].t==='city'?GC[B[i].g]:'#8a5bd0'}"></i><div class="g"><b>${nm(i)}</b> ${bl(i)} · 통행료 ${won(toll(i))}</div></div>`).join('')||'<p>아직 산 땅이 없어요.</p>'}</div>`)};
 /* 주사위 */
 const PIP={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]},FT={1:'',6:'rotateY(180deg)',3:'rotateY(90deg)',4:'rotateY(-90deg)',2:'rotateX(90deg)',5:'rotateX(-90deg)'},SH={1:[0,0],6:[0,180],3:[0,-90],4:[0,90],2:[-90,0],5:[90,0]},TN=[0,0];
 for(const d of[0,1])$('d'+d).innerHTML=[1,2,3,4,5,6].map(n=>`<div class="f f${n}" style="transform:${FT[n]} translateZ(31px)">${PIP[n].map(k=>`<i style="grid-area:${(k/3|0)+1}/${k%3+1}"></i>`).join('')}</div>`).join('');
 function spin(d,n){const e=$('d'+d),s=++TN[d];e.style.transition=`transform ${d?.95:.85}s cubic-bezier(.2,.7,.3,1)`;e.style.transform=`rotateX(${SH[n][0]+s*720}deg) rotateY(${SH[n][1]+s*(d?-720:720)}deg)`}
 /* ---------- 화면 ---------- */
-function show(w){for(const i of['title','game','end'])$(i).classList.toggle('hide',i!==w);['sheet','info','card'].forEach(i=>$(i).classList.add('hide'))}
-function play(s){gen++;S=s;ACT=PICK=null;FO=null;for(const o of[BUB,VX,DL])for(const k in o)delete o[k];S.P.forEach(p=>{p.mv=0;p.z=0;p.rk8=0;p.x=p.y=0});$('dice').classList.remove('on');dirty();show('game');resize();settle();panels();bar();SFX.init();loop()}
+function show(w){for(const i of['title','game','end'])$(i).classList.toggle('hide',i!==w);['sheet','info','card','quiz'].forEach(i=>$(i).classList.add('hide'))}
+function play(s){gen++;S=s;if(S.quiz==null)S.quiz=+cfg.quiz;ACT=PICK=null;FO=null;for(const o of[BUB,VX,DL])for(const k in o)delete o[k];S.P.forEach(p=>{p.mv=0;p.z=0;p.rk8=0;p.ld=0;p.star=p.star||0;p.qs=p.qs||0;p.x=p.y=0});$('dice').classList.remove('on');dirty();show('game');resize();settle();panels();bar();SFX.init();loop()}
 function title(){gen++;S=null;ACT=PICK=null;show('title');const s=LS.g('wt_save');$('cont').classList.toggle('hide',!s);setup()}
 function setup(){$('cs').innerHTML=CHARS.map(c=>{const s=cfg.sel.includes(c.id);return `<div class="c ${s?'sel':''}" style="--c:${c.col};--l:${c.lt}"><button class="pk" data-p="${c.id}" aria-pressed="${s}"><img src="${pu(c.id)}" alt=""><span class="nm">${c.name}</span></button><button class="wh" data-w="${c.id}">${cfg.hum[c.id]?'🙋 사람':'🤖 컴퓨터'}</button></div>`}).join('');document.querySelectorAll('.sg').forEach(s=>s.querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.v===+cfg[s.dataset.k])));const n=cfg.sel.length;$('start').disabled=n<2;$('start').textContent=n<2?'2명 이상 골라 주세요':'✈️ 여행 시작!';LS.s('wt_cfg',cfg)}
 $('cs').onclick=e=>{const b=e.target.closest('button');if(!b)return;SFX.init();snd('click');const p=b.dataset.p,w=b.dataset.w;if(w)cfg.hum[w]=cfg.hum[w]?0:1;else if(cfg.sel.includes(p))cfg.sel=cfg.sel.filter(i=>i!==p);else if(cfg.sel.length<4)cfg.sel.push(p);setup()};
@@ -606,12 +661,12 @@ document.querySelectorAll('.sg').forEach(s=>s.onclick=e=>{const b=e.target.close
 $('start').onclick=()=>play(newGame(cfg.sel,cfg.hum,cfg));$('cont').onclick=()=>{const s=LS.g('wt_save');s?play(s):title()};
 $('roll').onclick=()=>ACT&&ACT('roll');$('mine').onclick=()=>ACT&&ACT('mine');
 $('bSpd').onclick=()=>{spd=!spd;$('bSpd').classList.toggle('on',spd);msg(spd?'컴퓨터 친구들이 빨리 움직여요!':'보통 빠르기로 움직여요.')};$('bView').onclick=()=>{zoom=!zoom;$('bView').textContent=zoom?'🔍 전체':'🔍 크게'};
-cv.onclick=e=>{if(!S)return;const r=cv.getBoundingClientRect(),k=Math.min(W,H)/1240*cam.z,x=(e.clientX-r.left-W/2)/k+cam.x,y=(e.clientY-r.top-H/2)/k+cam.y;for(let i=0;i<40;i++){const[a,b,w,h]=rect(i);if(x>=a&&x<a+w&&y>=b&&y<b+h){snd('click');if(PICK)PICK(i);else info(cellInfo(i));return}}};
-const RULE=`<h2>📖 게임 방법</h2><div class="rl"><b>목표</b><div>세계 도시를 사서 통행료를 받고, 마지막까지 남는 친구가 이겨요.</div><b>처음 돈</b><div>3~4명이면 333만원, 2명이면 666만원으로 시작해요.</div><b>주사위</b><div>두 개를 굴려 더한 만큼 가요. 같은 수가 나오면 한 번 더 굴려요.</div><b>땅 사기</b><div>주인 없는 곳에 도착하면 살 수 있어요.</div><b>건물</b><div>내 땅에 다시 도착하면 별장, 빌딩, 호텔을 지을 수 있어요. ‘한 종류만’ 규칙에서는 더 큰 건물로 바꿀 때 모자란 값만 더 내요.</div><b>통행료</b><div>다른 친구의 땅에 도착하면 내요. 서울은 200만원이나 돼요!</div><b>월급</b><div>출발 칸을 지날 때마다 20만원을 받아요.</div><b>행운열쇠</b><div>30장 중 한 장을 뽑아 적힌 대로 해요.</div><b>무인도</b><div>3번 쉬어요. 같은 수가 나오거나 무전기를 쓰면 탈출해요.</div><b>우주여행</b><div>다음 차례에 원하는 칸으로 날아가요. 컬럼비아호 주인이 있으면 20만원을 내요.</div><b>복지기금</b><div>‘기금 내기’에서 15만원씩 모으고, 복지기금 칸에 온 친구가 모두 가져가요.</div><b>돈이 없으면</b><div>땅이나 건물을 반값에 팔아 내요. 다 팔아도 모자라면 여행이 끝나요.</div><b>칸 보기</b><div>판에서 궁금한 칸을 누르면 값과 통행료가 나와요.</div></div>`;
+cv.onclick=e=>{if(!S||performance.now()-GUARD<350)return;const r=cv.getBoundingClientRect(),k=Math.min(W,H)/1240*cam.z,x=(e.clientX-r.left-W/2)/k+cam.x,y=(e.clientY-r.top-H/2)/k+cam.y;for(let i=0;i<40;i++){const[a,b,w,h]=rect(i);if(x>=a&&x<a+w&&y>=b&&y<b+h){snd('click');if(PICK)PICK(i);else info(cellInfo(i));return}}};
+const RULE=`<h2>📖 게임 방법</h2><div class="rl"><b>목표</b><div>세계 도시를 사서 통행료를 받고, 마지막까지 남는 친구가 이겨요.</div><b>처음 돈</b><div>3~4명이면 333만원, 2명이면 666만원으로 시작해요.</div><b>주사위</b><div>두 개를 굴려 더한 만큼 가요. 같은 수가 나오면 한 번 더 굴려요.</div><b>땅 사기</b><div>주인 없는 곳에 도착하면 살 수 있어요.</div><b>건물</b><div>내 땅에 다시 도착하면 별장, 빌딩, 호텔을 지을 수 있어요. ‘한 종류만’ 규칙에서는 더 큰 건물로 바꿀 때 모자란 값만 더 내요.</div><b>통행료</b><div>다른 친구의 땅에 도착하면 내요. 서울은 200만원이나 돼요!</div><b>월급</b><div>출발 칸을 지날 때마다 20만원을 받아요.</div><b>행운열쇠</b><div>30장 중 한 장을 뽑아 적힌 대로 해요.</div><b>무인도</b><div>3번 쉬어요. 같은 수가 나오거나 무전기를 쓰면 탈출해요.</div><b>우주여행</b><div>다음 차례에 원하는 칸으로 날아가요. 컬럼비아호 주인이 있으면 20만원을 내요.</div><b>복지기금</b><div>‘기금 내기’에서 15만원씩 모으고, 복지기금 칸에 온 친구가 모두 가져가요.</div><b>돈이 없으면</b><div>땅이나 건물을 반값에 팔아 내요. 다 팔아도 모자라면 여행이 끝나요.</div><b>땅 주인</b><div>주인이 있는 칸에는 주인 얼굴과 이름표가 붙어요. 위쪽 친구 칸을 누르면 그 친구의 땅을 모두 볼 수 있어요.</div><b>계산 퀴즈</b><div>돈을 주고받을 때 거스름돈이나 합을 직접 계산해요. 맞히면 ⭐을 받고, 틀려도 돈은 그대로예요. 잘 풀수록 조금씩 어려워져요.</div><b>칸 보기</b><div>판에서 궁금한 칸을 누르면 값과 통행료가 나와요.</div></div>`;
 $('bRule').onclick=()=>info(RULE);
-function menu(){info(`<h2>잠깐 쉬어요</h2><div class="op"><button data-m="r">📖 게임 방법</button><button data-m="s">${SFX.on?'🔊 소리 끄기':'🔇 소리 켜기'}</button><button data-m="e">🏆 여기까지 하고 순위 보기</button><button data-m="t">🏠 처음으로 (이어하기 가능)</button></div>`,(s,w)=>{s.onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;s.onclick=null;const k=b.dataset.m;w.classList.add('hide');if(k==='r')info(RULE);if(k==='s'){SFX.on=!SFX.on;cfg.snd=+SFX.on;LS.s('wt_cfg',cfg)}if(k==='t')title();if(k==='e')info('<h2>정말 여기서 끝낼까요?</h2><p>돈과 땅, 건물 값을 모두 더해 순위를 정해요.</p><div class="op"><button data-y="1">네, 순위 볼래요</button></div>',(s2)=>{s2.onclick=e=>{if(e.target.closest('[data-y]')){s2.onclick=null;finish()}}})}})}
+function menu(){info(`<h2>잠깐 쉬어요</h2><div class="op"><button data-m="r">📖 게임 방법</button><button data-m="s">${SFX.on?'🔊 소리 끄기':'🔇 소리 켜기'}</button><button data-m="q">🧮 계산 퀴즈: ${['안 내기','가끔','매번'][S.quiz]}</button><button data-m="e">🏆 여기까지 하고 순위 보기</button><button data-m="t">🏠 처음으로 (이어하기 가능)</button></div>`,(s,w)=>{s.onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;s.onclick=null;const k=b.dataset.m;w.classList.add('hide');if(k==='r')info(RULE);if(k==='s'){SFX.on=!SFX.on;cfg.snd=+SFX.on;LS.s('wt_cfg',cfg)}if(k==='q'){S.quiz=cfg.quiz=(S.quiz+1)%3;LS.s('wt_cfg',cfg);menu()}if(k==='t')title();if(k==='e')info('<h2>정말 여기서 끝낼까요?</h2><p>돈과 땅, 건물 값을 모두 더해 순위를 정해요.</p><div class="op"><button data-y="1">네, 순위 볼래요</button></div>',(s2)=>{s2.onclick=e=>{if(e.target.closest('[data-y]')){s2.onclick=null;finish()}}})}})}
 $('bMenu').onclick=menu;
-function finish(){gen++;ACT=null;LS.d('wt_save');const L=[...S.P].sort((a,b)=>(a.out?1:0)-(b.out?1:0)||(a.out?a.rk-b.rk:asset(b)-asset(a)));show('end');SFX.init();snd('win');$('end').innerHTML=`<div class="in"><h1><img src="${portraitURL(CH[L[0].id],'happy',360)}" width="150" alt=""><br>🏆 ${CH[L[0].id].name} 우승!</h1>${L.map((p,i)=>`<div class="rk"><div class="no">${['🥇','🥈','🥉','4'][i]}</div><img src="${pu(p.id)}" alt=""><div class="g">${CH[p.id].name}<small>땅 ${own(p).length}곳</small></div><div>${p.out?'여행 끝':won(asset(p))}</div></div>`).join('')}<button class="go big" id="ag">🔁 한 판 더!</button><button class="sub" id="ho">🏠 처음으로</button></div>`;const o={sel:S.P.map(p=>p.id),hum:Object.fromEntries(S.P.map(p=>[p.id,p.hu])),inst:S.inst,sum:S.sum};$('ag').onclick=()=>play(newGame(o.sel,o.hum,o));$('ho').onclick=title}
+function finish(){gen++;ACT=null;LS.d('wt_save');const L=[...S.P].sort((a,b)=>(a.out?1:0)-(b.out?1:0)||(a.out?a.rk-b.rk:asset(b)-asset(a)));show('end');SFX.init();snd('win');$('end').innerHTML=`<div class="in"><h1><img src="${portraitURL(CH[L[0].id],'happy',360)}" width="150" alt=""><br>🏆 ${CH[L[0].id].name} 우승!</h1>${L.map((p,i)=>`<div class="rk"><div class="no">${['🥇','🥈','🥉','4'][i]}</div><img src="${pu(p.id)}" alt=""><div class="g">${CH[p.id].name}<small>땅 ${own(p).length}곳${p.star?` · 계산 ⭐${p.star}개`:''}</small></div><div>${p.out?'여행 끝':won(asset(p))}</div></div>`).join('')}<button class="go big" id="ag">🔁 한 판 더!</button><button class="sub" id="ho">🏠 처음으로</button></div>`;const o={sel:S.P.map(p=>p.id),hum:Object.fromEntries(S.P.map(p=>[p.id,p.hu])),inst:S.inst,sum:S.sum};$('ag').onclick=()=>play(newGame(o.sel,o.hum,o));$('ho').onclick=title}
 globe($('logo').getContext('2d'),225,165,140);[['rian',95],['sea',355]].forEach(([i,x])=>$('logo').getContext('2d').drawImage(tok(i,'happy'),x-95,125,190,190));
 history.pushState({w:1},'');addEventListener('popstate',()=>{history.pushState({w:1},'');if(!$('info').classList.contains('hide'))$('info').classList.add('hide');else if(S&&!$('game').classList.contains('hide'))menu()});
 title();requestAnimationFrame(frame);
