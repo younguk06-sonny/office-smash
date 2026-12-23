@@ -26,7 +26,7 @@ button:focus-visible{outline:3px solid #ffd84a;outline-offset:2px}
 .pl .d{position:absolute;right:6px;top:2px;font-size:15px;font-weight:900;animation:up 1.5s both;background:#fff;border-radius:8px;padding:0 5px}
 @keyframes up{0%{transform:translateY(12px);opacity:0}20%,75%{transform:none;opacity:1}100%{opacity:0;transform:translateY(-8px)}}
 #bw{position:relative;min-height:0;overflow:hidden}#cv{position:absolute;inset:0;width:100%;height:100%}
-#bar{padding:4px 8px 8px}#msg{color:#fff;font-weight:800;font-size:15px;text-align:center;min-height:25px;white-space:nowrap;overflow:hidden}
+#bar{padding:4px 8px 30px}#msg{color:#fff;font-weight:800;font-size:15px;text-align:center;min-height:25px;white-space:nowrap;overflow:hidden}
 #acts{display:flex;gap:8px;height:58px}
 #roll{flex:1;background:linear-gradient(#ffe072,#ffb81c);color:#5a3300;font-size:20px;box-shadow:0 4px 0 #c57f00}
 #mine{background:#fff;padding:0 12px;font-size:15px;box-shadow:0 4px 0 #b9cbe0}
@@ -57,7 +57,7 @@ button:focus-visible{outline:3px solid #ffd84a;outline-offset:2px}
 .deed table{width:100%;border-collapse:collapse;font-size:14px}.deed td,.deed th{padding:4px 10px;text-align:right;border-top:1px solid #e5edf5;white-space:nowrap;font-variant-numeric:tabular-nums}
 .deed td:first-child,.deed th:first-child{text-align:left}.deed th{color:#5b6b80;font-size:12px}.deed tr.cur{background:#fff3c4;font-weight:900}
 .deed .q{padding:7px 12px;font-size:14px;color:#41536b;border-top:1px solid #e5edf5;line-height:1.45}
-#card{align-items:center;perspective:900px}
+#card,#back{align-items:center;perspective:900px}#back{z-index:40;background:#0a2545b0}.bk{background:#fff;border-color:#1f6fb2;animation:none}.bk button+button{margin-top:9px;background:#e9f1fa}
 .kc{width:min(290px,80vw);border-radius:22px;padding:20px 18px;text-align:center;background:linear-gradient(160deg,#fff8dc,#ffe28a);border:6px solid #f1b51c;box-shadow:0 18px 40px #0007;animation:fp .5s}
 @keyframes fp{from{transform:rotateY(180deg) scale(.5)}}
 .kc .e{font-size:62px;line-height:1.2}.kc h2{font-size:22px;margin:4px 0}.kc p{font-size:16px;line-height:1.5}.kc button{margin-top:14px;width:100%;height:50px;font-size:18px}
@@ -91,7 +91,7 @@ button:focus-visible{outline:3px solid #ffd84a;outline-offset:2px}
 .kp{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.kp button{height:48px;font-size:22px;background:#e9f1fa}.kp .y{background:linear-gradient(#ffe072,#ffb81c);color:#5a3300;font-size:18px}.kp .d{font-size:16px}
 .sg.t4{grid-template-columns:1fr 1fr 1fr 1.55fr}.sg.t3{grid-template-columns:repeat(3,1fr)}
 @media (max-height:440px){.qz{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;align-items:center;max-width:700px}.qz .L,.qz .R{min-width:0}.kp button{height:42px}.eq{font-size:26px}.L:has(.hn) .bills{display:none}}
-@media (min-aspect-ratio:1/1){#game{grid-template:auto auto minmax(0,1fr) auto/minmax(250px,320px) minmax(0,1fr)}#head{grid-area:1/1}#ps{grid-area:2/1;grid-template-columns:1fr}#bar{grid-area:4/1}#bw{grid-area:1/2/5/3}.ov:not(#card){align-items:center}.sh{border-radius:22px}.pl{padding:2px 7px 2px 4px}}
+@media (min-aspect-ratio:1/1){#bar{padding-bottom:10px}#game{grid-template:auto auto minmax(0,1fr) auto/minmax(250px,320px) minmax(0,1fr)}#head{grid-area:1/1}#ps{grid-area:2/1;grid-template-columns:1fr}#bar{grid-area:4/1}#bw{grid-area:1/2/5/3}.ov:not(#card){align-items:center}.sh{border-radius:22px}.pl{padding:2px 7px 2px 4px}}
 @media (min-aspect-ratio:1/1) and (max-height:440px){#ps{grid-template-columns:1fr 1fr;gap:3px}.pl img{display:none}.pl .m{font-size:13px}.pl .s{display:none}#acts{height:48px}}
 @media (prefers-reduced-motion:reduce){.sh,.kc{animation:none}}
 </style></head><body>
@@ -107,7 +107,7 @@ button:focus-visible{outline:3px solid #ffd84a;outline-offset:2px}
 <div class="lb">돈 계산 퀴즈를 낼까요?</div><div class="sg t3" data-k="quiz" style="margin-bottom:0"><button data-v="0">안 내기</button><button data-v="1">가끔</button><button data-v="2">매번</button></div></div>
 <button class="go big" id="start">✈️ 여행 시작!</button><button class="sub" id="bRule">📖 게임 방법</button></div></div>
 <div id="end" class="hide"></div>
-<div id="sheet" class="ov hide"><div class="sh"></div></div><div id="info" class="ov hide" style="z-index:30"><div class="sh"></div></div><div id="card" class="ov hide"></div><div id="quiz" class="ov hide" style="z-index:25"><div class="sh"></div></div>
+<div id="sheet" class="ov hide"><div class="sh"></div></div><div id="info" class="ov hide" style="z-index:30"><div class="sh"></div></div><div id="card" class="ov hide"></div><div id="back" class="ov hide"></div><div id="quiz" class="ov hide" style="z-index:25"><div class="sh"></div></div>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -638,7 +638,7 @@ async function turn(p){
  msg(p.hu?`${N(p)} 차례! 꾹 눌렀다가 떼면 던져요.`:`${N(p)} 차례예요.`);await ready(p);const[a,b]=await roll(p);msg(`${N(p)}가 ${a+b}칸 가요!`);await step(p,a+b);if(!p.hu)p.ld=1;await land(p);p.ld=0;return a===b&&!p.out&&!p.jail}
 let TK=0;const timeUp=()=>S.lim&&S.el>=S.lim*60000;
 function clock(){const b=$('clk');if(!S||!S.lim){b.textContent='🌏 1학년 1반 세계여행';b.className='';return}const l=Math.max(0,Math.ceil((S.lim*60000-S.el)/1000));b.textContent=l?`⏱️ ${l/60|0}:${String(l%60).padStart(2,'0')} 남음`:'⏰ 마지막 바퀴!';b.className=l<=60?'hot':'tm'}
-setInterval(()=>{const n=performance.now(),d=n-TK;TK=n;if(!S||FAST||!S.lim||document.hidden||$('game').classList.contains('hide')||!$('info').classList.contains('hide'))return;const a=S.lim*60000-S.el;S.el+=clamp(d,0,2000);const b=S.lim*60000-S.el;if(a>60000&&b<=60000){msg('이제 1분 남았어요!');snd('coin')}if(a>0&&b<=0){msg('시간이 다 됐어요! 이번 바퀴까지만 해요.');snd('good')}clock()},500);
+setInterval(()=>{const n=performance.now(),d=n-TK;TK=n;if(!S||FAST||!S.lim||document.hidden||$('game').classList.contains('hide')||!$('info').classList.contains('hide')||!$('back').classList.contains('hide'))return;const a=S.lim*60000-S.el;S.el+=clamp(d,0,2000);const b=S.lim*60000-S.el;if(a>60000&&b<=60000){msg('이제 1분 남았어요!');snd('coin')}if(a>0&&b<=0){msg('시간이 다 됐어요! 이번 바퀴까지만 해요.');snd('good')}clock()},500);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&S&&!$('game').classList.contains('hide')){const v=LS.g('wt_save');if(v&&v.turn===S.turn){v.el=S.el;LS.s('wt_save',v)}}});
 async function loop(max=1e9){const g=gen;while(alive().length>1&&S.turn<max){if(!FAST){settle();panels();LS.s('wt_save',S,)}const p=S.P[S.cur];if(!FAST&&S.shown!==S.turn&&p.hu&&S.P.filter(q=>q.hu&&!q.out).length>1){S.shown=S.turn;msg(`${N(p)} 차례예요.`);await choose(`<h2><img src="${portraitURL(CH[p.id],'happy')}" width="110"><br>${N(p)} 차례예요!</h2><p>휴대폰을 ${N(p)}에게 건네주세요.</p>`,[{t:'준비됐어요',v:1,y:1}])}
   const ag=await turn(p);if(g!==gen)return;
@@ -713,7 +713,7 @@ const PIP={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]},FT
 for(const d of[0,1])$('d'+d).innerHTML=[1,2,3,4,5,6].map(n=>`<div class="f f${n}" style="transform:${FT[n]} translateZ(31px)">${PIP[n].map(k=>`<i style="grid-area:${(k/3|0)+1}/${k%3+1}"></i>`).join('')}</div>`).join('');
 function spin(d,n,pw=.5){const e=$('d'+d),s=TN[d]+=1+Math.round(pw*3);e.style.transition=`transform ${.7+pw*.7-(d?0:.08)}s cubic-bezier(.2,.7,.3,1)`;e.style.transform=`rotateX(${SH[n][0]+s*720}deg) rotateY(${SH[n][1]+s*(d?-720:720)}deg)`}
 /* ---------- 화면 ---------- */
-function show(w){for(const i of['title','game','end'])$(i).classList.toggle('hide',i!==w);['sheet','info','card','quiz'].forEach(i=>$(i).classList.add('hide'))}
+function show(w){for(const i of['title','game','end'])$(i).classList.toggle('hide',i!==w);['sheet','info','card','quiz','back'].forEach(i=>$(i).classList.add('hide'))}
 function play(s){gen++;charge1();S=s;if(S.quiz==null)S.quiz=+cfg.quiz;S.lim=S.lim||0;S.el=S.el||0;TK=performance.now();clock();ACT=PICK=null;FO=null;for(const o of[BUB,VX,DL])for(const k in o)delete o[k];S.P.forEach(p=>{p.mv=0;p.z=0;p.rk8=0;p.ld=0;p.star=p.star||0;p.qs=p.qs||0;p.debt=p.debt||0;p.x=p.y=0});$('dice').classList.remove('on');dirty();show('game');resize();settle();panels();bar();SFX.init();loop()}
 function title(){gen++;charge1();S=null;ACT=PICK=null;show('title');const s=LS.g('wt_save');$('cont').classList.toggle('hide',!s);setup()}
 function setup(){$('cs').innerHTML=CHARS.map(c=>{const s=cfg.sel.includes(c.id);return `<div class="c ${s?'sel':''}" style="--c:${c.col};--l:${c.lt}"><button class="pk" data-p="${c.id}" aria-pressed="${s}"><img src="${pu(c.id)}" alt=""><span class="nm">${c.name}</span></button><button class="wh" data-w="${c.id}">${cfg.hum[c.id]?'🙋 사람':'🤖 컴퓨터'}</button></div>`}).join('');document.querySelectorAll('.sg').forEach(s=>s.querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.v===+cfg[s.dataset.k])));const n=cfg.sel.length;$('start').disabled=n<2;$('start').textContent=n<2?'2명 이상 골라 주세요':'✈️ 여행 시작!';LS.s('wt_cfg',cfg)}
@@ -729,7 +729,14 @@ function menu(){info(`<h2>잠깐 쉬어요</h2><div class="op"><button data-m="r
 $('bMenu').onclick=menu;
 function finish(){gen++;ACT=null;LS.d('wt_save');const L=[...S.P].sort((a,b)=>(a.out?1:0)-(b.out?1:0)||(a.out?a.rk-b.rk:asset(b)-asset(a)));const rk=L.map((p,i)=>p.out?i:L.findIndex(q=>!q.out&&asset(q)===asset(p))),W1=L.filter((p,i)=>!p.out&&rk[i]===0);show('end');SFX.init();snd('win');$('end').innerHTML=`<div class="in"><h1><img src="${portraitURL(CH[L[0].id],'happy',360)}" width="150" alt=""><br>🏆 ${W1.map(p=>W1.length>1?SN(CH[p.id]):CH[p.id].name).join('·')} ${W1.length>1?'공동 ':''}우승!</h1>${L.map((p,i)=>`<div class="rk"><div class="no">${['🥇','🥈','🥉','4'][rk[i]]}</div><img src="${pu(p.id)}" alt=""><div class="g">${CH[p.id].name}<small>땅 ${own(p).length}곳</small></div><div class="tt">${p.out?'여행 끝':won(asset(p))}</div>${p.out?'':`<div class="pt">${parts(p).filter((x,k)=>k<3||x[1]).map(x=>`<span>${x[0]} ${won(x[1])}</span>`).join('')}${p.star?`<span>⭐ 계산 ${p.star}개</span>`:''}</div>`}</div>`).join('')}<button class="go big" id="ag">🔁 한 판 더!</button><button class="sub" id="ho">🏠 처음으로</button></div>`;const o={sel:S.P.map(p=>p.id),hum:Object.fromEntries(S.P.map(p=>[p.id,p.hu])),inst:S.inst,sum:S.sum,lim:S.lim};$('ag').onclick=()=>play(newGame(o.sel,o.hum,o));$('ho').onclick=title}
 globe($('logo').getContext('2d'),225,165,140);[['rian',95],['sea',355]].forEach(([i,x])=>$('logo').getContext('2d').drawImage(tok(i,'happy'),x-95,125,190,190));
-history.pushState({w:1},'');addEventListener('popstate',()=>{history.pushState({w:1},'');if(!$('info').classList.contains('hide'))$('info').classList.add('hide');else if(S&&!$('game').classList.contains('hide'))menu()});
+/* 뒤로가기: 크롬은 손을 댄 뒤에 쌓은 기록만 인정하므로, 누를 때마다 조금씩 쌓아 둔다 */
+const depth=()=>(history.state&&history.state.wt)||0,guard=()=>{if(LEAVE)return;try{const d=depth();if(d<8)history.pushState({wt:d+1},'')}catch(e){}};let LEAVE=0;
+for(const e of['pointerup','click','keydown'])addEventListener(e,guard,true);guard();
+const inGame=()=>S&&!$('game').classList.contains('hide');
+function askBack(){charge1();const g=inGame(),w=$('back');w.innerHTML=`<div class="kc bk"><div class="e">🙋</div><h2>${g?'게임을 그만할까요?':'게임에서 나갈까요?'}</h2><p>${g?'뒤로가기가 눌렸어요.<br>하던 게임은 저장되어 있어요.':'뒤로가기가 눌렸어요.'}</p><button class="big" data-b="0">${g?'▶ 계속 하기':'그대로 있기'}</button><button data-b="1">${g?'🏠 처음 화면으로':'나가기'}</button></div>`;w.classList.remove('hide');snd('click')}
+$('back').onclick=e=>{const b=e.target.closest('[data-b]');if(!b)return;const g=inGame();$('back').classList.add('hide');if(b.dataset.b==='0')return;if(g)return title();LEAVE=1;history.go(-depth()-1);setTimeout(()=>{LEAVE=0;info('<h2>휴대폰의 홈 버튼을 누르면 나갈 수 있어요</h2>')},700)};
+addEventListener('popstate',()=>{if(LEAVE)return;if(!$('info').classList.contains('hide')){$('info').classList.add('hide');return}askBack()});
+addEventListener('beforeunload',e=>{if(inGame()&&!LEAVE){e.preventDefault();e.returnValue=''}});
 title();requestAnimationFrame(frame);
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script></body></html>
