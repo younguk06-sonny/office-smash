@@ -277,6 +277,8 @@ R3.init=function(){
   // 스트라이크 존·조준
   const zone=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.PlaneGeometry(2.3,2.2)),new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.55})); zone.position.copy(V(0,0.3,2.7)); scene.add(zone);
   const aim=new THREE.Mesh(new THREE.RingGeometry(0.45,0.62,24),new THREE.MeshBasicMaterial({color:0xffd23f,transparent:true,opacity:.9,side:THREE.DoubleSide,depthTest:false})); scene.add(aim);
+  const hitPt=new THREE.Mesh(new THREE.RingGeometry(0.55,0.75,32),new THREE.MeshBasicMaterial({color:0x3dff7a,transparent:true,opacity:.9,side:THREE.DoubleSide,depthTest:false})); hitPt.renderOrder=5; scene.add(hitPt);
+  const hitDot=new THREE.Mesh(new THREE.CircleGeometry(0.22,20),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.9,depthTest:false})); hitDot.renderOrder=6; scene.add(hitDot);
 
   /* ---------- 카메라 ---------- */
   const camPos=new THREE.Vector3(0,120,200), camLook=new THREE.Vector3(0,0,-100);
@@ -291,7 +293,7 @@ R3.init=function(){
     const t=R3.t;
     let tPos, tLook, fovBase=52, k=3.2;
     const hide=k=>k.visible=false;
-    allKids.forEach(hide); ump.visible=false; ball.visible=false; bshadow.visible=false; trail.forEach(hide); zone.visible=false; aim.visible=false;
+    allKids.forEach(hide); ump.visible=false; ball.visible=false; bshadow.visible=false; trail.forEach(hide); zone.visible=false; aim.visible=false; hitPt.visible=false; hitDot.visible=false;
     if(!G){ // 타이틀: 경기장 돌아보기
       const a=t*0.12; tPos=V(Math.sin(a)*230,90+Math.cos(a)*120,110); tLook=V(0,90,0); k=50; fovBase=60;
       for(let tt=0;tt<1;tt++) kidsF[1].forEach((kd,i)=>{ kd.visible=true; const p=HOME[POS[i]]; kd.position.copy(V(p[0],p[1])); faceNow(kd,-p[0],-p[1]); pose(kd,'ready',t); });
@@ -332,6 +334,10 @@ R3.init=function(){
       // 스트라이크 존·조준(사람이 할 때)
       if((G.state==='ready'||G.state==='pitch')&&G.human[bt]) zone.visible=true;
       if(G.state==='ready'&&G.human[ft]){ aim.visible=true; aim.position.copy(V(G.pitchX,0.3,2.7)); aim.material.opacity=0.6+0.4*Math.sin(t*8); }
+      // 타격 도우미: 공이 지나갈 자리에 링, 칠 때가 가까울수록 작아지고 초록색
+      { const g=window.hitGuide&&hitGuide(); if(g&&!g.swung){ hitPt.visible=hitDot.visible=true; const p=V(g.px,0.6,2.6); hitPt.position.copy(p); hitDot.position.copy(p);
+          const sc=1+Math.max(0,Math.min(2.5,g.tTo*3)); hitPt.scale.setScalar(sc);
+          hitPt.material.color.set(!g.strike?0x9fb4d8:!g.reach?0xffd23f:g.now?0x3dff7a:0xffffff); hitPt.material.opacity=g.now?1:0.75; } }
       // 효과: 맞는 순간
       if(G.state==='live'&&lastState==='pitch'&&b&&!hitFxDone){ hitFxDone=true; const p=V(b.x,b.y,b.z); sprite(glowTex,p,9,0.35,{add:true,grow:2.2}); burst(p,14,0xfff2a0,26); R3.shake(b.foul?0.4:1.0); }
       if(G.state!=='live') hitFxDone=false;

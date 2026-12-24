@@ -382,6 +382,36 @@ function throwPitch(kind){
     if(sw){ const err=gauss()*D.cpuSig; G.cpuSwingAt=G.ball.cross-0.09+err; } else G.cpuSwingAt=null;
   }
 }
+// 타격 도우미: 공이 지나갈 곳과 칠 타이밍
+function hitGuide(){
+  if(!G||G.state!=='pitch'||!G.human[batTeam()]||cfg.diff==='hard') return null;
+  const b=G.ball; if(!b||b.state!=='pitch'||b.hitDone||T-b.t0<.12) return null;
+  const tl=Math.max(0,(b.y-1)/(-b.vy)); const px=b.x+b.vx*tl+.5*(b.ax||0)*tl*tl;
+  const W=DIFF[cfg.diff].W, tTo=(b.cross-0.09)-T, off=px-G.batX*1.2;
+  return {px,tTo,W,reach:Math.abs(off)<=1.2,dir:off<0?-1:1,now:Math.abs(tTo)<=W*.6,strike:Math.abs(px)<=1.35,swung:G.swingT>0};
+}
+function drawGuide(c){
+  const g=hitGuide(); if(!g||g.swung) return;
+  const A=L.area, u=clamp(Math.min(A.w,A.h)/380,0.8,1.7);
+  const cx=A.x+A.w/2, by=A.y+A.h-66*u, bw=Math.min(A.w*.7,260*u), bh=12*u;
+  c.save(); c.textAlign='center'; c.textBaseline='middle';
+  // 타이밍 막대: 점이 가운데 초록칸에 오면 스윙
+  const span=0.9, k=clamp(g.tTo/span,-0.15,1);
+  c.globalAlpha=.85; c.fillStyle='#0d1424'; rrect(c,cx-bw/2-6*u,by-bh/2-6*u,bw+12*u,bh+12*u,9*u); c.fill(); c.globalAlpha=1;
+  const zw=Math.max(8*u,bw*(g.W*1.2)/span);
+  c.fillStyle=g.now?'#3dff7a':'#2f8f52'; rrect(c,cx-zw/2,by-bh/2,zw,bh,4*u); c.fill();
+  c.fillStyle='#fff'; c.beginPath(); c.arc(cx+k*bw/2,by,bh*.75,0,Math.PI*2); c.fill();
+  c.beginPath(); c.arc(cx-k*bw/2,by,bh*.75,0,Math.PI*2); c.fill();
+  // 글자 안내
+  let t='',col='#fff';
+  if(!g.strike){ t='볼이에요! 참아요'; col='#cfe8ff'; }
+  else if(!g.reach){ t=g.dir<0?'◀ 방망이를 왼쪽으로':'방망이를 오른쪽으로 ▶'; col='#ffd23f'; }
+  else if(g.now){ t='지금 쳐요!'; col='#3dff7a'; }
+  else if(g.tTo>0){ t='준비… 점이 만나면 쳐요'; col='#fff'; }
+  if(t){ let fs=(g.now?24:16)*u; c.font=`900 ${fs}px ${FONT}`; while(c.measureText(t).width>A.w-20&&fs>9){ fs-=1; c.font=`900 ${fs}px ${FONT}`; }
+    c.lineWidth=4*u; c.strokeStyle='#000'; c.strokeText(t,cx,by-26*u); c.fillStyle=col; c.fillText(t,cx,by-26*u); }
+  c.restore();
+}
 function swing(){
   if(!G||G.state!=='pitch'||G.swingT>0) return;
   G.swingT=T; const b=G.ball; G.swingDt=(T+0.09)-b.cross;
@@ -441,10 +471,10 @@ function contact(dt,W,off){
 
 /* --- 주자 --- */
 function startRunners(fly){
-  const b=G.bases, batter={who:curBatter(),from:0,to:1,t:0,state:'run',forced:true,speed:21,isBatter:true};
+  const b=G.bases, batter={who:curBatter(),from:0,to:1,t:0,state:'run',forced:true,speed:27,isBatter:true};
   G.runners=[];
   const forced=[true, !!b[0], !!(b[0]&&b[1]), !!(b[0]&&b[1]&&b[2])];
-  for(let i=2;i>=0;i--){ if(!b[i]) continue; const r={who:b[i],from:i+1,to:i+1,t:0,state:'hold',forced:forced[i+1],speed:20};
+  for(let i=2;i>=0;i--){ if(!b[i]) continue; const r={who:b[i],from:i+1,to:i+1,t:0,state:'hold',forced:forced[i+1],speed:26};
     if(G.outs===2||(!fly&&r.forced)){ r.to=i+2; r.state='run'; } G.runners.push(r); }
   G.runners.push(batter); G.bases=[null,null,null];
 }
@@ -576,12 +606,12 @@ function bestThrowBase(f){
   if(!f) return null;
   const cands=G.runners.filter(r=>r.state==='run'&&r.to<=4).map(r=>{
     const base=BASE[r.to%4], tRun=(1-r.t)*90/r.speed, tTh=dist(f.x,f.y,base[0],base[1])<4?0:dist(f.x,f.y,base[0],base[1])/75+.3;
-    return {r,base,tRun,tTh,n:r.to};
-  }).filter(c=>c.tTh<c.tRun);
+    return {r,base,tRun,tTh:tTh+(G.ball&&G.ball.bounced?.25:0),n:r.to};
+  }).filter(c=>c.tTh<c.tRun&&!(c.r.isBatter&&c.n===1&&Math.hypot(f.x,f.y)>100));
   cands.sort((a,b)=>b.n-a.n);
   let tgtBase=null;
   if(cands.length){ tgtBase=cands[0].n%4; }
-  else if(G.runners.some(r=>r.state==='run')){ const lead=G.runners.filter(r=>r.state==='run').sort((a,b)=>b.to-a.to)[0]; tgtBase=lead.to%4; }
+  else if(G.runners.some(r=>r.state==='run')){ const lead=G.runners.filter(r=>r.state==='run').sort((a,b)=>b.to-a.to)[0]; tgtBase=lead.to%4; if(lead.isBatter&&lead.to===1&&Math.hypot(f.x,f.y)>100) tgtBase=2; }
   return tgtBase;
 }
 function decideThrow(){
@@ -749,6 +779,7 @@ function drawOverlay(){
   c.font=`900 ${6.5*s}px ${FONT}`; c.fillStyle='#fff'; c.fillText(`${inn} · ${TEAM[batTeam()].name} 공격`,X(200),Y(217));
   // 홈런 큰 글씨
   if(G.banner&&T-G.banner.t<2.4){ const k=Math.min(1,(T-G.banner.t)*4); c.save(); c.translate(X(128),Y(120)); c.scale(k,k); c.font=`900 ${30*s}px ${FONT}`; c.lineWidth=4*s; c.strokeStyle='#000'; c.strokeText('홈런!',0,0); c.fillStyle=((T*6|0)%2)?'#ffd23f':'#ff6b6b'; c.fillText('홈런!',0,0); c.restore(); }
+  if(L.area) drawGuide(c);
   if(G.over){ c.font=`900 ${22*s}px ${FONT}`; c.lineWidth=4*s; c.strokeStyle='#000'; c.strokeText(G.msg,X(128),Y(120)); c.fillStyle='#ffd23f'; c.fillText(G.msg,X(128),Y(120)); }
 }
 
@@ -758,6 +789,7 @@ function rrect(c,x,y,w,h,r){ c.beginPath(); c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y
 function drawHUD(){
   const c=ox; c.setTransform(DPR,0,0,DPR,0,0); c.clearRect(0,0,W,H);
   if(!G) return;
+  drawGuide(c);
   const A=L.area, sa=L.sa||{t:0,b:0,l:0,r:0}, u=clamp(Math.min(A.w,A.h)/380,0.8,1.7);
   const x0=A.x+8+(A.x<4?sa.l:0), y0=A.y+8+sa.t;
   // 점수판
