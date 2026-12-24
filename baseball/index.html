@@ -13,13 +13,14 @@
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{width:100%;height:100%;overflow:hidden;background:#000;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;user-select:none;-webkit-user-select:none;touch-action:none;overscroll-behavior:none}
 #probe{position:fixed;left:0;top:0;width:0;height:0;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);visibility:hidden;pointer-events:none}
-#gc,#oc{position:fixed;left:0;top:0}
+#gc,#oc,#c3{position:fixed;left:0;top:0}
+#c3{display:none}
 #gc{image-rendering:pixelated;image-rendering:crisp-edges}
 #oc{pointer-events:none}
 button{font-family:inherit;border:none;cursor:pointer;white-space:nowrap}
 .hide{display:none!important}
 /* 조작 패드 */
-.pad{position:fixed;display:flex;gap:8px;align-items:stretch;z-index:5;padding:6px;border-radius:18px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 2px var(--c)}
+.pad{position:fixed;display:flex;gap:8px;align-items:stretch;z-index:5;padding:6px;border-radius:18px;background:rgba(10,16,30,.35);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);box-shadow:inset 0 0 0 2px var(--c)}
 .pad .lbl{position:absolute;left:12px;top:-11px;font-size:12px;font-weight:900;background:var(--c);color:#fff;padding:2px 9px;border-radius:9px;white-space:nowrap;letter-spacing:-.4px}
 .pad button{flex:1;min-width:0;border-radius:14px;font-weight:900;color:#fff;font-size:clamp(14px,4.2vw,20px);letter-spacing:-.6px;box-shadow:0 4px 0 rgba(0,0,0,.45);touch-action:none}
 .pad button:active,.pad button.dn{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.45)}
@@ -58,6 +59,7 @@ button{font-family:inherit;border:none;cursor:pointer;white-space:nowrap}
 </style>
 </head>
 <body>
+<canvas id="c3"></canvas>
 <canvas id="gc" width="256" height="224"></canvas>
 <canvas id="oc"></canvas>
 <div id="probe"></div>
@@ -123,6 +125,8 @@ button{font-family:inherit;border:none;cursor:pointer;white-space:nowrap}
   </div>
 </div>
 
+<script src="three.min.js"></script>
+<script src="r3d.js"></script>
 <script>
 'use strict';
 /* ==========================================================
@@ -351,7 +355,7 @@ function throwPitch(kind){
   G.ball={cmax,x:aim*0.35,y:56,z:5.2,vx:0,vy:-sp,vz:-(5.2-2.6)/(56/sp),state:'pitch',t0:T,aim,sp,ax:G.curve,cross:T+(56-1)/sp,bounced:false,foul:false};
   // 목표 지점에 오도록 좌우 속도
   const tt=56/sp; G.ball.vx=(aim-G.ball.x-0.5*G.ball.ax*tt*tt)/tt;
-  G.state='pitch'; G.st=T; SFX.pitch();
+  G.state='pitch'; G.st=T; SFX.pitch(); G.lastPitch={kind,kmh:Math.round(sp*1.097),t:T};
   G.fielders[0].pose='pitch'; G.fielders[0].fr=1; setTimeout(()=>{ if(G&&G.fielders[0]) G.fielders[0].fr=0; },120);
   // 컴퓨터 타자
   if(!G.human[batTeam()]){
@@ -576,6 +580,7 @@ function arriveAt(tb,f){
   if(!G.runners.some(q=>q.state==='run')) G.throwDecided=true;
 }
 function homeRun(){
+  G.slowUntil=T+1.1;
   G.stats.hr[batTeam()]++;
   setMsg('홈런!!','#ffd23f',4); G.banner={t:T}; SFX.hr(); say('홈런!');
   G.runners.forEach(r=>{ if(r.state!=='out'&&r.state!=='scored'){ r.state='run'; if(r.to<=r.from) r.to=r.from+1; } });
@@ -705,14 +710,66 @@ function drawOverlay(){
   if(G.over){ c.font=`900 ${22*s}px ${FONT}`; c.lineWidth=4*s; c.strokeStyle='#000'; c.strokeText(G.msg,X(128),Y(120)); c.fillStyle='#ffd23f'; c.fillText(G.msg,X(128),Y(120)); }
 }
 
+/* ---------------- 3D 화면 위 글자판 ---------------- */
+let hudMsg='', hudMsgT0=0;
+function rrect(c,x,y,w,h,r){ c.beginPath(); c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h,r); c.arcTo(x+w,y+h,x,y+h,r); c.arcTo(x,y+h,x,y,r); c.arcTo(x,y,x+w,y,r); c.closePath(); }
+function drawHUD(){
+  const c=ox; c.setTransform(DPR,0,0,DPR,0,0); c.clearRect(0,0,W,H);
+  if(!G) return;
+  const A=L.area, sa=L.sa||{t:0,b:0,l:0,r:0}, u=clamp(Math.min(A.w,A.h)/380,0.8,1.7);
+  const x0=A.x+8+(A.x<4?sa.l:0), y0=A.y+8+sa.t;
+  // 점수판
+  const bw=150*u, bh=64*u;
+  c.save(); c.globalAlpha=.88; c.fillStyle='#0d1424'; rrect(c,x0,y0,bw+92*u,bh,10*u); c.fill(); c.restore();
+  c.textBaseline='middle';
+  for(let t=0;t<2;t++){ const yy=y0+(t?44:18)*u;
+    c.fillStyle=TEAM[t].col; rrect(c,x0+6*u,yy-11*u,8*u,22*u,3*u); c.fill();
+    c.fillStyle=batTeam()===t?'#fff':'#9aa4bd'; c.font=`900 ${15*u}px ${FONT}`; c.textAlign='left'; c.fillText(TEAM[t].name,x0+20*u,yy);
+    if(batTeam()===t){ c.fillStyle='#ffd23f'; c.beginPath(); c.arc(x0+66*u,yy,3.5*u,0,Math.PI*2); c.fill(); }
+    c.fillStyle='#fff'; c.font=`900 ${20*u}px ${FONT}`; c.textAlign='right'; c.fillText(String(G.runs[t]),x0+bw-48*u,yy); }
+  // 이닝
+  c.fillStyle='#fff'; c.font=`900 ${15*u}px ${FONT}`; c.textAlign='center'; c.fillText(`${G.inning}회`,x0+bw-18*u,y0+24*u);
+  c.fillStyle='#ffd23f'; c.font=`900 ${11*u}px ${FONT}`; c.fillText(G.half?'▼ 말':'▲ 초',x0+bw-18*u,y0+44*u);
+  // 루상 다이아몬드
+  const dx=x0+bw+22*u, dy=y0+30*u, ds=8*u;
+  const onB=i=>G.state!=='live'||(G.ball&&G.ball.foul)?!!G.bases[i]:G.runners.some(r=>r.state!=='out'&&r.state!=='scored'&&r.state!=='run'&&r.from===i+1);
+  [[ds*1.6,0,0],[0,-ds*1.6,1],[-ds*1.6,0,2]].forEach(([ox_,oy,i])=>{ c.save(); c.translate(dx+ox_,dy+oy); c.rotate(Math.PI/4); c.fillStyle=onB(i)?'#ffd23f':'rgba(255,255,255,.18)'; c.fillRect(-ds/2,-ds/2,ds,ds); c.restore(); });
+  // B S O
+  const lx=x0+bw+46*u;
+  [['B',G.balls,3,'#5cdc6a'],['S',G.strikes,2,'#ffd23f'],['O',G.outs,2,'#ff5c5c']].forEach(([lb,v,n,col],r)=>{ const yy=y0+(13+r*19)*u; c.fillStyle='#cfd6e6'; c.font=`900 ${11*u}px ${FONT}`; c.textAlign='left'; c.fillText(lb,lx,yy);
+    for(let i=0;i<n;i++){ c.beginPath(); c.arc(lx+(14+i*11)*u,yy,4*u,0,Math.PI*2); c.fillStyle=i<v?col:'rgba(255,255,255,.18)'; c.fill(); } });
+  // 타자 카드
+  if(G.state==='ready'||G.state==='pitch'||(G.state==='wait'&&!G.nextBatter)){
+    const b=curBatter(), bt=TEAM[batTeam()], t=`${G.order[batTeam()]%4+1}번 타자  ${b.n}`;
+    c.font=`900 ${15*u}px ${FONT}`; const tw=c.measureText(t).width+28*u, by=A.y+A.h-(14+30)*u-(A.y+A.h>=H-1?sa.b:0);
+    const land=W>H*1.05; const cx0=land?A.x+A.w/2-tw/2:x0;
+    c.save(); c.globalAlpha=.9; c.fillStyle=bt.col; rrect(c,cx0,by,tw,30*u,15*u); c.fill(); c.restore();
+    c.fillStyle='#fff'; c.textAlign='left'; c.fillText(t,cx0+14*u,by+15*u);
+    if(G.lastPitch&&T-G.lastPitch.t<2.5&&!land){ const s=`${G.lastPitch.kind==='fast'?'빠른공':'느린공'} ${G.lastPitch.kmh}km/h`; c.font=`800 ${13*u}px ${FONT}`; const sw=c.measureText(s).width+20*u; c.save(); c.globalAlpha=.85; c.fillStyle='#0d1424'; rrect(c,A.x+A.w-sw-10*u-(A.x+A.w>=W-1?sa.r:0),by,sw,30*u,15*u); c.fill(); c.restore(); c.fillStyle='#9fd8ff'; c.textAlign='center'; c.fillText(s,A.x+A.w-sw/2-10*u-(A.x+A.w>=W-1?sa.r:0),by+15*u); }
+  }
+  // 큰 메시지
+  const msg=(G.msgT>T&&G.state!=='ready')||G.over?G.msg:'';
+  if(msg!==hudMsg){ hudMsg=msg; hudMsgT0=performance.now()/1000; }
+  if(msg&&!/번 타자/.test(msg)){
+    const age=performance.now()/1000-hudMsgT0, k=age<.18?age/.18*1.15:age<.3?1.15-(age-.18)/.12*.15:1;
+    const big=/홈런/.test(msg)||G.over; let fs=(big?46:30)*u;
+    c.font=`900 ${fs}px ${FONT}`; while(c.measureText(msg).width>A.w*.9&&fs>12){ fs-=1; c.font=`900 ${fs}px ${FONT}`; }
+    c.save(); c.translate(A.x+A.w/2,A.y+A.h*(big?.42:.3)); c.scale(k,k); c.textAlign='center'; c.lineJoin='round';
+    c.lineWidth=fs*.22; c.strokeStyle='rgba(10,15,30,.85)'; c.strokeText(msg,0,0);
+    const g=c.createLinearGradient(0,-fs/2,0,fs/2); g.addColorStop(0,'#fff'); g.addColorStop(1,G.msgCol||'#ffd23f'); c.fillStyle=g; c.fillText(msg,0,0);
+    c.restore();
+  }
+}
+
 /* ---------------- 메인 루프 ---------------- */
 let paused=false;
 function frame(){
   const now=performance.now()/1000, full=Math.min(.05,now-last)*SPEED; last=now;
   // 빠른 공도 정확히 판정하도록 1/120초씩 나눠서 계산
-  const n=Math.max(1,Math.ceil(full/(1/120)));
-  for(let i=0;i<n;i++) step(full/n);
-  draw(); drawOverlay();
+  const ts=G&&G.slowUntil>T?0.35:1; // 홈런 슬로모션
+  const n=Math.max(1,Math.ceil(full*ts/(1/120)));
+  for(let i=0;i<n;i++) step(full*ts/n);
+  if(R3.ok){ R3.render(full*ts/SPEED); drawHUD(); } else { draw(); drawOverlay(); }
   requestAnimationFrame(frame);
 }
 function step(dt){
@@ -755,7 +812,8 @@ function layout(){
     const need=np?padH*np+np*18+14:10;
     s=Math.min(s,(H-sa.t-sa.b-need-8)/VH);
     L.gx=(W-VW*s)/2; L.gy=sa.t+Math.max(4,(H-sa.t-sa.b-need-VH*s)/2);
-    const top=L.gy+VH*s+18, pw=Math.min(W-24,520), lx=(W-pw)/2;
+    let top=L.gy+VH*s+18; const pw=Math.min(W-24,520), lx=(W-pw)/2;
+    if(R3.ok&&np){ padH=clamp(H*0.12,70,np===2?100:120); top=H-sa.b-12-padH*np-(np-1)*16; }
     $('padP').classList.remove('vert'); $('padB').classList.remove('vert');
     const place=(el,y)=>Object.assign(el.style,{left:lx+'px',top:y+'px',width:pw+'px',height:padH+'px'});
     if(showP&&showB){ place($('padP'),top); place($('padB'),top+padH+16); }
@@ -764,16 +822,23 @@ function layout(){
     const side=(showB||showP)?Math.min(W*.24,230):0;
     s=Math.min((W-sa.l-sa.r-side*((showB&&showP)?2:(showB||showP)?2:0)-10)/VW,(H-sa.t-sa.b-8)/VH);
     L.gx=(W-VW*s)/2; L.gy=(H-VH*s)/2;
-    const pw=Math.max(140,L.gx-sa.l-16), ph=Math.min(H*.45,320);
+    let pw=Math.max(140,L.gx-sa.l-16), ph=Math.min(H*.45,320);
+    if(R3.ok){ pw=clamp(W*.2,150,240); ph=clamp(H*.4,130,260); }
     const placeV=(el,x)=>{ el.classList.add('vert'); Object.assign(el.style,{left:x+'px',top:(H-ph-sa.b-14)+'px',width:pw+'px',height:ph+'px'}); };
     if(showP) placeV($('padP'),sa.l+8);
     if(showB) placeV($('padB'),W-sa.r-8-pw);
     if(showB&&!showP) placeV($('padB'),W-sa.r-8-pw);
   }
   L.s=s;
+  // 3D는 패드를 뺀 남는 자리를 꽉 채움
+  if(port){ const pt=(showB||showP)?parseFloat(($('padP').classList.contains('hide')?$('padB'):$('padP')).style.top)-14:H-sa.b; L.area={x:0,y:0,w:W,h:Math.max(200,pt)}; }
+  else L.area={x:0,y:0,w:W,h:H}; // 가로: 3D를 화면 가득, 버튼은 위에 띄움
+  if(R3.ok){ R3.resize(L.area.x,L.area.y,L.area.w,L.area.h); gc.style.display='none'; }
   Object.assign(gc.style,{left:L.gx+'px',top:L.gy+'px',width:VW*s+'px',height:VH*s+'px'});
   oc.width=Math.round(W*DPR); oc.height=Math.round(H*DPR); Object.assign(oc.style,{width:W+'px',height:H+'px'});
-  Object.assign($('btnPause').style,{left:(L.gx+VW*s-44)+'px',top:(L.gy+6)+'px'});
+  if(R3.ok) Object.assign($('btnPause').style,{left:(L.area.x+L.area.w-48)+'px',top:(L.area.y+sa.t+8)+'px'});
+  else Object.assign($('btnPause').style,{left:(L.gx+VW*s-44)+'px',top:(L.gy+6)+'px'});
+  L.sa=sa;
 }
 addEventListener('resize',layout); addEventListener('orientationchange',()=>setTimeout(layout,250));
 
@@ -834,6 +899,7 @@ document.querySelectorAll('.seg').forEach(sg=>sg.addEventListener('click',e=>{ c
 document.querySelectorAll('.tgl').forEach(t=>t.addEventListener('click',()=>{ cfg[t.dataset.t]=!cfg[t.dataset.t]; saveCfg(); renderTitle(); }));
 
 const SPEED=+(new URLSearchParams(location.search).get('speed')||1)||1;
+try{ R3.init(); }catch(e){ console.error(e); R3.ok=false; }
 buildBG(); renderTitle(); layout(); requestAnimationFrame(frame);
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
