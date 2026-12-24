@@ -29,6 +29,13 @@ button{font-family:inherit;border:none;cursor:pointer;white-space:nowrap}
 .pad .go2{background:linear-gradient(#4aa8ff,#2b5ce6)}
 .pad .sw{background:linear-gradient(#ffd23f,#f29a00);color:#3a2000;flex:1.7;font-size:clamp(18px,5.6vw,26px)}
 .pad.off{opacity:.25;pointer-events:none}
+.pad .gP,.pad .gT{display:contents}.pad .gT{display:none}
+.pad.throwing .gP{display:none}.pad.throwing .gT{display:contents}
+.pad .tb{background:linear-gradient(#5fd07a,#23914a);font-size:clamp(17px,5vw,24px)}
+.pad .tb.wait{filter:saturate(.35) brightness(.8)}
+.pad .tb.rec{animation:recb .5s ease-in-out infinite alternate}
+.pad .tb.q{background:linear-gradient(#ffe27a,#e0a92a);color:#4a2c00}
+@keyframes recb{from{box-shadow:0 4px 0 rgba(0,0,0,.45),0 0 0 0 #ffe066}to{box-shadow:0 4px 0 rgba(0,0,0,.45),0 0 0 5px #ffe066}}
 .pad.vert{flex-wrap:wrap;align-content:stretch}.pad.vert button{flex:1 1 40%}.pad.vert .sw{flex:1 1 100%;order:-1}.pad.vert .go,.pad.vert .go2{order:-1}
 #btnPause{position:fixed;z-index:6;width:38px;height:38px;border-radius:10px;background:rgba(0,0,0,.55);box-shadow:inset 0 0 0 2px #fff;display:flex;align-items:center;justify-content:center;gap:4px}
 #btnPause i{display:block;width:4px;height:14px;background:#fff;border-radius:1px}
@@ -67,10 +74,18 @@ button{font-family:inherit;border:none;cursor:pointer;white-space:nowrap}
 
 <div class="pad hide" id="padP" style="--c:#e0302c">
   <span class="lbl" id="lblP">수비 · 투수</span>
+  <span class="gP">
   <button class="ar" data-k="pl">◀</button>
   <button class="go" data-k="fast">빠른공</button>
   <button class="go2" data-k="slow">느린공</button>
   <button class="ar" data-k="pr">▶</button>
+  </span>
+  <span class="gT">
+  <button class="tb" data-k="t1">1루</button>
+  <button class="tb" data-k="t2">2루</button>
+  <button class="tb" data-k="t3">3루</button>
+  <button class="tb" data-k="t0">홈</button>
+  </span>
 </div>
 <div class="pad hide" id="padB" style="--c:#2b5ce6">
   <span class="lbl" id="lblB">공격 · 타자</span>
@@ -100,7 +115,9 @@ button{font-family:inherit;border:none;cursor:pointer;white-space:nowrap}
       일찍 치면 왼쪽, 늦게 치면 오른쪽으로 날아가요.<br>
       <b>투수</b> ◀ ▶ 로 던질 곳을 정하고 <b>빠른공/느린공</b>.<br>
       공이 날아가는 동안 ◀ ▶ 를 누르면 공이 휘어요(커브)!<br>
-      수비와 달리기는 친구들이 알아서 해요.
+      <b>수비</b> 공을 치면 <b>1루·2루·3루·홈</b> 버튼으로 던질 곳을 골라요.<br>
+      (미리 눌러 두면 잡자마자 던져요. 반짝이는 버튼이 추천!)<br>
+      공 쫓기와 달리기는 친구들이 알아서 해요.
     </div>
   </div>
 </div>
@@ -416,7 +433,7 @@ function contact(dt,W,off){
   if(q>.8) ph=rand(14,34); else if(q>.5) ph=r<.5?rand(4,16):rand(18,40); else ph=r<.45?rand(-8,6):r<.8?rand(30,62):rand(8,20);
   const rad=Math.PI/180, vh=v*Math.cos(ph*rad);
   G.ball={x:G.batX*0.4,y:1,z:3,vx:vh*Math.sin(th*rad),vy:vh*Math.cos(th*rad),vz:v*Math.sin(ph*rad),state:'air',bounced:false,foul:Math.abs(th)>45,landed:false,th,ph,hr:false};
-  SFX.hit(q); G.state='live'; G.st=T; G.playOuts=0; G.scoredThisPlay=0; G.ballHolder=null; G.throwing=null; G.chaser=null; G.lastPick=0;
+  SFX.hit(q); G.state='live'; G.st=T; G.playOuts=0; G.scoredThisPlay=0; G.queuedThrow=null; G.ballHolder=null; G.throwing=null; G.chaser=null; G.lastPick=0;
   if(G.ball.foul){ setMsg('파울!','#ffb36b'); }
   else startRunners(ph>15);
   planFielders();
@@ -521,7 +538,10 @@ function updateLive(dt){
       G.holdT=T; break; } }
   }
   // 공 잡고 있으면 송구 결정
-  if(G.ballHolder&&(!G.ball||G.ball.state==='held')&&T-G.holdT>.3&&!G.throwDecided){ decideThrow(); }
+  if(G.ballHolder&&(!G.ball||G.ball.state==='held')){
+    if(G.human[fldTeam()]){ if(G.queuedThrow!=null&&T-G.holdT>.12){ const q=G.queuedThrow; G.queuedThrow=null; G.throwDecided=true; throwTo(G.ballHolder,q); } }
+    else if(T-G.holdT>.3&&!G.throwDecided) decideThrow();
+  }
   // 주자 이동
   for(const r of G.runners){
     if(r.state!=='run') continue;
@@ -547,8 +567,8 @@ function onLand(caught){
   if(caught) return;
   G.runners.forEach(r=>{ if(r.state==='hold'){ if(r.forced||shouldAdvance(r)){ r.to=r.from+1; r.state='run'; } else r.state='safe'; } });
 }
-function decideThrow(){
-  const f=G.ballHolder; G.throwDecided=true;
+function bestThrowBase(f){
+  if(!f) return null;
   const cands=G.runners.filter(r=>r.state==='run'&&r.to<=4).map(r=>{
     const base=BASE[r.to%4], tRun=(1-r.t)*90/r.speed, tTh=dist(f.x,f.y,base[0],base[1])<4?0:dist(f.x,f.y,base[0],base[1])/75+.3;
     return {r,base,tRun,tTh,n:r.to};
@@ -557,8 +577,25 @@ function decideThrow(){
   let tgtBase=null;
   if(cands.length){ tgtBase=cands[0].n%4; }
   else if(G.runners.some(r=>r.state==='run')){ const lead=G.runners.filter(r=>r.state==='run').sort((a,b)=>b.to-a.to)[0]; tgtBase=lead.to%4; }
-  if(tgtBase===null){ return; }
+  return tgtBase;
+}
+function decideThrow(){
+  const f=G.ballHolder; G.throwDecided=true;
+  const tgtBase=bestThrowBase(f);
+  if(tgtBase===null) return;
+  throwTo(f,tgtBase);
+}
+// 사람이 고른 베이스로 던지기 (공을 아직 못 잡았으면 예약)
+function humanThrow(tb){
+  if(!G||G.state!=='live'||!G.human[fldTeam()]) return;
+  if(G.ball&&G.ball.foul) return;
+  const f=G.ballHolder;
+  if(!f||!(G.ball&&G.ball.state==='held')){ G.queuedThrow=tb; setMsg(`${tb?tb+'루':'홈'}로 던질게요!`,'#9fe7ff',1.2); return; }
+  G.queuedThrow=null; G.throwDecided=true; throwTo(f,tb);
+}
+function throwTo(f,tgtBase){
   const base=BASE[tgtBase];
+  if(!f) return;
   if(dist(f.x,f.y,base[0],base[1])<4){ G.ball={state:'held',x:f.x,y:f.y,z:4}; arriveAt(tgtBase,f); return; }
   const d=dist(f.x,f.y,base[0],base[1]);
   G.ball={state:'thrown',sx:f.x,sy:f.y,ex:base[0],ey:base[1],x:f.x,y:f.y,z:4,tt:0,dur:d/75,arc:Math.min(14,d/14),tb:tgtBase};
@@ -763,12 +800,26 @@ function drawHUD(){
 
 /* ---------------- 메인 루프 ---------------- */
 let paused=false;
+let padKey='';
+function syncPads(){
+  if(!G) return;
+  const th=G.state==='live'&&G.human[fldTeam()]&&!(G.ball&&G.ball.foul);
+  const held=!!(G.ballHolder&&G.ball&&G.ball.state==='held');
+  const moving=G.runners&&G.runners.some(r=>r.state==='run');
+  const rec=th&&held&&moving&&cfg.diff!=='hard'?bestThrowBase(G.ballHolder):null;
+  const key=[th,held,rec,G.queuedThrow].join(',');
+  if(key===padKey) return; padKey=key;
+  const P=$('padP'); P.classList.toggle('throwing',th);
+  $('lblP').textContent=th?`${TEAM[fldTeam()].name} 수비 · 어디로 던질까?`:`${TEAM[fldTeam()].name} 수비 · 투수`;
+  P.querySelectorAll('.tb').forEach(b=>{ const n=+b.dataset.k[1]; b.classList.toggle('wait',th&&!held&&G.queuedThrow==null); b.classList.toggle('rec',rec===n); b.classList.toggle('q',G.queuedThrow===n); });
+}
 function frame(){
   const now=performance.now()/1000, full=Math.min(.05,now-last)*SPEED; last=now;
   // 빠른 공도 정확히 판정하도록 1/120초씩 나눠서 계산
   const ts=G&&G.slowUntil>T?0.35:1; // 홈런 슬로모션
   const n=Math.max(1,Math.ceil(full*ts/(1/120)));
   for(let i=0;i<n;i++) step(full*ts/n);
+  syncPads();
   if(R3.ok){ R3.render(full*ts/SPEED); drawHUD(); } else { draw(); drawOverlay(); }
   requestAnimationFrame(frame);
 }
@@ -849,6 +900,7 @@ function press(k,on){
   SFX.init();
   if(k==='swing') swing();
   if(k==='fast'||k==='slow') throwPitch(k);
+  if(k[0]==='t'&&k.length===2) humanThrow(+k[1]);
 }
 document.querySelectorAll('.pad button').forEach(b=>{
   const k=b.dataset.k;
@@ -856,7 +908,7 @@ document.querySelectorAll('.pad button').forEach(b=>{
   const up=()=>{ b.classList.remove('dn'); press(k,false); };
   b.addEventListener('pointerup',up); b.addEventListener('pointercancel',up); b.addEventListener('pointerleave',up);
 });
-addEventListener('keydown',e=>{ if(e.repeat) return; const m={ArrowLeft:'bl',ArrowRight:'br',KeyZ:'swing',Space:'swing',KeyA:'pl',KeyD:'pr',KeyQ:'fast',KeyE:'slow'}[e.code]; if(m){ e.preventDefault(); press(m,true);} if(e.code==='Escape') pauseGame(); });
+addEventListener('keydown',e=>{ if(e.repeat) return; const m={ArrowLeft:'bl',ArrowRight:'br',KeyZ:'swing',Space:'swing',KeyA:'pl',KeyD:'pr',KeyQ:'fast',KeyE:'slow',Digit1:'t1',Digit2:'t2',Digit3:'t3',Digit4:'t0'}[e.code]; if(m){ e.preventDefault(); press(m,true);} if(e.code==='Escape') pauseGame(); });
 addEventListener('keyup',e=>{ const m={ArrowLeft:'bl',ArrowRight:'br',KeyZ:'swing',Space:'swing',KeyA:'pl',KeyD:'pr',KeyQ:'fast',KeyE:'slow'}[e.code]; if(m) press(m,false); });
 
 /* ---------------- 화면 전환 ---------------- */
