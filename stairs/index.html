@@ -385,6 +385,12 @@ const CHARS=[
  {id:'choco_naughty',name:'개구쟁이 초코',dog:true,fur:'#f4f0ea',headC:'#4b2a1d',muzC:'#8a6248',mood:'naughty',trail:'say',says:['양말 내꺼!','놀자 놀자!','멍멍! 잡아봐라~','헤헤헷'],price:0},
  {id:'choco_santa',name:'산타 초코',dog:true,fur:'#f4f0ea',headC:'#4b2a1d',muzC:'#8a6248',mood:'cute',dogAcc:'santa',trail:'snow',sfx:'bell',says:['메리 크리스마스! 🎄','선물 왔어요~','멍멍 호호호!'],price:0},
  {id:'dungi_santa',photoKey:'dungi',name:'산타 둥이',dog:true,fur:'#d9a273',dogAcc:'santa',trail:'snow',sfx:'bell',says:['메리 크리스마스! 🎄','둥이 산타 출동!','멍! 호호호~'],price:0},
+ {id:'seou_pretty',name:'예쁜 서우',skin:'#f6d9c2',hairC:'#3b2418',hat:'sidepony',shirt:'#f8f1d8',pants:'#f8f1d8',shoes:'#f6d9c2',det:'pjhearts',face:'cute',trail:'heart',says:['헤헤~','나 예쁘지?','서우 왔어요!'],price:0},
+ {id:'seou_whine',name:'징징거리는 서우',skin:'#f6d9c2',hairC:'#3b2418',hat:'sidepony',shirt:'#f8f1d8',pants:'#f8f1d8',shoes:'#f6d9c2',det:'pjhearts',face:'whine',trail:'say',says:['엄마아~앙','싫어 싫어~','나도 할래애~','힝...'],sfx:'whine',price:0},
+ {id:'seou_sulk',name:'삐진 서우',skin:'#f6d9c2',hairC:'#3b2418',hat:'sidepony',shirt:'#f8f1d8',pants:'#f8f1d8',shoes:'#f6d9c2',det:'pjhearts',face:'sulk',trail:'say',says:['흥!','몰라!','말 시키지 마!','칫...'],price:0},
+ {id:'seou_pout',name:'입 튀어나온 서우',skin:'#f6d9c2',hairC:'#3b2418',hat:'sidepony',shirt:'#f8f1d8',pants:'#f8f1d8',shoes:'#f6d9c2',det:'pjhearts',face:'pout',trail:'say',says:['우우~','뿌우...','쭉~'],price:0},
+ {id:'seou_tkd',name:'태권도하는 서우',skin:'#f6d9c2',hairC:'#3b2418',hat:'sidepony',shirt:'#ffffff',pants:'#ffffff',shoes:'#f6d9c2',det:'dobok',face:'fight',trail:'speed',says:['얍!','태권!','이얍~!','발차기!'],price:0},
+ {id:'seou_princess',name:'공주 서우',skin:'#f6d9c2',hairC:'#3b2418',hat:'sidepony',hat2:'tiara',shirt:'#f8bbd0',pants:'#f8bbd0',shoes:'#f06292',dress:'#f48fb1',det:'heart',detC:'#ffffff',face:'cute',trail:'gold',says:['공주님 등장!','반짝반짝~','서우 공주예요'],price:0},
  {id:'dungi',photo:true,name:'둥이',dog:true,fur:'#d9a273',trail:'heart',price:0},
  {id:'bacon',name:'베이컨',skin:'#ffd2a8',shirt:'#263238',pants:'#1565c0',hat:'bacon',hairC:'#7a4320',face:'smile',price:0},
  {id:'cat',name:'고양이',skin:'#ffe3c8',shirt:'#ffb74d',pants:'#6d4c41',hat:'hair',hat2:'catears',hairC:'#ff9800',hatC:'#ff9800',face:'cat',ex:['tail'],tailT:'cat',exC:'#ff9800',price:30},
@@ -447,7 +453,7 @@ const CHARS=[
  {id:'diamond',name:'다이아 눕',skin:'#80deea',shirt:'#26c6da',pants:'#00838f',face:'cool',det:'shine',hat:'crown',trail:'diamond',price:0,best:1000},
 ];
 const CMAP={}; CHARS.forEach(c=>CMAP[c.id]=c);
-['dungi','mom','dad','tongtong_king','choco_santa','dungi_santa','choco_cute','choco_scold','choco_naughty','friend_hyunwoo','friend_sea_dance','friend_yeseo_cute','friend_jjangdo_cool','friend_icecream','friend_bear','friend_geunde','friend_sea','friend_yeseo','friend_jjangdo',...CHARS.filter(c=>c.photoKey).map(c=>c.id)].forEach(id=>{ if(!save.owned.includes(id)) save.owned.push(id); });
+['dungi','mom','dad','tongtong_king','seou_pretty','seou_whine','seou_sulk','seou_pout','seou_tkd','seou_princess','choco_santa','dungi_santa','choco_cute','choco_scold','choco_naughty','friend_hyunwoo','friend_sea_dance','friend_yeseo_cute','friend_jjangdo_cool','friend_icecream','friend_bear','friend_geunde','friend_sea','friend_yeseo','friend_jjangdo',...CHARS.filter(c=>c.photoKey).map(c=>c.id)].forEach(id=>{ if(!save.owned.includes(id)) save.owned.push(id); });
 if(!CMAP[save.sel]) save.sel='noob';
 
 /* ================= 그리기 도구 ================= */
@@ -903,6 +909,11 @@ function shirtDetail(G,c,u,t){
   const d=c.det, dc=c.detC||'#fff';
   G.save(); rr(G,-2.25*u,-7.2*u,4.5*u,3.8*u,0.4*u); G.clip();
   switch(d){
+    case 'pjhearts': { const pts=[[-1.5,-6.5],[0.3,-6.8],[1.6,-6.1],[-0.6,-5.5],[1.0,-5.0],[-1.6,-4.4],[0.1,-4.1],[1.7,-3.9]];
+      pts.forEach(([x,y],k)=>{ if(k%3===0){ heart(G,'#f48fb1',x*u,y*u,0.22*u); } else if(k%3===1){ poly(G,'#f8a5c2',[x*u,y*u,(x-0.3)*u,(y-0.18)*u,(x-0.3)*u,(y+0.18)*u]); poly(G,'#f8a5c2',[x*u,y*u,(x+0.3)*u,(y-0.18)*u,(x+0.3)*u,(y+0.18)*u]); circ(G,'#ec407a',x*u,y*u,0.07*u); } else { circ(G,'#f8bbd0',x*u,y*u,0.14*u); } });
+      G.strokeStyle='#cfd8dc'; G.lineWidth=u*0.07; G.beginPath(); G.moveTo(-0.6*u,-7.15*u); G.quadraticCurveTo(0.4*u,-6.1*u,1.4*u,-7.15*u); G.stroke(); heart(G,'#eceff1',0.4*u,-6.4*u,0.15*u); break; }
+    case 'dobok': poly(G,'#212121',[-0.4*u,-7.2*u,0.0*u,-7.2*u,0.5*u,-5.6*u,0.25*u,-5.3*u]); poly(G,'#212121',[1.0*u,-7.2*u,1.4*u,-7.2*u,0.75*u,-5.3*u,0.5*u,-5.6*u]);
+      poly(G,'#eeeeee',[0.0*u,-7.2*u,1.0*u,-7.2*u,0.5*u,-5.6*u]); box(G,'#d32f2f',-2.3*u,-4.6*u,4.6*u,0.55*u,0.1*u); box(G,'#b71c1c',0.2*u,-4.6*u,0.6*u,1.4*u,0.1*u); box(G,'#b71c1c',0.85*u,-4.6*u,0.5*u,1.2*u,0.1*u); break;
     case 'bearprint': { const pts=[[-1.5,-6.6],[0.2,-6.9],[1.6,-6.2],[-0.7,-5.6],[0.9,-5.1],[-1.6,-4.6],[0.0,-4.2],[1.7,-4.0]];
       pts.forEach(([x,y],k)=>{ if(k%2){ circ(G,'#d9b48a',x*u,y*u,0.26*u); circ(G,'#d9b48a',(x-0.2)*u,(y-0.22)*u,0.1*u); circ(G,'#d9b48a',(x+0.2)*u,(y-0.22)*u,0.1*u); circ(G,'#2c3e6b',x*u,(y+0.05)*u,0.05*u); }
         else { circ(G,'#2c3e6b',x*u,y*u,0.18*u); circ(G,'#2c3e6b',(x+0.25)*u,(y-0.15)*u,0.08*u); } }); break; }
@@ -1038,6 +1049,13 @@ function drawFace(G,c,u,t){
       circ(G,'#222',e1,ey,0.36*u);circ(G,'#222',e2,ey,0.36*u);circ(G,'#fff',e1+0.12*u,ey-0.12*u,0.14*u);circ(G,'#fff',e2+0.12*u,ey-0.12*u,0.14*u);
       ell(G,'#4fc3f7',e2+0.15*u,ey+0.55*u+((t*1.2)%1)*0.6*u,0.13*u,0.2*u,0);
       G.beginPath(); for(let k=0;k<=4;k++) G.lineTo(mx-0.5*u+k*0.25*u,my-0.25*u+(k%2?0.15:-0.05)*u); G.stroke(); break;
+    case 'pout':
+      box(G,'#222',e1-0.22*u,ey-0.05*u,0.44*u,0.22*u,0.1*u); box(G,'#222',e2-0.22*u,ey-0.05*u,0.44*u,0.22*u,0.1*u);
+      G.globalAlpha=0.55; circ(G,'#ff8a80',e1-0.4*u,my-0.35*u,0.4*u); circ(G,'#ff8a80',e2+0.5*u,my-0.35*u,0.4*u); G.globalAlpha=1;
+      ell(G,'#e57373',mx+0.25*u,my-0.25*u,0.42*u,0.3*u,0); ell(G,'#ef9a9a',mx+0.3*u,my-0.32*u,0.22*u,0.12*u,0); ell(G,'#c62828',mx+0.38*u,my-0.22*u,0.1*u,0.08*u,0); break;
+    case 'fight':
+      eyes(0.36*u,0.5*u); G.beginPath(); G.moveTo(e1-0.45*u,ey-0.75*u); G.lineTo(e1+0.3*u,ey-0.5*u); G.moveTo(e2+0.45*u,ey-0.75*u); G.lineTo(e2-0.3*u,ey-0.5*u); G.stroke();
+      G.fillStyle='#8a2a2a'; G.beginPath(); G.ellipse(mx,my-0.25*u,0.35*u,0.25*u+Math.abs(Math.sin(t*6))*0.1*u,0,0,7); G.fill(); break;
     case 'meh':
       box(G,'#222',e1-0.25*u,ey-0.06*u,0.5*u,0.2*u,0.08*u); box(G,'#222',e2-0.25*u,ey-0.06*u,0.5*u,0.2*u,0.08*u);
       G.beginPath(); G.moveTo(e1-0.35*u,ey-0.55*u); G.lineTo(e1+0.25*u,ey-0.5*u); G.moveTo(e2-0.25*u,ey-0.5*u); G.lineTo(e2+0.35*u,ey-0.55*u); G.stroke();
@@ -1159,6 +1177,13 @@ function drawHat(G,c,u,t,layer){
           pts.forEach(([x,y,a],k)=>{ G.save(); G.translate(x*u,T+y*u); G.rotate(a); box(G,sp[k%5],-0.22*u,-0.07*u,0.44*u,0.14*u,0.07*u); G.restore(); });
           circ(G,'#e53935',0.75*u,T-3.25*u,0.32*u); circ(G,'#fff',0.65*u,T-3.35*u,0.09*u); }
         break;
+      case 'sidepony':
+        if(B){ G.save(); G.translate(L-0.1*u,T+1.6*u); G.rotate(0.15+Math.sin(t*4)*0.06);
+          for(let k=0;k<4;k++){ circ(G,k%2?shade(hair,0.08):hair,(k%2?-0.2:0.15)*u,(0.4+k*0.75)*u,(0.7-k*0.08)*u); } G.restore(); }
+        if(F){ box(G,hair,L-0.15*u,T-0.35*u,3.6*u,1.15*u,0.6*u); box(G,hair,L-0.15*u,T,1.0*u,2.2*u,0.4*u);
+          G.strokeStyle=shade(hair,0.3); G.lineWidth=u*0.09; G.beginPath(); G.moveTo(0.2*u,T-0.33*u); G.lineTo(0.0*u,T+0.4*u); G.stroke();
+          poly(G,hair,[R-0.25*u,T+0.5*u,R+0.15*u,T+0.35*u,R+0.2*u,T+1.9*u,R-0.05*u,T+1.6*u]);
+          box(G,'#ff80ab',L-0.45*u,T+1.25*u,0.45*u,0.4*u,0.15*u); } break;
       case 'bowlcut': if(F){ box(G,hair,L-0.2*u,T-0.4*u,3.7*u,1.4*u,0.7*u); box(G,hair,L-0.2*u,T,1.1*u,2.5*u,0.4*u);
           G.fillStyle=hair; G.beginPath(); G.moveTo(L-0.1*u,T+0.5*u); for(let k=0;k<=6;k++){ const x=L+k*0.58*u; G.lineTo(x,T+(k%2?1.35:1.15)*u); } G.lineTo(R+0.15*u,T+0.5*u); G.closePath(); G.fill();
           G.strokeStyle=shade(hair,0.35); G.lineWidth=u*0.08; G.beginPath(); G.moveTo(L+0.5*u,T-0.2*u); G.quadraticCurveTo(0.3*u,T-0.35*u,R-0.3*u,T-0.15*u); G.stroke(); } break;
