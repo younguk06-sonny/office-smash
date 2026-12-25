@@ -913,7 +913,11 @@ function shirtDetail(G,c,u,t){
       pts.forEach(([x,y],k)=>{ if(k%3===0){ heart(G,'#f48fb1',x*u,y*u,0.22*u); } else if(k%3===1){ poly(G,'#f8a5c2',[x*u,y*u,(x-0.3)*u,(y-0.18)*u,(x-0.3)*u,(y+0.18)*u]); poly(G,'#f8a5c2',[x*u,y*u,(x+0.3)*u,(y-0.18)*u,(x+0.3)*u,(y+0.18)*u]); circ(G,'#ec407a',x*u,y*u,0.07*u); } else { circ(G,'#f8bbd0',x*u,y*u,0.14*u); } });
       G.strokeStyle='#cfd8dc'; G.lineWidth=u*0.07; G.beginPath(); G.moveTo(-0.6*u,-7.15*u); G.quadraticCurveTo(0.4*u,-6.1*u,1.4*u,-7.15*u); G.stroke(); heart(G,'#eceff1',0.4*u,-6.4*u,0.15*u); break; }
     case 'dobok': poly(G,'#212121',[-0.4*u,-7.2*u,0.0*u,-7.2*u,0.5*u,-5.6*u,0.25*u,-5.3*u]); poly(G,'#212121',[1.0*u,-7.2*u,1.4*u,-7.2*u,0.75*u,-5.3*u,0.5*u,-5.6*u]);
-      poly(G,'#eeeeee',[0.0*u,-7.2*u,1.0*u,-7.2*u,0.5*u,-5.6*u]); box(G,'#d32f2f',-2.3*u,-4.6*u,4.6*u,0.55*u,0.1*u); box(G,'#b71c1c',0.2*u,-4.6*u,0.6*u,1.4*u,0.1*u); box(G,'#b71c1c',0.85*u,-4.6*u,0.5*u,1.2*u,0.1*u); break;
+      poly(G,'#eeeeee',[0.0*u,-7.2*u,1.0*u,-7.2*u,0.5*u,-5.6*u]); // 품띠: 위쪽 빨강·아래쪽 검정
+      box(G,'#d32f2f',-2.3*u,-4.62*u,4.6*u,0.3*u,0.05*u); box(G,'#1a1a1a',-2.3*u,-4.32*u,4.6*u,0.3*u,0.05*u);
+      box(G,'#d32f2f',0.2*u,-4.5*u,0.3*u,1.45*u,0.05*u); box(G,'#1a1a1a',0.5*u,-4.5*u,0.3*u,1.45*u,0.05*u);
+      box(G,'#d32f2f',0.85*u,-4.5*u,0.25*u,1.25*u,0.05*u); box(G,'#1a1a1a',1.1*u,-4.5*u,0.25*u,1.25*u,0.05*u);
+      box(G,'#d32f2f',0.05*u,-4.75*u,0.9*u,0.28*u,0.1*u); box(G,'#1a1a1a',0.05*u,-4.47*u,0.9*u,0.28*u,0.1*u); break;
     case 'bearprint': { const pts=[[-1.5,-6.6],[0.2,-6.9],[1.6,-6.2],[-0.7,-5.6],[0.9,-5.1],[-1.6,-4.6],[0.0,-4.2],[1.7,-4.0]];
       pts.forEach(([x,y],k)=>{ if(k%2){ circ(G,'#d9b48a',x*u,y*u,0.26*u); circ(G,'#d9b48a',(x-0.2)*u,(y-0.22)*u,0.1*u); circ(G,'#d9b48a',(x+0.2)*u,(y-0.22)*u,0.1*u); circ(G,'#2c3e6b',x*u,(y+0.05)*u,0.05*u); }
         else { circ(G,'#2c3e6b',x*u,y*u,0.18*u); circ(G,'#2c3e6b',(x+0.25)*u,(y-0.15)*u,0.08*u); } }); break; }
