@@ -92,7 +92,7 @@ export function kidGeo(k, { legs = true, wave = true } = {}) {
   const G0 = tagC(b.done(), [[k.acc, 13], [k.suit, 13], [H, 14]]); G0.setAttribute('aT', new T.BufferAttribute(new Float32Array(G0.attributes.aW.count).fill(2), 1)); return G0;
 }
 export const TEACHER = { id: 'teacher', n: '선생님', suit: '#5f8f6e', hair: '#3a2a22', style: 'bob', acc: '#ffd23f' };
-const adult = (suit, hair, acc, st = 'neat') => () => { const g = kidGeo({ suit, hair, acc, style: st }, { wave: false }); g.scale(1.3, 1.42, 1.3); g.computeBoundingBox(); g.computeBoundingSphere(); return g; };
+const adult = (suit, hair, acc, st = 'neat') => () => { if (DET.lo) { const g = crowd(suit, hair, acc, st).done(); g.scale(1.3, 1.42, 1.3); g.computeBoundingBox(); g.computeBoundingSphere(); return g; } const g = kidGeo({ suit, hair, acc, style: st }, { wave: false }); g.scale(1.3, 1.42, 1.3); g.computeBoundingBox(); g.computeBoundingSphere(); return g; };
 
 // ───── 동물 ─────
 const dog = (col, dark, curl) => mk(b => {
@@ -141,9 +141,55 @@ const xmas = mk(b => { b.cyl(.2, .26, .8, 0, 0, 0, '#ffffff', 8, { w: 7 }); for 
 
 // ───── 건물 (크기 1로 만들고 늘려서 씀) ─────
 const para = (b, c, h, t, y = .985) => { for (const s of [-1, 1]) { b.box(1.03, h, t, 0, y, s * (.515 - t / 2), c); b.box(t, h, 1.03, s * (.515 - t / 2), y, 0, c); } };
-const apt = mk(b => { b.box(1, 1, 1, 0, 0, 0, '#ffffff', { w: 1 }); for (const x of [-.27, .27]) { b.box(.17, .075, .62, x, 1, 0, '#e8d3b4'); b.box(.19, .012, .68, x, 1.072, 0, '#f6f9ff'); b.box(.05, .035, .16, x + .03, 1.08, .1, '#8d93a8'); } b.box(.03, .05, .1, 0, 1, -.2, '#c9ced6'); para(b, '#f1e3cd', .022, .03); });
-const villa = mk(b => { b.box(1, 1, 1, 0, 0, 0, '#ffffff', { w: 1 }); para(b, '#d8d0c8', .12, .05); b.box(.36, .24, .36, .22, 1, .2, '#cfc6bd'); b.box(.4, .03, .4, .22, 1.24, .2, '#f5f8ff'); b.box(.1, .17, .01, .22, 1.01, .385, '#7a5a48'); b.cyl(.1, .1, .15, -.26, 1, -.24, '#f2b632', 12); b.add(new T.SphereGeometry(.1, 12, 6, 0, PI * 2, 0, PI / 2), '#f2b632', { x: -.26, y: 1.15, z: -.24, sy: .45 }); b.box(1.06, .03, 1.06, 0, .33, 0, '#b9b0a8'); b.box(1.06, .03, 1.06, 0, .655, 0, '#b9b0a8'); b.box(.2, .21, .03, -.3, 0, .505, '#4b3a3a'); b.box(.28, .025, .14, -.3, .225, .55, '#e9eef8'); });
-const shop = mk(b => { b.box(1, 1, 1, 0, 0, 0, '#ffffff', { w: 1 }); b.box(1.05, .1, 1.05, 0, .25, 0, '#ffffff', { w: 4 }); b.box(1.1, .025, 1.1, 0, .35, 0, '#eef3fc'); para(b, '#d6dae2', .09, .045); b.box(.3, .15, .3, -.2, 1, .1, '#b9c0cc'); b.box(.32, .02, .32, -.2, 1.15, .1, '#f5f8ff'); b.box(.16, .1, .2, .25, 1, -.2, '#9aa2b2'); });
+const apt = mk(b => { b.box(1, 1, 1, 0, 0, 0, '#ffffff', { w: 1 }); for (const x of [-.27, .27]) { b.box(.17, .075, .62, x, 1, 0, '#e8d3b4'); b.box(.19, .012, .68, x, 1.072, 0, '#f6f9ff'); b.box(.05, .035, .16, x + .03, 1.08, .1, '#8d93a8'); } b.box(.03, .05, .1, 0, 1, -.2, '#c9ced6'); para(b, '#f1e3cd', .022, .03); b.box(.9, .004, .92, 0, .998, 0, '#ffffff', { w: 21 }); });
+// 높이에 따라 층수·돌출부·창틀·첨탑을 만드는 절차적 건물
+// 창문 띠: w = 24 + 창문 칸 수 + 반폭(소수) → 셰이더가 칸마다 불을 켠다
+const TRIM = '#f1ece4', DK = '#6f7486';
+const proc = o => mk(b => {
+  const { fl, cx, cz, tiers, spire, bay, balc, signs } = o, H = 1 / fl;
+  const strip = (x0, y, hw, off, h, side, s, n) => { const g = new T.PlaneGeometry(hw * 2, h); b.add(g, '#ffffff', side === 'z' ? { x: x0, y: y + h / 2, z: s * off, ry: s > 0 ? 0 : PI, w: 24 + n + hw } : { x: s * off, y: y + h / 2, z: x0, ry: s * PI / 2, w: 24 + n + hw }); };
+  let y0 = 0; tiers.forEach(([top, W, Dp], ti) => {
+    const f0 = Math.round(y0 * fl), f1 = Math.round(top * fl), y1 = f1 / fl, hx = W / 2, hz = Dp / 2, nx = Math.max(2, Math.round(cx * W)), nz = Math.max(2, Math.round(cz * Dp));
+    b.box(W, y1 - y0, Dp, 0, y0, 0, '#ffffff');
+    for (let f = f0; f < f1; f++) { const y = f / fl; for (const s of [-1, 1]) { strip(0, y + H * .16, hx, hz + .003, H * .72, 'z', s, nx); strip(0, y + H * .16, hz, hx + .003, H * .72, 'x', s, nz); } if (!DET.lo) b.box(W + .035, H * .1, Dp + .05, 0, y, 0, TRIM); }
+    if (!DET.lo) { // 세로 창틀
+      for (let i = 0; i <= nx; i++) for (const s of [-1, 1]) b.box(i % nx ? .07 / nx : .03, y1 - y0, .03, (i / nx - .5) * W, y0, s * (hz + .008), i % nx ? TRIM : '#ffffff');
+      for (let i = 0; i <= nz; i++) for (const s of [-1, 1]) b.box(.024, y1 - y0, i % nz ? .07 / nz : .03, s * (hx + .006), y0, (i / nz - .5) * Dp, i % nz ? TRIM : '#ffffff');
+    }
+    // 튀어나온 처마와 난간
+    b.box(W + .07, H * .24, Dp + .09, 0, y1 - H * .12, 0, TRIM); b.box(W * .95, H * .03, Dp * .95, 0, y1 + H * .1, 0, '#ffffff', { w: 21 });
+    for (const s of [-1, 1]) { b.box(W + .05, H * .32, .025, 0, y1 + H * .1, s * (hz + .02), TRIM); b.box(.02, H * .32, Dp + .05, s * (hx + .015), y1 + H * .1, 0, TRIM); }
+    // 가운데가 앞으로 나온 벽
+    if (bay && ti === 0) for (const s of [-1, 1]) for (const x of bay) { const bw = W / nx * 1.02; b.box(bw, y1 - y0 - H * 1.3, .07, x, y0 + H * 1.1, s * (hz + .03), '#ffffff'); for (let f = f0 + 2; f < f1 - 0; f++) strip(x, f / fl + H * .2, bw / 2 * .86, hz + .068, H * .6, 'z', s, 2); }
+    if (balc && !DET.lo) for (let f = f0 + 1; f < f1; f++) for (let i = 0; i < nx; i += 2) { const x = ((i + .5) / nx - .5) * W; b.box(W / nx * .9, H * .07, .07, x, f / fl + H * .02, hz + .04, '#dcd6cf'); b.box(W / nx * .9, H * .26, .008, x, f / fl + H * .07, hz + .073, '#b9c4d6'); }
+    y0 = y1;
+  });
+  const [, tw, td] = tiers[tiers.length - 1];
+  b.box(tiers[0][1] * .4, H * .14, .16, 0, H * .95, tiers[0][2] / 2 + .07, DK); // 현관 지붕
+  b.box(tw * .3, H * .9, td * .36, -tw * .18, 1, -td * .1, '#d9d2c8'); b.box(tw * .33, H * .08, td * .4, -tw * .18, 1 + H * .9, -td * .1, '#ffffff', { w: 21 });
+  if (!DET.lo) { b.cyl(.045, .045, H * .7, tw * .28, 1 + H * .1, td * .2, '#f2b632', 12); for (let i = 0; i < 3; i++) b.box(.05, H * .35, .07, tw * (.05 + i * .12), 1 + H * .1, -td * .3, '#a9b0be'); }
+  if (spire) { b.box(tw * .5, H * 1.1, td * .5, 0, 1, 0, TRIM); b.box(tw * .34, H, td * .34, 0, 1 + H * 1.1, 0, '#ffffff'); b.add(new T.ConeGeometry(tw * .26, H * 2.6, 4, 1), '#4f6f8f', { y: 1 + H * 3.4, ry: PI / 4 }); b.cyl(.004, .01, H * 2.4, 0, 1 + H * 4.5, 0, '#dfe5ef', 6); b.add(new T.SphereGeometry(.016, 8, 6), '#ff4a3c', { y: 1 + H * 6.9, sy: .5, w: 2 }); for (const s of [-1, 1]) for (const q of [-1, 1]) b.add(new T.ConeGeometry(.022, H * 1.2, 4), '#4f6f8f', { x: s * tw * .44, y: 1 + H * .8, z: q * td * .44, ry: PI / 4 }); }
+  else if (fl > 18) { b.cyl(.004, .008, H * 2, tw * .1, 1 + H * .9, 0, '#dfe5ef', 6); b.add(new T.SphereGeometry(.012, 8, 6), '#ff4a3c', { x: tw * .1, y: 1 + H * 3, sy: .5, w: 2 }); }
+  if (signs) for (const s of [-1, 1]) b.box(.022, .42, .13, s * .47, .44, .6, '#ffffff', { w: 19 });
+});
+const tower1 = proc({ fl: 7, cx: 5, cz: 4, tiers: [[1, .96, .94]], bay: [0], signs: 1 }), tower2 = proc({ fl: 10, cx: 5, cz: 4, tiers: [[.7, .98, .96], [1, .76, .74]], bay: [-.2, .2], signs: 1 }), tower3 = proc({ fl: 14, cx: 6, cz: 5, tiers: [[.43, 1, .98], [.79, .82, .8], [1, .58, .58]], bay: [0], spire: 1 });
+const apt1 = proc({ fl: 15, cx: 9, cz: 3, tiers: [[1, .97, .94]], balc: 1 }), apt2 = proc({ fl: 21, cx: 9, cz: 3, tiers: [[.86, .98, .95], [1, .8, .8]], balc: 1 });
+const villa = mk(b => {
+  b.box(1, 1, 1, 0, 0, 0, '#ffffff', { w: 1 }); b.box(.96, .012, .96, 0, .985, 0, '#ffffff', { w: 21 }); para(b, '#a9776a', .1, .04, .985);
+  b.box(.34, .22, .36, .24, .99, .2, '#b9a79c'); b.box(.38, .025, .4, .24, 1.21, .2, '#ffffff', { w: 21 }); b.box(.1, .16, .01, .24, 1, .385, '#6b4a3e');
+  b.cyl(.1, .1, .15, -.26, .99, -.24, '#f2b632', 12); b.add(new T.SphereGeometry(.1, 12, 6, 0, PI * 2, 0, PI / 2), '#f2b632', { x: -.26, y: 1.14, z: -.24, sy: .45 });
+  for (const y of [.37, .67]) for (const x of [-.25, .25]) { b.box(.3, .085, .09, x, y, .545, '#c9bdb4'); b.box(.31, .012, .1, x, y + .085, .545, '#f3f6fd'); if (!DET.lo) for (let i = 0; i < 5; i++) b.box(.008, .05, .008, x - .13 + i * .065, y + .09, .585, '#8f8a94'); }
+  for (const [x, y, z] of [[.53, .42, .2], [.53, .72, -.2], [-.53, .55, .1], [-.53, .3, -.28]]) { b.box(.07, .07, .11, x, y, z, '#e3e6ec'); b.box(.075, .045, .07, x, y + .012, z, '#7d8494'); }
+  b.box(.2, .21, .03, 0, 0, .505, '#3c2e30'); if (DET.lo) return; b.box(.05, .95, .03, -.47, 0, .515, '#7c6a64'); b.box(.3, .022, .16, 0, .23, .56, '#dfe5f2'); b.box(.02, .05, .02, .14, .2, .53, '#ffd98a', { w: 2 });
+  b.box(.06, .2, .04, .36, .02, .52, '#8d93a2'); b.box(.15, .06, .05, .33, 0, .55, '#5f6675');
+});
+const shop = mk(b => {
+  b.box(1, .76, 1, 0, .24, 0, '#ffffff', { w: 1 }); b.box(.985, .245, .985, 0, 0, 0, '#ffffff', { w: 20 }); for (const x of [-.49, .49]) for (const z of [-.49, .49]) b.box(.05, .25, .05, x, 0, z, '#8b8f9c');
+  b.box(1.03, .105, 1.05, 0, .25, 0, '#ffffff', { w: 18 }); b.box(1.08, .018, 1.14, 0, .355, 0, '#dfe6f4'); b.box(.96, .012, .96, 0, .985, 0, '#ffffff', { w: 21 }); para(b, '#9aa0ad', .07, .035, .985);
+  for (const s of [-1, 1]) { b.box(.022, .42, .13, s * .47, .44, .565, '#ffffff', { w: 19 }); b.box(.022, .42, .13, -s * .1, .44, -.565, '#ffffff', { w: 19 }); }
+  b.box(.24, .12, .26, -.22, .99, .1, '#aab1bf'); b.box(.1, .08, .14, .2, .99, -.2, '#8d95a5'); b.box(.1, .08, .14, .33, .99, -.2, '#8d95a5'); b.cyl(.05, .05, .1, .3, .99, .25, '#3f8fd8', 10);
+  for (const [x, z] of [[.3, .55], [-.3, .55]]) { b.box(.07, .06, .07, x, 0, z, '#c65a4a'); }
+});
 
 // ───── 명소 ─────
 const station = mk(b => { b.box(70, 9, 24, 0, 5, 0, '#dfe8f2', { w: 1 }); b.box(74, 1.2, 27, 0, 14, 0, '#3d7bd9'); b.add(new T.CylinderGeometry(14, 14, 62, 24, 1, false, -PI / 2, PI), '#eef3f9', { y: 12, rz: PI / 2, sx: .75, ry: 0, rx: 0 }); for (let i = 0; i < 8; i++) for (const s of [-1, 1]) b.cyl(.7, .7, 5.2, -31 + i * 8.8, 0, s * 9, '#b9c3cf', 10); b.rbox(26, 4, 1, 0, 9, 13.9, '#1f56b5', .4, { w: 2 }); });
@@ -289,6 +335,15 @@ D('stop', '버스정류장', mk(b => { b.box(4, .12, 1.5, 0, 2.5, 0, '#3b6bd9');
 D('person1', '동네 아저씨', adult('#54627a', '#1e1611', '#d9a441'), { move: 1 });
 D('person2', '동네 아주머니', adult('#c25b7a', '#3a241a', '#fff0d2', 'bob'), { move: 1 });
 D('grandma', '할머니', adult('#8d6bb0', '#c9c4c0', '#ffd1dc', 'bob'), { move: 1 });
+const crowd = (suit, hair, acc, st, H) => { const b = new B(); for (const s of [-1, 1]) { b.box(.11, .3, .13, s * .085, 0, 0, '#2c3040'); b.box(.1, .36, .11, s * .23, .42, .02, suit); } b.cyl(.17, .21, .5, 0, .28, 0, suit, 9); b.add(new T.SphereGeometry(.2, 9, 6), '#f3c9a4', { y: .95, z: .01 }); b.add(new T.SphereGeometry(.222, 9, 4, 0, PI * 2, 0, PI * .5), hair, { y: .97, z: -.02, rx: -.22 }); if (st === 'long' || st === 'bob') b.box(.34, .24, .12, 0, .74, -.14, hair); b.cyl(.13, .16, .07, 0, .74, 0, acc, 8); b.add(new T.SphereGeometry(.02, 4, 3), '#1c1614', { x: -.07, y: .95, z: .2 }); b.add(new T.SphereGeometry(.02, 4, 3), '#1c1614', { x: .07, y: .95, z: .2 }); return b; };
+const person = (suit, hair, acc, st, hat) => () => { if (DET.lo) { const b = crowd(suit, hair, acc, st); if (hat) hat(b); const g = b.done(); g.scale(1.22, 1.45, 1.22); g.computeBoundingBox(); g.computeBoundingSphere(); return g; } const k = { suit, hair, acc, style: st }, g0 = kidGeo(k, { wave: false }); const b = new B(); const P = g0.attributes, n = P.position.count; for (let i = 0; i < n; i++) { b.p.push(P.position.getX(i), P.position.getY(i), P.position.getZ(i)); b.n.push(P.normal.getX(i), P.normal.getY(i), P.normal.getZ(i)); b.c.push(P.color.getX(i), P.color.getY(i), P.color.getZ(i)); b.w.push(P.aW.getX(i)); } if (hat) hat(b); const g = b.done(); g.scale(1.22, 1.45, 1.22); g.computeBoundingBox(); g.computeBoundingSphere(); return g; };
+D('santa', '산타 아저씨', person('#d9303e', '#f6f2ee', '#ffffff', 'neat', b => { b.add(new T.ConeGeometry(.2, .36, 12), '#d9303e', { y: 1.3, z: -.04, rx: -.25 }); b.tor(.2, .04, 0, 1.13, 0, '#ffffff', { rx: PI / 2 }); b.sph(.05, 0, 1.46, -.1, '#ffffff'); b.sph(.13, 0, .86, .12, '#ffffff', { sy: 1.1, sz: .7 }); }), { move: 1 });
+D('cop', '경찰 아저씨', person('#26345e', '#1a1614', '#e8d44a', 'neat', b => { b.cyl(.23, .21, .1, 0, 1.13, 0, '#1d2747', 16); b.cyl(.15, .17, .02, 0, 1.12, .17, '#10172e', 12); b.sph(.03, 0, 1.18, .215, '#ffd34d', { sz: .4 }); }), { move: 1 });
+D('worker', '안전모 아저씨', person('#f0862c', '#2a1d15', '#e9ef62', 'neat', b => { b.add(new T.SphereGeometry(.245, 16, 8, 0, PI * 2, 0, PI / 2), '#ffd02e', { y: 1.0 }); b.cyl(.28, .28, .02, 0, 1.0, .03, '#ffd02e', 16); }), { move: 1 });
+D('student', '교복 형', person('#30384f', '#17120f', '#9c3b46', 'boy', b => { b.rbox(.28, .34, .14, 0, .42, -.22, '#3f6fb0', .05); }), { move: 1 });
+D('lady', '장바구니 이모', person('#e9dfd2', '#4a2c1c', '#c94f6d', 'long', b => { b.rbox(.16, .2, .1, .33, .2, .05, '#6fae6a', .02); }), { move: 1 });
+D('office', '회사원', person('#3b4152', '#1c1613', '#4a78c8', 'neat', b => { b.rbox(.22, .17, .07, .33, .2, .03, '#5a3b28', .02); }), { move: 1 });
+D('pole', '전봇대', mk(b => { b.cyl(.13, .19, 8.4, 0, 0, 0, '#8f8f99', 10); b.cyl(.2, .2, 1.3, 0, .5, 0, '#e0c33a', 10); b.box(1.7, .1, .1, 0, 7.5, 0, '#6d7380'); b.box(1.3, .1, .1, 0, 6.9, 0, '#6d7380'); b.cyl(.24, .24, .75, .42, 5.6, 0, '#7c8392', 12); for (const x of [-.75, -.25, .25, .75]) b.cyl(.04, .05, .16, x, 7.6, 0, '#e9eef5', 7); b.box(.35, .5, .22, -.2, 3.1, .12, '#9aa2b0'); b.box(.03, .9, .55, .17, 2.2, .1, '#e8453c'); }), { s: 2.5, col: .3 });
 D('moto', '배달 오토바이', mk(b => { for (const z of [-.62, .62]) b.rod(.28, .14, 0, .28, z, '#23252b', 'x', 16); b.rbox(.34, .36, 1.1, 0, .35, 0, '#2fbf8f', .12); b.rbox(.3, .12, .6, 0, .72, -.1, '#23252b', .05); b.rbox(.55, .55, .5, 0, .85, -.65, '#ffb03a', .06); b.cyl(.03, .03, .6, 0, .55, .5, '#9aa6b5', 6); b.rod(.022, .66, 0, 1.1, .45, '#23252b', 'x', 6); b.sph(.1, 0, .9, .58, '#fff6d8', { w: 2 }); }));
 D('car1', '자동차', car('#f2f4f7'), {}); D('car2', '빨간 자동차', car('#d8343f')); D('car3', '파란 자동차', car('#2f6fd6')); D('car4', '까만 자동차', car('#2c3038'));
 D('taxi', '택시', car('#f2a33a', '#fff3b0')); D('police', '경찰차', car('#eef3fb', '#3b6bff'));
@@ -297,7 +352,7 @@ D('bus1', '시내버스', bus('#2f8f5b', '#ffffff')); D('bus2', '마을버스', 
 D('pine', '소나무', pine()); D('pine2', '전나무', pine('#45706a', '#527f70', .78)); D('tree', '눈꽃나무', bare); D('xmas', '크리스마스트리', xmas);
 D('train', '전철', train, { name: 1 });
 // 건물
-D('villa', '빌라', villa, { bld: 1, unit: 1 }); D('shop', '상가', shop, { bld: 1, unit: 1 }); D('apt', '아파트', apt, { bld: 1, unit: 1 }); D('tower', '높은 빌딩', apt, { bld: 1, unit: 1 }); D('mart', '큰 건물', shop, { bld: 1, unit: 1 }); D('school', '학교', apt, { bld: 1, unit: 1 });
+D('villa', '빌라', villa, { bld: 1, unit: 1, proc: 1 }); D('shop', '상가', shop, { bld: 1, unit: 1 }); D('apt', '아파트', apt1, { bld: 1, unit: 1, proc: 1 }); D('apt2', '고층 아파트', apt2, { bld: 1, unit: 1, proc: 1 }); D('tower', '빌딩', tower1, { bld: 1, unit: 1, proc: 1 }); D('tower2', '계단식 빌딩', tower2, { bld: 1, unit: 1, proc: 1 }); D('tower3', '첨탑 빌딩', tower3, { bld: 1, unit: 1, proc: 1 }); D('mart', '큰 건물', shop, { bld: 1, unit: 1 }); D('school', '학교', apt, { bld: 1, unit: 1 });
 // 명소
 const L = (id, n, f) => D(id, n, f, { land: 1, bld: 1, star: 1 });
 L('songnae', '송내역', station); L('jungdong', '중동역', station); L('bucheonst', '부천역', station); L('cityhall', '부천시청', cityhall); L('dept', '현대백화점', dept); L('hospital', '순천향대 부천병원', hospital); L('supia', '호수식물원 수피아', greenhouse); L('water', '웅진플레이도시', waterpark); L('pav', '팔각정', pavilion); L('mount', '성주산', mountain);
