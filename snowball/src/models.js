@@ -1,0 +1,244 @@
+// 물건 모델: 전부 직접 만든 도형 조합. 바닥이 y=0
+import * as T from 'three';
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+
+const C = new T.Color();
+export const DET = { lo: false };
+export class B {
+  constructor() { this.p = []; this.n = []; this.c = []; this.w = []; }
+  add(g, col, o = {}) {
+    g = g.index ? g.toNonIndexed() : g;
+    const m = new T.Matrix4().compose(
+      new T.Vector3(o.x || 0, o.y || 0, o.z || 0),
+      new T.Quaternion().setFromEuler(new T.Euler(o.rx || 0, o.ry || 0, o.rz || 0, 'YXZ')),
+      new T.Vector3(o.sx || 1, o.sy || 1, o.sz || 1));
+    g.applyMatrix4(m);
+    const P = g.attributes.position.array, N = g.attributes.normal.array;
+    C.set(col);
+    for (let i = 0; i < P.length; i++) { this.p.push(P[i]); this.n.push(N[i]); }
+    for (let i = 0; i < P.length / 3; i++) { this.c.push(C.r, C.g, C.b); this.w.push(o.w || 0); }
+    return this;
+  }
+  // 상자: 가운데 x,z / 바닥 y
+  box(w, h, d, x, y, z, col, o = {}) { return this.add(new T.BoxGeometry(w, h, d), col, { ...o, x, y: y + h / 2, z }); }
+  rbox(w, h, d, x, y, z, col, r, o = {}) { if (DET.lo) return this.box(w, h, d, x, y, z, col, o); return this.add(new RoundedBoxGeometry(w, h, d, o.seg ? 2 : 1, Math.min(r || Math.min(w, h, d) * .18, Math.min(w, h, d) * .49)), col, { ...o, x, y: y + h / 2, z }); }
+  cyl(rt, rb, h, x, y, z, col, s = 12, o = {}) { if (DET.lo) s = Math.max(3, Math.min(s, 6)); return this.add(new T.CylinderGeometry(rt, rb, h, s), col, { ...o, x, y: y + h / 2, z }); }
+  // 누운 원기둥 (축 방향 지정)
+  rod(r, len, x, y, z, col, ax = 'x', s = 10, o = {}) { if (DET.lo) s = Math.max(3, Math.min(s, 6)); return this.add(new T.CylinderGeometry(r, o.r2 ?? r, len, s), col, { ...o, x, y, z, rz: ax === 'x' ? Math.PI / 2 : 0, rx: ax === 'z' ? Math.PI / 2 : 0 }); }
+  sph(r, x, y, z, col, o = {}) { return this.add(DET.lo ? new T.SphereGeometry(r, 7, 5) : new T.SphereGeometry(r, o.a || 12, o.b || 8), col, { ...o, x, y, z }); }
+  tor(r, t, x, y, z, col, o = {}) { return this.add(DET.lo ? new T.TorusGeometry(r, t, 3, 9, o.arc || Math.PI * 2) : new T.TorusGeometry(r, t, o.a || 7, o.b || 18, o.arc || Math.PI * 2), col, { ...o, x, y, z }); }
+  done() {
+    const g = new T.BufferGeometry();
+    g.setAttribute('position', new T.Float32BufferAttribute(this.p, 3));
+    g.setAttribute('normal', new T.Float32BufferAttribute(this.n, 3));
+    g.setAttribute('color', new T.Float32BufferAttribute(this.c, 3));
+    g.setAttribute('aW', new T.Float32BufferAttribute(this.w, 1));
+    g.computeBoundingBox(); g.computeBoundingSphere();
+    return g;
+  }
+}
+const mk = f => () => { const b = new B(); f(b); return b.done(); };
+const PI = Math.PI;
+
+// ───── 친구들 ─────
+export const KIDS = [
+  { id: 'rian', n: '손리안', suit: '#ff5c9d', hair: '#2a170e', style: 'long', acc: '#ffffff', pin: '#ff8fc0' },
+  { id: 'yeseo', n: '변예서', suit: '#ffbf1f', hair: '#3b2114', style: 'ponytail', acc: '#ff4d6d' },
+  { id: 'sea', n: '이세아', suit: '#38a8ff', hair: '#16131c', style: 'xlong', acc: '#ffd23f' },
+  { id: 'ayun', n: '류아윤', suit: '#9b6bff', hair: '#4a2817', style: 'bob', acc: '#7ef0c8', glasses: 1 },
+  { id: 'eunkyung', n: '김은경', suit: '#ff7a2e', hair: '#24150c', style: 'twintail', acc: '#ff5fa2' },
+  { id: 'doyun', n: '장도윤', suit: '#ff4646', hair: '#151010', style: 'boy', acc: '#ffffff', skin: '#d9a477' },
+  { id: 'seunghyun', n: '김승현', suit: '#2fbf71', hair: '#2a1a12', style: 'boy', acc: '#ffffff', skin: '#f3cdaa', wide: 1.12 },
+  { id: 'hayun', n: '이하윤', suit: '#3c55b5', hair: '#1a1410', style: 'neat', acc: '#ffffff' },
+];
+export function kidGeo(k, { legs = true, wave = true } = {}) {
+  const b = new B(), sk = k.skin || '#f8d3b4', W = k.wide || 1, H = k.hair;
+  if (legs) for (const s of [-1, 1]) { b.cyl(.065, .06, .26, s * .085, .09, 0, '#4b5a86', 10); b.rbox(.12, .11, .2, s * .085, 0, .025, '#f3ece2', .045); }
+  // 패딩
+  b.sph(.2, 0, .53, 0, k.suit, { sx: W, sy: 1.12, sz: .84, a: 18, b: 14 });
+  b.tor(.188 * W, .018, 0, .47, 0, k.acc, { rx: PI / 2, sy: .84 });
+  b.tor(.196 * W, .012, 0, .59, 0, k.suit, { rx: PI / 2, sy: .84 });
+  // 팔
+  b.add(new T.CapsuleGeometry(.058, .2, DET.lo ? 1 : 3, DET.lo ? 5 : 9), k.suit, { x: -.215 * W, y: .54, z: .03, rz: -.45 });
+  b.sph(.058, -.285 * W, .41, .05, k.acc);
+  if (wave) { b.add(new T.CapsuleGeometry(.058, .2, DET.lo ? 1 : 3, DET.lo ? 5 : 9), k.suit, { x: .24 * W, y: .7, z: .03, rz: -.75 + PI }); b.sph(.06, .33 * W, .82, .04, k.acc); }
+  else { b.add(new T.CapsuleGeometry(.058, .2, DET.lo ? 1 : 3, DET.lo ? 5 : 9), k.suit, { x: .215 * W, y: .54, z: .03, rz: .45 }); b.sph(.058, .285 * W, .41, .05, k.acc); }
+  // 목도리
+  b.tor(.112, .042, 0, .735, 0, k.acc, { rx: PI / 2 }); b.rbox(.07, .2, .035, .07, .54, .168, k.acc, .015, { rx: -.1 });
+  // 머리
+  const hy = .97; b.sph(.215, 0, hy, 0, sk, { sy: .95, a: 22, b: 16 });
+  for (const s of [-1, 1]) {
+    b.sph(.033, s * .08, hy - .005, .194, '#201612', { sy: 1.25, sz: .5 }); b.sph(.011, s * .08 + .011, hy + .016, .211, '#ffffff', { a: 8, b: 6 });
+    b.sph(.036, s * .128, hy - .068, .165, '#ff9f9f', { sy: .62, sz: .5 }); b.sph(.035, s * .212, hy - .01, 0, sk);
+    b.rbox(.06, .012, .012, s * .08, hy + .062, .196, H, .005, { rz: s * -.12 });
+  }
+  b.tor(.034, .0085, 0, hy - .07, .198, '#b4483f', { rz: PI, arc: PI, a: 6, b: 10 });
+  if (k.glasses) { for (const s of [-1, 1]) b.tor(.062, .0085, s * .08, hy - .002, .212, '#6a3fd0', { a: 6, b: 20 }); b.rbox(.03, .01, .01, 0, hy + .005, .214, '#6a3fd0', .004); }
+  // 머리카락
+  b.add(new T.SphereGeometry(.232, DET.lo ? 8 : 20, DET.lo ? 4 : 10, 0, PI * 2, 0, PI * .5), H, { y: hy + .015, z: -.014, rx: -.16 });
+  b.sph(.222, 0, hy + .01, -.03, H, { sy: .93, sz: .97, a: 18 });
+  for (let i = -2; i <= 2; i++) b.sph(.052, i * .068, hy + .137 - Math.abs(i) * .014, .156 - Math.abs(i) * .019, H, { sy: .8, sz: .7, a: 10, b: 8 });
+  const st = k.style;
+  if (st === 'long' || st === 'xlong') {
+    const L = st === 'xlong' ? .46 : .36; b.rbox(.36, L, .13, 0, hy - L + .08, -.135, H, .06);
+    for (const s of [-1, 1]) b.add(new T.CapsuleGeometry(.05, L - .14, 4, 8), H, { x: s * .2, y: hy - L / 2 + .06, z: -.01 });
+  }
+  if (st === 'bob') { b.rbox(.43, .25, .22, 0, hy - .17, -.085, H, .09); for (const s of [-1, 1]) b.sph(.075, s * .19, hy - .1, .03, H, { sy: 1.4 }); }
+  if (st === 'ponytail') { b.sph(.05, 0, hy + .12, -.23, k.acc); b.sph(.095, 0, hy - .02, -.3, H, { sy: 1.9, sz: .8, rx: .25 }); }
+  if (st === 'twintail') for (const s of [-1, 1]) { b.sph(.04, s * .225, hy + .05, -.03, k.acc); b.sph(.078, s * .29, hy - .09, -.03, H, { sy: 1.9, rz: s * .25 }); }
+  if (st === 'boy') for (let i = 0; i < 6; i++) b.add(new T.ConeGeometry(.05, .1, 6), H, { x: (i - 2.5) * .062, y: hy + .225 - Math.abs(i - 2.5) * .02, z: -.02 + (i % 2) * .05, rz: -(i - 2.5) * .22 });
+  if (k.pin) { b.sph(.03, .15, hy + .13, .13, k.pin); b.sph(.03, .185, hy + .1, .11, k.pin); b.sph(.018, .168, hy + .115, .135, '#fff6a0'); }
+  return b.done();
+}
+export const TEACHER = { id: 'teacher', n: '이화정 선생님', suit: '#5f8f6e', hair: '#3a2a22', style: 'bob', acc: '#ffd23f' };
+const adult = (suit, hair, acc, st = 'neat') => () => { const g = kidGeo({ suit, hair, acc, style: st }, { wave: false }); g.scale(1.3, 1.42, 1.3); g.computeBoundingBox(); g.computeBoundingSphere(); return g; };
+
+// ───── 동물 ─────
+const dog = (col, dark, curl) => mk(b => {
+  b.sph(.17, 0, .27, 0, col, { sz: 1.45, sy: .95 }); b.sph(.13, 0, .45, .22, col); b.sph(.07, 0, .41, .33, col, { sy: .8 }); b.sph(.025, 0, .435, .4, '#201612');
+  for (const s of [-1, 1]) { b.sph(.019, s * .055, .475, .33, '#201612'); b.sph(.06, s * .125, .44, .2, dark, { sy: 1.5, sx: .6 }); for (const z of [-.15, .15]) { b.cyl(.04, .035, .2, s * .09, 0, z, col, 8); if (curl) b.sph(.055, s * .09, .055, z, col, { a: 8, b: 6 }); } }
+  b.sph(.055, 0, .44, -.26, dark); if (curl) { b.sph(.1, 0, .57, .2, col); for (let i = 0; i < 7; i++) b.sph(.07, Math.sin(i * 2.4) * .13, .33 + .05 * Math.cos(i), (i - 3) * .07, col, { a: 8, b: 6 }); }
+});
+const cat = mk(b => {
+  const c = '#f2a65a'; b.sph(.11, 0, .18, -.02, c, { sz: 1.5 }); b.sph(.09, 0, .31, .16, c); for (const s of [-1, 1]) { b.add(new T.ConeGeometry(.035, .07, 4), c, { x: s * .05, y: .405, z: .15 }); b.sph(.014, s * .035, .325, .24, '#201612'); for (const z of [-.1, .1]) b.cyl(.025, .022, .13, s * .06, 0, z, '#fff3e0', 6); }
+  b.sph(.012, 0, .3, .25, '#ff7d8a'); b.add(new T.CapsuleGeometry(.02, .2, 3, 6), c, { y: .3, z: -.2, rx: .5 });
+});
+const bunny = mk(b => { // 통통이
+  const c = '#b8aea4', d = '#d9cfc5'; b.sph(.11, 0, .11, 0, c, { sy: 1.1 }); b.sph(.07, 0, .1, .05, d); b.sph(.095, 0, .27, .01, c); for (const s of [-1, 1]) { b.add(new T.CapsuleGeometry(.026, .12, 4, 8), c, { x: s * .045, y: .42, rz: -s * .18 }); b.add(new T.CapsuleGeometry(.013, .09, 4, 6), '#f3c6c6', { x: s * .046, y: .42, z: .018, rz: -s * .18 }); b.sph(.013, s * .036, .285, .1, '#201612'); b.sph(.045, s * .07, .03, .07, c); b.sph(.035, s * .115, .15, .03, c); b.sph(.02, s * .06, .25, .09, '#f5b5b5', { sz: .4 }); } b.sph(.011, 0, .262, .106, '#e58a8a');
+});
+const pigeon = mk(b => { b.sph(.07, 0, .12, 0, '#8d97a8', { sz: 1.5 }); b.sph(.042, 0, .2, .08, '#5f7f86'); b.add(new T.ConeGeometry(.012, .04, 6), '#e8b04a', { y: .195, z: .135, rx: PI / 2 }); b.box(.07, .015, .1, 0, .12, -.13, '#6d7686'); for (const s of [-1, 1]) { b.sph(.05, s * .05, .125, -.01, '#a9b2c1', { sx: .4, sz: 1.5 }); b.cyl(.006, .006, .06, s * .025, 0, 0, '#e07a5f', 5); } });
+
+// ───── 차 ─────
+const wheels = (b, L, W, r, col = '#23252b') => { for (const z of [-.31, .31]) for (const s of [-1, 1]) { b.rod(r, .2, s * (W / 2 - .07), r, z * L, col, 'x', 14); b.rod(r * .55, .22, s * (W / 2 - .07), r, z * L, '#c9ced6', 'x', 10); } };
+const car = (col, top) => mk(b => {
+  b.rbox(1.78, .62, 4.3, 0, .32, 0, col, .2, { seg: 3 }); b.rbox(1.56, .6, 2.3, 0, .84, -.15, '#2b3a4d', .22, { seg: 3 }); b.rbox(1.5, .1, 1.7, 0, 1.38, -.2, col, .05);
+  for (const s of [-1, 1]) { b.rbox(.36, .15, .08, s * .6, .62, 2.12, '#fff6d8', .04, { w: 2 }); b.rbox(.34, .13, .08, s * .62, .64, -2.13, '#e0343c', .04, { w: 3 }); b.rbox(.14, .12, .2, s * .96, .95, .75, col, .04); for (const z of [-.95, .1, .8]) b.box(.06, .5, .07, s * .775, .88, z, col); }
+  b.rbox(1.2, .16, .06, 0, .42, 2.14, '#2b2e35', .03); b.box(.5, .12, .03, 0, .5, -2.16, '#f4f4f4'); wheels(b, 4.3, 1.78, .33);
+  b.rbox(1.4, .07, 1.5, 0, 1.46, -.2, '#ffffff', .035); if (top) b.rbox(.5, .17, .24, 0, 1.5, .1, top, .06, { w: 2 });
+});
+const bus = (col, str) => mk(b => {
+  b.rbox(2.5, 2.55, 10.4, 0, .42, 0, col, .22); b.rbox(2.54, .85, 9.6, 0, 1.55, .05, '#26374a', .1); b.rbox(2.3, 1.3, .1, 0, 1.25, 5.18, '#26374a', .05); b.rbox(2.55, .22, 10.3, 0, .85, 0, str, .05);
+  for (let i = 0; i < 6; i++) b.box(2.56, .87, .12, 0, 1.54, -4.2 + i * 1.6, col);
+  for (const s of [-1, 1]) { b.rbox(.4, .22, .1, s * .85, .8, 5.18, '#fff6d8', .05, { w: 2 }); b.rbox(.25, .4, .1, s * 1.0, .9, -5.18, '#e0343c', .05, { w: 3 }); }
+  b.rbox(1.6, .3, .1, 0, 2.62, 5.16, '#ffcf5a', .04, { w: 2 }); b.rbox(2.2, .1, 9.8, 0, 2.95, 0, '#ffffff', .05); wheels(b, 10.4, 2.5, .46);
+});
+const truck = mk(b => { b.rbox(1.9, 1.5, 1.5, 0, .5, 1.9, '#3f7fd6', .2); b.rbox(1.7, .6, .1, 0, 1.25, 2.64, '#26374a', .05); b.box(1.95, .2, 3.4, 0, .55, -.6, '#5a6475'); for (let i = 0; i < 6; i++) b.rbox(.9, .7, .95, (i % 2 - .5) * .94, .75, -1.7 + (i >> 1) * 1.02, ['#c99a62', '#d8ac74', '#b98850'][i >> 1], .04); for (const s of [-1, 1]) b.rbox(.3, .18, .08, s * .68, .72, 2.64, '#fff6d8', .04, { w: 2 }); wheels(b, 4.6, 1.9, .36); });
+const foodtruck = mk(b => { // 붕어빵 트럭
+  b.rbox(1.9, 1.5, 1.3, 0, .45, 2.0, '#ffb03a', .2); b.rbox(1.65, .55, .1, 0, 1.2, 2.63, '#26374a', .05); b.rbox(2.1, 1.75, 3.5, 0, .45, -.55, '#fff0d2', .1); b.box(.06, .8, 2.3, 1.05, 1.15, -.5, '#5a3a22'); for (let i = 0; i < 6; i++) b.box(.9, .05, .42, 1.42, 2.02, -1.6 + i * .42, i % 2 ? '#fff' : '#e8452c', { rz: -.3 });
+  b.sph(.38, 0, 2.62, -.5, '#d98d3e', { sz: 1.7, sx: .55 }); b.add(new T.ConeGeometry(.3, .4, 4), '#d98d3e', { y: 2.62, z: -1.25, sx: .5, rx: PI / 2 }); b.sph(.05, .17, 2.72, -.05, '#402412'); wheels(b, 4.6, 1.9, .34);
+});
+const train = mk(b => { b.rbox(3, 3.1, 19.2, 0, .75, 0, '#dfe4ea', .3); b.rbox(3.04, .5, 19, 0, 1.25, 0, '#2c62c8', .08); b.rbox(3.05, .9, 18, 0, 2.1, 0, '#22303f', .08); for (let i = 0; i < 9; i++) b.box(3.07, .95, .9, 0, 2.08, -8.4 + i * 2.1, i % 2 ? '#dfe4ea' : '#c9d0d9'); b.rbox(2.5, .35, 15, 0, 3.85, 0, '#9aa3af', .1); for (const z of [-6.5, 6.5]) b.box(2.4, .7, 3, 0, .1, z, '#30343c'); });
+
+// ───── 나무 ─────
+const pine = (c1 = '#2f6b4a', c2 = '#3a7d57') => mk(b => { b.cyl(.16, .22, 1.2, 0, 0, 0, '#6b4a34', 8); for (let i = 0; i < 4; i++) { const r = 1.75 - i * .4, y = .8 + i * 1.12; b.add(new T.ConeGeometry(r, 1.75, DET.lo ? 6 : 11), i % 2 ? c2 : c1, { y: y + .87, ry: i }); b.add(new T.ConeGeometry(r * .86, 1.15, DET.lo ? 6 : 11), '#f4f8ff', { y: y + 1.24, ry: i + .2 }); } });
+const bare = mk(b => { b.cyl(.13, .22, 2.3, 0, 0, 0, '#70543f', 8); const br = [[.5, .6], [-.6, 2], [.55, 3.3], [-.5, 4.6], [.35, 5.6]]; br.forEach(([t, a], i) => { b.add(new T.CylinderGeometry(.045, .1, 1.7, 6), '#7a5d47', { x: Math.cos(a) * .5, z: Math.sin(a) * .5, y: 2.6 + i * .13, rz: -Math.cos(a) * .7, rx: Math.sin(a) * .7 }); }); for (const [x, y, z, r] of [[0, 4, 0, .95], [.8, 3.5, .3, .72], [-.8, 3.6, -.1, .76], [.1, 3.4, -.8, .7], [-.1, 3.5, .8, .7], [.3, 4.5, -.2, .6]]) b.add(new T.IcosahedronGeometry(r, DET.lo ? 0 : 1), '#eef4fd', { x, y, z }); });
+const xmas = mk(b => { b.cyl(.2, .26, .8, 0, 0, 0, '#6b4a34', 8); for (let i = 0; i < 5; i++) { const r = 2.1 - i * .4, y = .6 + i * 1.1; b.add(new T.ConeGeometry(r, 1.75, 14), i % 2 ? '#2e7d4f' : '#256b42', { y: y + .87 }); for (let j = 0; j < 9 - i; j++) { const a = j / (9 - i) * PI * 2 + i; b.sph(.1, Math.cos(a) * r * .86, y + .17, Math.sin(a) * r * .86, ['#ff5a5a', '#ffd34d', '#5ad1ff', '#ff8fd0'][(i + j) % 4], { a: 8, b: 6, w: 2 }); } } b.add(new T.OctahedronGeometry(.34), '#ffe26b', { y: 6.7, w: 2 }); });
+
+// ───── 건물 (크기 1로 만들고 늘려서 씀) ─────
+const apt = mk(b => { b.box(1, 1, 1, 0, 0, 0, '#ffffff', { w: 1 }); b.box(.16, .07, .6, -.25, 1, 0, '#d4d8e0'); b.box(.16, .07, .6, .25, 1, 0, '#d4d8e0'); b.box(1.02, .012, 1.05, 0, .992, 0, '#f3f6fb'); });
+const villa = mk(b => { b.box(1, 1, 1, 0, 0, 0, '#ffffff', { w: 1 }); b.box(1.05, .035, 1.05, 0, .98, 0, '#f5f8fd'); b.box(.3, .2, .3, .28, 1, .25, '#e6dccd'); b.cyl(.09, .09, .16, -.28, 1, -.25, '#4d8fd9', 10); });
+const shop = mk(b => { b.box(1, 1, 1, 0, 0, 0, '#ffffff', { w: 1 }); b.box(1.04, .1, 1.04, 0, .22, 0, '#ffffff', { w: 4 }); b.box(1.03, .03, 1.03, 0, .98, 0, '#f5f8fd'); b.box(.35, .1, .3, -.2, 1, 0, '#c9ced6'); });
+
+// ───── 명소 ─────
+const station = mk(b => { b.box(70, 9, 24, 0, 5, 0, '#dfe8f2', { w: 1 }); b.box(74, 1.2, 27, 0, 14, 0, '#3d7bd9'); b.add(new T.CylinderGeometry(14, 14, 62, 24, 1, false, -PI / 2, PI), '#eef3f9', { y: 12, rz: PI / 2, sx: .75, ry: 0, rx: 0 }); for (let i = 0; i < 8; i++) for (const s of [-1, 1]) b.cyl(.7, .7, 5.2, -31 + i * 8.8, 0, s * 9, '#b9c3cf', 10); b.rbox(26, 4, 1, 0, 9, 13.9, '#1f56b5', .4, { w: 2 }); });
+const cityhall = mk(b => { b.box(34, 78, 22, 0, 0, 0, '#cfe0ef', { w: 1 }); b.box(36, 3, 24, 0, 78, 0, '#f3f7fc'); b.box(14, 8, 10, 0, 81, 0, '#b9cbdc'); b.cyl(.4, .6, 18, 0, 89, 0, '#e5e9ef', 8); b.box(90, 18, 26, 0, 0, 6, '#e6ebf1', { w: 1 }); b.box(92, 1.4, 28, 0, 18, 6, '#ffffff'); b.add(new T.CylinderGeometry(11, 11, 12, 28), '#9fc6e6', { x: -34, y: 24, z: 6, w: 1 }); b.rbox(20, 5, 1, 0, 66, 11.6, '#ff8a3c', .6, { w: 2 }); });
+const dept = mk(b => { b.box(88, 44, 50, 0, 0, 0, '#efe3d6', { w: 1 }); b.box(91, 2.5, 53, 0, 44, 0, '#ffffff'); b.add(new T.CylinderGeometry(15, 15, 50, 28), '#d3e7f5', { x: 34, y: 25, z: 22, w: 1 }); b.rbox(40, 8, 1.4, -10, 33, 25.5, '#e2415f', 1, { w: 2 }); for (let i = 0; i < 6; i++) b.sph(2.1, -36 + i * 12, 30, 26, ['#ffd34d', '#ff8f8f', '#8fd6ff'][i % 3], { w: 2 }); });
+const hospital = mk(b => { b.box(70, 46, 24, 0, 0, 0, '#f1f5f7', { w: 1 }); b.box(40, 30, 34, -10, 0, 22, '#dfeaf0', { w: 1 }); b.box(72, 1.6, 26, 0, 46, 0, '#fff'); b.box(3, 11, 1.2, 22, 30, 12.6, '#27ae7a', { w: 2 }); b.box(11, 3, 1.2, 22, 34, 12.6, '#27ae7a', { w: 2 }); b.cyl(8, 8, .6, 10, 47.6, 0, '#7f8c98', 24); });
+const greenhouse = mk(b => { b.sph(22, 0, 0, 0, '#bfe9ef', { a: 24, b: 14, sy: .95, w: 5 }); b.sph(13, 24, 0, 6, '#c9eef0', { a: 20, b: 12, w: 5 }); b.cyl(23, 23.5, 3, 0, 0, 0, '#e9eef3', 28); for (let i = 0; i < 6; i++) b.tor(22.1, .28, 0, 0, 0, '#ffffff', { ry: i * PI / 6, arc: PI, a: 4, b: 24 }); });
+const waterpark = mk(b => { b.rbox(60, 20, 34, 0, 0, 0, '#56b9e8', 5, { w: 1 }); b.sph(18, 0, 18, 0, '#eafaff', { sx: 1.45, sy: .5, w: 5 }); b.tor(12, 2.2, 32, 14, 0, '#ffcf3f', { ry: 1, b: 26 }); b.tor(9, 2.2, 36, 22, 6, '#ff6b8b', { ry: .4, b: 24 }); b.cyl(1.4, 1.4, 26, 40, 0, 2, '#e9eef3', 10); });
+const pavilion = mk(b => { b.cyl(7, 7.4, 1, 0, 0, 0, '#cfd4da', 8); for (let i = 0; i < 8; i++) { const a = i / 8 * PI * 2; b.cyl(.35, .38, 5, Math.cos(a) * 5.6, 1, Math.sin(a) * 5.6, '#b8402f', 8); } b.add(new T.ConeGeometry(9, 3.6, 8), '#2f6e66', { y: 7.7 }); b.add(new T.ConeGeometry(8.2, 2.6, 8), '#f4f8ff', { y: 8.4 }); b.sph(.7, 0, 10, 0, '#ffd34d'); });
+const mountain = mk(b => { const g = new T.ConeGeometry(1, 1, 64, 24, true), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), a = Math.atan2(z, x), h = y + .5, r = Math.hypot(x, z); const k = 1 + .16 * Math.sin(a * 3 + 1) + .09 * Math.sin(a * 7 + h * 6) + .05 * Math.sin(a * 13 + h * 15); const hh = Math.pow(h, 1.25); p.setXYZ(i, x * k, hh * (1 + .1 * Math.sin(a * 5 + h * 9) * (1 - h)), z * k); } g.computeVertexNormals(); b.add(g, '#dfe9f2', { sx: 170, sy: 165, sz: 150 }); for (let i = 0; i < 260; i++) { const a = i * 2.399, f = .25 + .7 * ((i * .618) % 1), h = Math.pow(1 - f, 1.25), k = 1 + .16 * Math.sin(a * 3 + 1) + .09 * Math.sin(a * 7 + (1 - f) * 6); b.add(new T.ConeGeometry(6.5, 17, 6), i % 3 ? '#3d6e57' : '#4c7f66', { x: Math.cos(a) * 170 * f * k, z: Math.sin(a) * 150 * f * k, y: h * 165 + 5 }); } });
+const moon = mk(b => { const g = new T.IcosahedronGeometry(1, 24), p = g.attributes.position, v = new T.Vector3(), cr = []; for (let i = 0; i < 26; i++) { const a = i * 2.399, y = 1 - (i + .5) / 13; cr.push([new T.Vector3(Math.cos(a) * Math.sqrt(1 - y * y), y, Math.sin(a) * Math.sqrt(1 - y * y)), .12 + .2 * ((i * .37) % 1)]); } for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).normalize(); let h = 1; for (const [c, r] of cr) { const d = v.distanceTo(c) / r; if (d < 1.25) h += d < 1 ? -.035 * (1 - d * d) * r / .2 : .012 * (1.25 - d) * 4; } p.setXYZ(i, v.x * h, v.y * h, v.z * h); } g.computeVertexNormals(); b.add(g, '#fff0b8', { sx: 105, sy: 105, sz: 105, y: 105, w: 6 }); for (const [c, r] of cr) b.add(new T.CircleGeometry(r * 62, 16), '#e9d492', { x: c.x * 103.4, y: 105 + c.y * 103.4, z: c.z * 103.4, ry: Math.atan2(c.x, c.z), rx: -Math.asin(c.y), w: 6 }); });
+
+// ───── 목록 ─────  [id, 이름, 만드는 함수, 옵션]
+export const DEFS = [];
+const D = (id, n, f, o = {}) => DEFS.push({ id, n, f, ...o });
+// 교실 작은 것
+D('gonggi', '공깃돌', mk(b => b.rbox(.02, .016, .02, 0, 0, 0, '#ffffff', .006)), { tint: ['#ff6b6b', '#ffd34d', '#5ec8ff', '#7ee08a', '#ff9be0'] });
+D('marble', '구슬', mk(b => { b.sph(.013, 0, .013, 0, '#ffffff'); }), { tint: ['#4fc3ff', '#9be15d', '#ffb13d', '#ff7eb6'] });
+D('crayon', '크레파스', mk(b => { b.rod(.006, .05, 0, .006, 0, '#ffffff', 'x', 8); b.rod(.0064, .026, 0, .0064, 0, '#fff7e6', 'x', 8); b.add(new T.ConeGeometry(.005, .012, 8), '#ffffff', { x: .03, y: .006, rz: -PI / 2 }); }), { tint: ['#ff4d4d', '#ffa62b', '#ffe14d', '#4cc46a', '#3b8bff', '#a05bff', '#ff78b8'], s: .024 });
+D('clip', '자석', mk(b => { b.tor(.014, .005, 0, .006, 0, '#e8343f', { rx: PI / 2, arc: PI }); b.box(.01, .01, .01, -.014, .001, -.004, '#dfe3e8'); b.box(.01, .01, .01, .014, .001, -.004, '#dfe3e8'); }), { s: .022 });
+D('eraser', '지우개', mk(b => { b.rbox(.05, .018, .024, 0, 0, 0, '#ffffff', .005); b.rbox(.03, .0195, .0255, .006, 0, 0, '#3b7ddd', .003); }));
+D('pencil', '연필', mk(b => { b.rod(.0045, .15, 0, .0045, 0, '#ffffff', 'x', 6); b.add(new T.ConeGeometry(.0045, .016, 6), '#f3d3a0', { x: .083, y: .0045, rz: -PI / 2 }); b.sph(.0018, .09, .0045, 0, '#222', { a: 6, b: 4 }); b.rod(.005, .012, -.08, .005, 0, '#ff9fb5', 'x', 8); }), { tint: ['#ffd23f', '#58b368', '#4c8dff', '#ff6b6b'], s: .03 });
+D('candy', '사탕', mk(b => { b.sph(.014, 0, .014, 0, '#ffffff'); for (const s of [-1, 1]) b.add(new T.ConeGeometry(.01, .016, 6), '#ffffff', { x: s * .021, y: .014, rz: s * PI / 2 }); }), { tint: ['#ff6fa3', '#ffd34d', '#7ad97a'] });
+D('glue', '딱풀', mk(b => { b.cyl(.014, .014, .07, 0, 0, 0, '#ffd23f', 12); b.cyl(.0145, .0145, .03, 0, .05, 0, '#2e9e5b', 12); }));
+D('ddakji', '딱지', mk(b => { b.box(.08, .01, .08, 0, 0, 0, '#ffffff'); b.box(.056, .011, .056, 0, .0005, 0, '#fff4cf', { ry: PI / 4 }); }), { tint: ['#ff5f5f', '#4ea3ff', '#55c27a', '#ffb23e'], s: .042 });
+D('tangerine', '귤', mk(b => { b.sph(.033, 0, .028, 0, '#ff9a2e', { sy: .84 }); b.add(new T.ConeGeometry(.007, .008, 5), '#3f8f4a', { y: .058 }); }));
+D('milk', '우유', mk(b => { b.box(.06, .07, .06, 0, 0, 0, '#ffffff'); b.box(.061, .03, .061, 0, .015, 0, '#5ab4ff'); b.add(new T.CylinderGeometry(.035, .035, .06, 3), '#eaf4ff', { y: .083, rx: PI / 2, sz: .7 }); }));
+D('ruler', '자', mk(b => { b.box(.2, .004, .035, 0, 0, 0, '#9fe3d0'); for (let i = 0; i < 10; i++) b.box(.001, .0045, .012, -.09 + i * .02, .0002, .01, '#25564a'); }), { s: .05 });
+D('origami', '종이비행기', mk(b => { for (const s of [-1, 1]) b.add(new T.ConeGeometry(.05, .15, 3), '#ffffff', { x: s * .018, y: .02, rx: PI / 2, sy: 1, sz: .18, rz: s * .2 }); }), { tint: ['#ffffff', '#ffd1dc', '#cfe8ff'], s: .06 });
+D('scissors', '안전가위', mk(b => { for (const s of [-1, 1]) { b.tor(.02, .006, s * .02, .007, -.05, '#ff7eb6', { rx: PI / 2 }); b.box(.012, .004, .08, s * .006, .005, .012, '#dfe5ec', { ry: s * .16 }); } }), { s: .055 });
+D('book', '그림책', mk(b => { b.box(.17, .018, .23, 0, 0, 0, '#ffffff'); b.box(.165, .013, .226, .005, .0025, 0, '#fffdf4'); b.box(.1, .019, .07, 0, .0003, .05, '#fff3c4'); }), { tint: ['#ff6f61', '#3fa7d6', '#59cd90', '#fac05e', '#9d6bd6'] });
+D('pcase', '필통', mk(b => { b.rbox(.21, .05, .08, 0, 0, 0, '#ffffff', .02); b.box(.18, .004, .006, 0, .049, 0, '#fff3a8'); }), { tint: ['#ff8fb8', '#7cc6ff', '#b18cff'] });
+D('shoe', '실내화', mk(b => { b.rbox(.075, .05, .19, 0, 0, 0, '#ffffff', .024); b.rbox(.078, .014, .195, 0, 0, 0, '#ff8c42', .006); b.box(.05, .03, .07, 0, .035, -.04, '#55606e'); }));
+D('cup', '컵', mk(b => { b.cyl(.04, .032, .09, 0, 0, 0, '#ffffff', 16); b.cyl(.034, .034, .004, 0, .088, 0, '#7a4b2a', 14); b.tor(.022, .006, .045, .045, 0, '#ffffff', {}); }), { tint: ['#ff9f9f', '#9fd0ff', '#c8f59f'] });
+D('castanet', '캐스터네츠', mk(b => { b.sph(.035, 0, .015, 0, '#e8343f', { sy: .45 }); b.sph(.035, 0, .036, 0, '#2f6fe0', { sy: .45 }); }));
+D('bottle', '물통', mk(b => { b.cyl(.034, .034, .17, 0, 0, 0, '#ffffff', 14); b.cyl(.02, .03, .04, 0, .17, 0, '#ffffff', 12); b.cyl(.021, .021, .024, 0, .2, 0, '#2c3440', 12); }), { tint: ['#47c2b1', '#ff8a5c', '#8b7bff'] });
+D('recorder', '리코더', mk(b => { b.rod(.012, .3, 0, .013, 0, '#fff2d6', 'x', 10); b.rod(.015, .03, .06, .015, 0, '#6b4a34', 'x', 10); }), { s: .08 });
+D('tambourine', '탬버린', mk(b => { b.cyl(.11, .11, .04, 0, 0, 0, '#e8343f', 22); b.cyl(.102, .102, .042, 0, .0005, 0, '#fff6df', 22); for (let i = 0; i < 6; i++) b.cyl(.016, .016, .03, Math.cos(i) * .112, .005, Math.sin(i) * .112, '#ffd34d', 8); }));
+D('tissue', '휴지', mk(b => { b.rbox(.22, .08, .11, 0, 0, 0, '#9fd8c8', .01); b.add(new T.ConeGeometry(.04, .07, 5), '#ffffff', { y: .11, rz: .3 }); }));
+D('teddy', '곰인형', mk(b => { const c = '#c98d52'; b.sph(.085, 0, .09, 0, c); b.sph(.07, 0, .21, 0, c); for (const s of [-1, 1]) { b.sph(.026, s * .05, .265, 0, c); b.sph(.035, s * .085, .12, .03, c); b.sph(.038, s * .05, .03, .07, c); b.sph(.008, s * .025, .222, .065, '#201612'); } b.sph(.028, 0, .195, .055, '#f0d0a5'); }));
+D('tongtong', '통통이', bunny, { star: 1 });
+D('globe', '지구본', mk(b => { b.cyl(.08, .09, .02, 0, 0, 0, '#6b4a34', 16); b.cyl(.01, .01, .08, 0, .02, 0, '#c9a34d', 8); b.sph(.12, 0, .2, 0, '#3b8bff'); for (const [a, y] of [[.3, .25], [1.6, .17], [3, .24], [4.4, .15], [5.4, .22]]) b.sph(.05, Math.cos(a) * .085, y, Math.sin(a) * .085, '#63c46d', { sy: .9 }); b.tor(.135, .006, 0, .2, 0, '#c9a34d', { arc: PI * 1.2, rz: -.4 }); }));
+D('ballc', '탱탱볼', mk(b => { b.sph(.1, 0, .1, 0, '#ffffff', { a: 20 }); b.sph(.1015, 0, .1, 0, '#fff4b8', { sx: .5, a: 20 }); }), { tint: ['#ff5f7e', '#3fb8ff', '#ffb03b'] });
+D('bag', '책가방', mk(b => { b.rbox(.28, .34, .15, 0, 0, 0, '#ffffff', .06); b.rbox(.22, .15, .06, 0, .03, .09, '#ffffff', .03); b.rbox(.27, .06, .16, 0, .27, .005, '#fff1c9', .03); for (const s of [-1, 1]) b.tor(.09, .016, s * .08, .18, -.07, '#4a5568', { ry: PI / 2, sx: .7 }); b.tor(.03, .008, 0, .35, 0, '#4a5568', {}); }), { tint: ['#ff6fa3', '#4c8dff', '#47b881', '#a678ff', '#ffb13d'] });
+D('bin', '휴지통', mk(b => { b.cyl(.15, .12, .32, 0, 0, 0, '#5ec2b7', 18); b.cyl(.14, .14, .01, 0, .315, 0, '#345', 18); b.sph(.06, .03, .33, 0, '#fff'); }));
+D('broom', '빗자루', mk(b => { b.rod(.012, .8, 0, .05, 0, '#d9a441', 'x', 8); b.rbox(.26, .07, .2, .5, 0, 0, '#3aa76d', .02); }), { s: .2 });
+D('plant', '화분', mk(b => { b.cyl(.11, .08, .17, 0, 0, 0, '#d9744a', 14); for (let i = 0; i < 9; i++) { const a = i * 2.4; b.sph(.05, Math.cos(a) * .09, .26 + (i % 3) * .06, Math.sin(a) * .09, i % 2 ? '#4caf68' : '#3b9657', { sy: 1.7, rz: Math.cos(a) * .5, a: 8, b: 6 }); } b.sph(.035, 0, .45, 0, '#ff7eb6'); }));
+D('chair', '의자', mk(b => { b.rbox(.34, .03, .32, 0, .34, 0, '#e8b877', .012); b.rbox(.34, .17, .025, 0, .52, -.16, '#e8b877', .012); for (const x of [-1, 1]) { for (const z of [-1, 1]) b.cyl(.012, .012, .34, x * .14, 0, z * .13, '#9aa6b5', 7); b.cyl(.012, .012, .36, x * .14, .34, -.15, '#9aa6b5', 7); } }), { s: .34 });
+D('desk', '책상', mk(b => { b.rbox(.64, .03, .44, 0, .56, 0, '#f0c98c', .012); b.box(.56, .11, .36, 0, .44, 0, '#c9d3de'); for (const x of [-1, 1]) for (const z of [-1, 1]) b.cyl(.015, .015, .46, x * .28, 0, z * .18, '#9aa6b5', 8); b.box(.17, .018, .22, -.15, .59, 0, '#ff8f7a'); b.rbox(.18, .04, .06, .16, .59, .1, '#7cc6ff', .015); }), { s: .5 });
+D('locker', '사물함', mk(b => { b.rbox(1.5, .9, .36, 0, 0, 0, '#f4e3c3', .02); const c = ['#ffb3b3', '#ffe08a', '#a8e6a1', '#9fd3ff', '#d3b8ff']; for (let i = 0; i < 5; i++) for (let j = 0; j < 3; j++) { b.rbox(.26, .25, .02, -.58 + i * .29, .05 + j * .28, .185, c[(i + j) % 5], .01); b.sph(.014, -.5 + i * .29, .17 + j * .28, .2, '#8a7a5a', { a: 8, b: 6 }); } }));
+D('tdesk', '선생님 책상', mk(b => { b.rbox(1.4, .04, .7, 0, .72, 0, '#c98f56', .015); b.box(.4, .7, .62, -.45, 0, 0, '#dcae78'); b.box(.06, .7, .62, .62, 0, 0, '#dcae78'); b.rbox(.5, .32, .03, .1, .82, -.1, '#2a2f38', .01); b.cyl(.03, .08, .06, .1, .76, -.1, '#2a2f38', 10); b.cyl(.04, .035, .09, .5, .76, .15, '#ff8a8a', 12); }));
+D('board', '칠판', mk(b => { b.rbox(3.4, 1.25, .09, 0, .62, 0, '#c89b63', .02); b.box(3.2, 1.06, .02, 0, .72, .045, '#2f6b52'); for (let i = 0; i < 3; i++) { b.box(.5, .035, .012, -1.1 + i * .7, 1.5 - i * .18, .055, '#f5fff8'); b.box(.36, .035, .012, -1.05 + i * .7, 1.38 - i * .18, .055, '#ffe9a8'); } b.tor(.14, .014, 1.1, 1.25, .055, '#ffd1dc', {}); b.rbox(3.2, .04, .12, 0, .6, .08, '#a97c48', .01); for (const s of [-1, 1]) b.box(.07, .62, .4, s * 1.3, 0, 0, '#8b93a0'); }), { s: 1.1 });
+D('piano', '풍금', mk(b => { b.rbox(1.1, .85, .45, 0, 0, 0, '#7b4a2c', .03); b.box(1, .05, .2, 0, .55, .28, '#fffdf4'); for (let i = 0; i < 9; i++) b.box(.04, .03, .12, -.44 + i * .11, .6, .25, '#222'); b.box(1.04, .05, .24, 0, .5, .28, '#7b4a2c'); }));
+D('tv', '큰 텔레비전', mk(b => { b.rbox(1.3, .76, .06, 0, .55, 0, '#1e2229', .02); b.box(1.22, .68, .01, 0, .59, .032, '#5fc8ff', { w: 2 }); b.sph(.12, -.3, .85, .034, '#fff3a8', { sz: .08, w: 2 }); b.box(.7, .5, .4, 0, 0, 0, '#3b4250'); b.cyl(.04, .04, .1, 0, .48, 0, '#1e2229', 8); }), { s: .75 });
+D('wall', '교실 벽', mk(b => { b.box(2.7, 1.0, .12, 0, 0, 0, '#ffe9c4'); b.box(2.72, .3, .14, 0, 0, 0, '#a9d8c2'); b.box(2.72, .06, .17, 0, 1, 0, '#c89b63'); }), { s: 1.35 });
+// 운동장
+D('snowb', '눈뭉치', mk(b => { b.add(new T.IcosahedronGeometry(.09, 2), '#f5f9ff', { y: .085 }); }));
+D('glove', '장갑 한 짝', mk(b => { b.rbox(.1, .035, .13, 0, 0, 0, '#ffffff', .016); b.rbox(.04, .03, .07, .065, 0, .01, '#ffffff', .013, { ry: -.5 }); b.rbox(.1, .04, .04, 0, 0, -.075, '#fff3cf', .012); }), { tint: ['#ff5c6c', '#4c8dff', '#ffd23f'] });
+D('soccer', '축구공', mk(b => { b.sph(.12, 0, .12, 0, '#ffffff', { a: 20, b: 14 }); for (let i = 0; i < 12; i++) { const y = 1 - (i + .5) / 6, a = i * 2.4, r = Math.sqrt(1 - y * y); b.sph(.033, Math.cos(a) * r * .1, .12 + y * .1, Math.sin(a) * r * .1, '#262a31', { a: 6, b: 5 }); } }));
+D('basket', '농구공', mk(b => { b.sph(.125, 0, .125, 0, '#e9762b', { a: 20, b: 14 }); b.tor(.125, .004, 0, .125, 0, '#3a2012', {}); b.tor(.125, .004, 0, .125, 0, '#3a2012', { ry: PI / 2 }); }));
+D('cone', '고깔', mk(b => { b.box(.3, .03, .3, 0, 0, 0, '#ff7a2e'); b.cyl(.02, .12, .45, 0, .03, 0, '#ff7a2e', 14); b.cyl(.055, .077, .1, 0, .2, 0, '#fff', 14); }));
+D('sled', '눈썰매', mk(b => { b.rbox(.5, .1, .95, 0, .03, 0, '#ffffff', .05); b.rbox(.38, .06, .7, 0, .1, 0, '#3a4354', .03); b.tor(.1, .012, 0, .1, .5, '#ffe14d', { rx: 1 }); }), { tint: ['#ff4d6d', '#3b8bff', '#ffb13d'] });
+D('kick', '킥보드', mk(b => { b.rbox(.12, .03, .6, 0, .07, 0, '#7ee0c0', .012); b.cyl(.014, .014, .75, 0, .08, .28, '#dfe3e8', 8); b.rod(.016, .36, 0, .83, .28, '#ff6fa3', 'x', 8); for (const z of [-.28, .3]) b.rod(.055, .03, 0, .055, z, '#23252b', 'x', 12); }));
+D('hydrant', '소화전', mk(b => { b.cyl(.12, .14, .55, 0, 0, 0, '#e8343f', 12); b.sph(.125, 0, .56, 0, '#e8343f'); b.rod(.05, .36, 0, .38, 0, '#ffd34d', 'x', 10); }));
+D('bike', '자전거', mk(b => { for (const z of [-.48, .48]) { b.tor(.28, .022, 0, .3, z, '#23252b', { ry: PI / 2, b: 24 }); b.rod(.03, .07, 0, .3, z, '#c9ced6', 'x', 8); } const t = (y1, z1, y2, z2) => { const L = Math.hypot(y2 - y1, z2 - z1); b.add(new T.CylinderGeometry(.02, .02, L, 7), '#ff5c9d', { y: (y1 + y2) / 2, z: (z1 + z2) / 2, rx: Math.atan2(z2 - z1, y2 - y1) }); }; t(.3, -.48, .32, 0); t(.32, 0, .75, .36); t(.3, -.48, .74, -.16); t(.74, -.16, .32, 0); t(.74, -.16, .75, .36); t(.3, .48, .92, .34); b.rbox(.12, .05, .24, 0, .78, -.17, '#23252b', .02); b.rod(.016, .5, 0, .94, .33, '#23252b', 'x', 7); b.rbox(.26, .18, .2, 0, .72, .55, '#e9c793', .03); }), { s: .62 });
+D('bench', '벤치', mk(b => { for (let i = 0; i < 3; i++) { b.box(1.6, .05, .12, 0, .42, -.16 + i * .15, '#b57a45'); b.box(1.6, .1, .04, 0, .58 + i * .14, -.25, '#b57a45'); } for (const s of [-1, 1]) b.box(.08, .95, .5, s * .65, 0, -.03, '#4a5364', { sy: .5 }); }), { s: .85 });
+D('dog', '강아지', dog('#d9a066', '#a8703f'), { move: 1 });
+D('dungi', '둥이', dog('#f6efe6', '#e6d8c6', 1), { star: 1, move: 1 });
+D('cat', '고양이', cat, { move: 1 });
+D('pigeon', '비둘기', pigeon, { move: 1 });
+D('snowman', '눈사람', mk(b => { b.add(new T.IcosahedronGeometry(.48, DET.lo ? 1 : 3), '#f5f9ff', { y: .44 }); b.add(new T.IcosahedronGeometry(.33, DET.lo ? 1 : 3), '#f8fbff', { y: 1.08 }); b.add(new T.ConeGeometry(.045, .26, 8), '#ff8a2b', { y: 1.08, z: .42, rx: PI / 2 }); for (const s of [-1, 1]) { b.sph(.035, s * .12, 1.17, .29, '#222'); b.add(new T.CylinderGeometry(.015, .022, .6, 5), '#6b4a34', { x: s * .6, y: .68, rz: -s * 1.05 }); } for (let i = 0; i < 3; i++) b.sph(.032, 0, .35 + i * .17, .46 - Math.abs(i - 1) * .03, '#e8343f'); b.tor(.27, .065, 0, .84, 0, '#e8343f', { rx: PI / 2 }); b.cyl(.2, .26, .24, 0, 1.33, 0, '#3b6bd9', 14); b.sph(.07, 0, 1.6, 0, '#fff'); }));
+D('hoop', '농구대', mk(b => { b.box(.9, .25, .9, 0, 0, 0, '#4a5364'); b.cyl(.07, .07, 2.6, 0, .2, 0, '#3b6bd9', 10); b.box(1.5, .95, .06, 0, 2.3, .35, '#ffffff'); b.box(.55, .4, .065, 0, 2.45, .352, '#ff8a5c'); b.box(.07, .07, .4, 0, 2.6, .15, '#3b6bd9'); b.tor(.23, .018, 0, 2.38, .64, '#ff5a2b', { rx: PI / 2 }); }), { s: 1.3, col: .45 });
+D('swing', '그네', mk(b => { for (const x of [-1.6, 1.6]) for (const s of [-1, 1]) b.add(new T.CylinderGeometry(.05, .05, 2.5, 8), '#ff5c6c', { x, y: 1.16, z: s * .42, rx: -s * .34 }); b.rod(.055, 3.4, 0, 2.3, 0, '#ffd23f', 'x', 10); for (const x of [-.75, .75]) { b.rbox(.45, .05, .2, x, .5, 0, '#3b8bff', .02); for (const s of [-1, 1]) b.cyl(.012, .012, 1.78, x + s * .2, .52, 0, '#9aa6b5', 5); } }), { s: 2 });
+D('seesaw', '시소', mk(b => { b.add(new T.CylinderGeometry(.3, .3, .3, 3), '#ffd23f', { y: .22, rx: PI / 2 }); b.rbox(3, .08, .26, 0, .48, 0, '#47b881', .03, { rz: .16 }); for (const s of [-1, 1]) { b.cyl(.02, .02, .3, s * 1.15, .55 + s * .18, 0, '#ff5c6c', 7); b.rod(.02, .3, s * 1.15, .85 + s * .18, 0, '#ff5c6c', 'z', 7); } }), { s: 1.05 });
+D('slide', '미끄럼틀', mk(b => { b.rbox(1.3, .12, 1.3, 0, 1.5, -.9, '#ffcf3f', .04); for (const x of [-.58, .58]) for (const z of [-1.45, -.35]) b.cyl(.05, .05, 2.6, x, 0, z, '#3b8bff', 8); b.add(new T.ConeGeometry(1.15, .85, 4), '#ff5c6c', { y: 3, z: -.9, ry: PI / 4 }); b.rbox(.66, .07, 2.6, 0, .78, .95, '#ff8fb8', .03, { rx: .62 }); for (const s of [-1, 1]) b.rbox(.06, .22, 2.6, s * .34, .78, .97, '#ff6b9d', .03, { rx: .62 }); for (let i = 0; i < 5; i++) b.rod(.03, .7, 0, .25 + i * .3, -1.7 - (4 - i) * .07, '#47b881', 'x', 7); }), { s: 2.2 });
+D('jungle', '정글짐', mk(b => { const c = ['#ff5c6c', '#ffd23f', '#3b8bff', '#47b881']; for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { b.cyl(.03, .03, 2, -1 + i * .66, 0, -1 + j * .66, c[i], 6); if (j < 3) { b.rod(.03, 2, 0, .6 + j * .65, -1 + i * .66, c[(i + 1) % 4], 'x', 6); b.rod(.03, 2, -1 + i * .66, .6 + j * .65, 0, c[(i + 2) % 4], 'z', 6); } } }), { s: 2 });
+D('goal', '축구 골대', mk(b => { for (const s of [-1, 1]) { b.cyl(.06, .06, 2, s * 1.9, 0, 0, '#ffffff', 8); b.add(new T.CylinderGeometry(.03, .03, 2.3, 6), '#dfe3e8', { x: s * 1.9, y: 1, z: -.58, rx: .52 }); } b.rod(.06, 3.9, 0, 2, 0, '#ffffff', 'x', 8); for (let i = 0; i < 10; i++) b.add(new T.CylinderGeometry(.009, .009, 2.3, 4), '#eef2f7', { x: -1.7 + i * .38, y: 1, z: -.58, rx: .52 }); for (let i = 1; i < 6; i++) b.rod(.009, 3.8, 0, i * .36, -1.16 + i * .21, '#eef2f7', 'x', 4); }), { s: 2.1 });
+D('flag', '학교 깃대', mk(b => { b.cyl(.6, .7, .35, 0, 0, 0, '#c9ced6', 10); b.cyl(.05, .07, 7, 0, .3, 0, '#e5e9ef', 8); b.box(1.7, 1.1, .03, .9, 6, 0, '#ffe9a0'); b.add(new T.ConeGeometry(.32, .6, 3), '#3a8f5c', { x: .9, y: 6.6, sz: .1 }); }), { s: 2, col: .5 });
+// 거리
+D('sign', '표지판', mk(b => { b.cyl(.04, .04, 2.3, 0, 0, 0, '#aeb7c2', 8); b.add(new T.CylinderGeometry(.34, .34, .04, 3), '#ffd23f', { y: 2.35, rx: PI / 2 }); b.sph(.09, 0, 2.33, .03, '#333', { sz: .2 }); }), { s: .75, col: .2 });
+D('lamp', '가로등', mk(b => { b.cyl(.07, .12, 5.6, 0, 0, 0, '#56606e', 8); b.rod(.05, 1.3, .6, 5.6, 0, '#56606e', 'x', 7); b.rbox(.7, .14, .26, 1.1, 5.45, 0, '#fff2b8', .05, { w: 2 }); }), { s: 1.6, col: .25 });
+D('signal', '신호등', mk(b => { b.cyl(.09, .12, 5, 0, 0, 0, '#56606e', 8); b.rod(.06, 3, 1.5, 4.9, 0, '#56606e', 'x', 7); b.rbox(1.5, .42, .24, 2.3, 4.7, 0, '#23272e', .08); ['#ff4b4b', '#ffcf3f', '#3fe08a'].forEach((c, i) => b.sph(.14, 1.85 + i * .45, 4.91, .12, c, { sz: .5, w: 2 })); }), { s: 2.2, col: .3 });
+D('mailbox', '우체통', mk(b => { b.rbox(.5, 1, .42, 0, .2, 0, '#e8343f', .1); b.box(.44, .2, .36, 0, 0, 0, '#a8232d'); b.box(.3, .05, .02, 0, .95, .215, '#3a1014'); b.rbox(.54, .12, .46, 0, 1.15, 0, '#ffffff', .05); }));
+D('vending', '자판기', mk(b => { b.rbox(1, 1.85, .75, 0, 0, 0, '#e8452c', .06); b.box(.72, .95, .02, -.06, .75, .375, '#eaf6ff', { w: 2 }); for (let i = 0; i < 9; i++) b.cyl(.05, .05, .2, -.3 + (i % 3) * .24, .82 + (i / 3 | 0) * .29, .4, ['#4c8dff', '#ffd23f', '#47b881'][i % 3], 8); b.box(.6, .18, .02, -.06, .3, .376, '#3a1a14'); }));
+D('snack', '떡볶이 포장마차', mk(b => { b.rbox(2.6, .9, 1.4, 0, 0, 0, '#ff7043', .05); b.box(2.3, .06, 1.1, 0, .9, 0, '#ded2c2'); b.sph(.45, -.6, .92, .1, '#e33b1e', { sy: .25 }); b.sph(.4, .55, .92, .1, '#e8b86a', { sy: .25 }); for (const x of [-1.2, 1.2]) for (const z of [-.6, .6]) b.cyl(.03, .03, 1.5, x, .9, z, '#dfe3e8', 6); for (let i = 0; i < 7; i++) b.box(.42, .06, 1.8, -1.26 + i * .42, 2.35, .05, i % 2 ? '#ffffff' : '#ff4f5e', { rx: .12 }); }));
+D('stop', '버스정류장', mk(b => { b.box(4, .12, 1.5, 0, 2.5, 0, '#3b6bd9'); b.box(3.8, 2.3, .05, 0, .2, -.65, '#bfe0f2'); for (const s of [-1, 1]) for (const z of [-.6, .6]) b.cyl(.05, .05, 2.5, s * 1.85, 0, z, '#8a94a2', 7); b.box(2.6, .08, .4, 0, .5, -.35, '#c99a62'); b.rbox(.9, 1.5, .12, 1.4, .7, -.56, '#fff8e6', .03, { w: 2 }); b.rbox(3.6, .14, 1.4, 0, 2.62, 0, '#ffffff', .06); }));
+D('person1', '동네 아저씨', adult('#54627a', '#1e1611', '#d9a441'), { move: 1 });
+D('person2', '동네 아주머니', adult('#c25b7a', '#3a241a', '#fff0d2', 'bob'), { move: 1 });
+D('grandma', '할머니', adult('#8d6bb0', '#c9c4c0', '#ffd1dc', 'bob'), { move: 1 });
+D('moto', '배달 오토바이', mk(b => { for (const z of [-.62, .62]) b.rod(.28, .14, 0, .28, z, '#23252b', 'x', 16); b.rbox(.34, .36, 1.1, 0, .35, 0, '#2fbf8f', .12); b.rbox(.3, .12, .6, 0, .72, -.1, '#23252b', .05); b.rbox(.55, .55, .5, 0, .85, -.65, '#ffb03a', .06); b.cyl(.03, .03, .6, 0, .55, .5, '#9aa6b5', 6); b.rod(.022, .66, 0, 1.1, .45, '#23252b', 'x', 6); b.sph(.1, 0, .9, .58, '#fff6d8', { w: 2 }); }));
+D('car1', '자동차', car('#f2f4f7'), {}); D('car2', '빨간 자동차', car('#d8343f')); D('car3', '파란 자동차', car('#2f6fd6')); D('car4', '까만 자동차', car('#2c3038'));
+D('taxi', '택시', car('#f2a33a', '#fff3b0')); D('police', '경찰차', car('#eef3fb', '#3b6bff'));
+D('truck', '이삿짐 트럭', truck); D('food', '붕어빵 트럭', foodtruck);
+D('bus1', '시내버스', bus('#2f8f5b', '#ffffff')); D('bus2', '마을버스', bus('#3b7ddd', '#ffe14d')); D('sbus', '노란 통학버스', bus('#ffc928', '#2c3038'));
+D('pine', '소나무', pine()); D('pine2', '전나무', pine('#2a5d52', '#35705f')); D('tree', '눈꽃나무', bare); D('xmas', '크리스마스트리', xmas);
+D('train', '전철', train, { name: 1 });
+// 건물
+D('villa', '빌라', villa, { bld: 1, unit: 1 }); D('shop', '상가', shop, { bld: 1, unit: 1 }); D('apt', '아파트', apt, { bld: 1, unit: 1 }); D('tower', '높은 빌딩', apt, { bld: 1, unit: 1 }); D('mart', '큰 건물', shop, { bld: 1, unit: 1 }); D('school', '학교', apt, { bld: 1, unit: 1 });
+// 명소
+const L = (id, n, f) => D(id, n, f, { land: 1, bld: 1, star: 1 });
+L('songnae', '송내역', station); L('jungdong', '중동역', station); L('bucheonst', '부천역', station); L('cityhall', '부천시청', cityhall); L('dept', '백화점', dept); L('hospital', '큰 병원', hospital); L('supia', '호수공원 식물원', greenhouse); L('water', '물놀이장', waterpark); L('pav', '팔각정', pavilion); L('mount', '성주산', mountain);
+D('moon', '달', moon, { land: 1, star: 1, glow: 1 });
+for (const k of KIDS) D('k_' + k.id, k.n, () => kidGeo(k), { kid: 1, star: 1, move: 2 });
+D('k_teacher', '이화정 선생님', () => { const g = kidGeo(TEACHER); g.scale(1.3, 1.4, 1.3); g.computeBoundingBox(); g.computeBoundingSphere(); return g; }, { kid: 1, star: 1, move: 2 });
