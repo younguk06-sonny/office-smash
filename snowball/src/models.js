@@ -51,6 +51,7 @@ export const KIDS = [
   { id: 'seunghyun', n: '김승현', suit: '#2fbf71', hair: '#2a1a12', style: 'boy', acc: '#ffffff', skin: '#f3cdaa', wide: 1.12 },
   { id: 'hayun', n: '이하윤', suit: '#3c55b5', hair: '#1a1410', style: 'neat', acc: '#ffffff' },
 ];
+const tagC = (g, map) => { const c = g.attributes.color.array, w = g.attributes.aW.array; for (const [h, v] of map) { C.set(h); for (let i = 0; i < w.length; i++) if (!w[i] && Math.abs(c[i * 3] - C.r) + Math.abs(c[i * 3 + 1] - C.g) + Math.abs(c[i * 3 + 2] - C.b) < .004) w[i] = v; } return g; };
 export function kidGeo(k, { legs = true, wave = true } = {}) {
   const b = new B(), sk = k.skin || '#f8d3b4', W = k.wide || 1, H = k.hair;
   if (legs) for (const s of [-1, 1]) { b.cyl(.065, .06, .26, s * .085, .09, 0, '#4b5a86', 10); b.rbox(.12, .11, .2, s * .085, 0, .025, '#f3ece2', .045); }
@@ -88,7 +89,7 @@ export function kidGeo(k, { legs = true, wave = true } = {}) {
   if (st === 'twintail') for (const s of [-1, 1]) { b.sph(.04, s * .225, hy + .05, -.03, k.acc); b.sph(.078, s * .29, hy - .09, -.03, H, { sy: 1.9, rz: s * .25 }); }
   if (st === 'boy') for (let i = 0; i < 6; i++) b.add(new T.ConeGeometry(.05, .1, 6), H, { x: (i - 2.5) * .062, y: hy + .225 - Math.abs(i - 2.5) * .02, z: -.02 + (i % 2) * .05, rz: -(i - 2.5) * .22 });
   if (k.pin) { b.sph(.03, .15, hy + .13, .13, k.pin); b.sph(.03, .185, hy + .1, .11, k.pin); b.sph(.018, .168, hy + .115, .135, '#fff6a0'); }
-  return b.done();
+  const G0 = tagC(b.done(), [[k.acc, 13], [k.suit, 13], [H, 14]]); G0.setAttribute('aT', new T.BufferAttribute(new Float32Array(G0.attributes.aW.count).fill(2), 1)); return G0;
 }
 export const TEACHER = { id: 'teacher', n: '선생님', suit: '#5f8f6e', hair: '#3a2a22', style: 'bob', acc: '#ffd23f' };
 const adult = (suit, hair, acc, st = 'neat') => () => { const g = kidGeo({ suit, hair, acc, style: st }, { wave: false }); g.scale(1.3, 1.42, 1.3); g.computeBoundingBox(); g.computeBoundingSphere(); return g; };
